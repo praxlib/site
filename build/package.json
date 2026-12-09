@@ -1,5 +1,7 @@
 {
+  "private": true,
   "dependencies": {
-    "@fontsource/atkinson-hyperlegible-next": "^5.3.1"
+    "@fontsource/atkinson-hyperlegible-next": "^5.3.1",
+    "playwright": "^1.50.0"
   }
 }

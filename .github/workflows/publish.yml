@@ -1,0 +1,40 @@
+# Releases the praxlib package. Only the owner starts it, by hand.
+# It uses trusted publishing: no password, key or token is stored anywhere.
+# Rehearse on TestPyPI first.
+name: publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      to:
+        description: Where to publish
+        type: choice
+        options: [testpypi, pypi]
+        default: testpypi
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Build the package
+        run: |
+          python -m pip install build
+          python -m build
+      - name: Publish to TestPyPI
+        if: inputs.to == 'testpypi'
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+      - name: Publish to PyPI
+        if: inputs.to == 'pypi'
+        uses: pypa/gh-action-pypi-publish@release/v1

@@ -1,0 +1,58 @@
+# Runs on every change to praxlib/site: the tests of the tools, the record
+# checker over the live records, the build, the gate report, and one look at
+# the built page in a phone-size browser.
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+        with:
+          path: site
+      - name: Get the records
+        uses: actions/checkout@v4
+        with:
+          repository: praxlib/records
+          path: records
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install the checker
+        run: python -m pip install -e "site[dev]"
+      - name: Test the tools and run the checks
+        working-directory: site
+        run: python -m pytest
+      - name: Check every record
+        run: praxlib check records
+      - name: Build the site
+        working-directory: site
+        run: python -I build/build.py ../records build/site_template.html out/index.html
+      - name: Gate report for slice 1
+        working-directory: site
+        # The report says where the slice stands. It holds nothing back until the slice's gate.
+        run: python tools/gate.py 1 || true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Open the built page at phone size
+        working-directory: site/build
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          node browser.js open home
+      - name: Keep the built site
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: site/out
