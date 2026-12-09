@@ -23,7 +23,7 @@ These are the working principles of the design. Principles 2, 3, 4 and 7 rest on
 - Never weaken or delete a check to make it pass.
 - Something no need covers goes in `CHANGES-FOUND.md`. It is not built.
 - An id, once given, never changes and is never reused.
-- Never copy a source's words into a record or a page. Fields for a source's own words stay empty until the owner says otherwise.
+- Never copy a source's words into a record or a page. One exception: a name, term or label of up to six words, as the source writes it, may be stored and shown. Anything that is a clause or a sentence stays out, and the fields for it stay empty until the owner says otherwise.
 - No passwords, keys or tokens in the repository or in an agent's hands. Only the owner triggers a release.
 
 ## Words

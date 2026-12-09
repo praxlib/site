@@ -21,6 +21,9 @@ POINTERS = {
     'field': {'broader': 'field'},
     'line': {'method': 'method', 'broader': 'method', 'on': 'method', 'problem': 'problem', 'field': 'field', 'of_field': 'field', 'source': 'source'},
 }
+# a name, term or label as the source writes it: six words at most
+SHORT_WORDINGS = ('name_as_written', 'field_as_written', 'combined_with_as_written')
+MOST_WORDS = 6
 _validators = {}
 
 
@@ -51,7 +54,21 @@ def check_file(path):
     for e in sorted(validator(kind).iter_errors(record), key=lambda e: list(map(str, e.path))):
         where = '/'.join(map(str, e.path)) or 'the record'
         faults.append(where + ': ' + e.message)
+    if kind == 'line':
+        faults.extend(long_wordings(record))
     return record, faults
+
+
+def long_wordings(record):
+    """Faults for a short source wording that runs past six words."""
+    faults = []
+    evidence = record.get('evidence')
+    for n, e in enumerate(evidence if isinstance(evidence, list) else []):
+        for key in SHORT_WORDINGS:
+            value = e.get(key) if isinstance(e, dict) else None
+            if isinstance(value, str) and len(value.split()) > MOST_WORDS:
+                faults.append('evidence/' + str(n) + '/' + key + ': holds ' + str(len(value.split())) + ' words. A name, term or label from a source may be ' + str(MOST_WORDS) + ' words at most')
+    return faults
 
 
 def pointers(record):
