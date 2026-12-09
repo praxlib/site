@@ -9,7 +9,7 @@ Every id ever given is written to the ledger, ids.txt, at the top of the
 records repository. An id in the ledger is never given again, even when its
 record has gone.
 
-Usage: python tools/ids.py <records dir> <kind> [how many]
+Usage: python -m praxlib.ids <records dir> <kind> [how many]
 Kinds: method, problem, field, source, line
 """
 import os
@@ -43,7 +43,8 @@ def mint(records, kind, count=1):
         if tail not in taken:
             taken.add(tail)
             new.append(letter + '-' + tail)
-    with open(os.path.join(records, LEDGER), 'a', encoding='utf-8', newline='\n') as f:
+    os.makedirs(records, exist_ok=True)
+    with open(os.path.join(records, LEDGER), 'a',encoding='utf-8', newline='\n') as f:
         for i in new:
             f.write(i + '\n')
     return new
