@@ -44,7 +44,7 @@ def mint(records, kind, count=1):
             taken.add(tail)
             new.append(letter + '-' + tail)
     os.makedirs(records, exist_ok=True)
-    with open(os.path.join(records, LEDGER), 'a',encoding='utf-8', newline='\n') as f:
+    with open(os.path.join(records, LEDGER), 'a', encoding='utf-8', newline='\n') as f:
         for i in new:
             f.write(i + '\n')
     return new
