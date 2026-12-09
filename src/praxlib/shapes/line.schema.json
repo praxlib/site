@@ -270,5 +270,30 @@
         "withdrawn"
       ]
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "claim": {
+            "enum": [
+              "variant-of",
+              "agrees-with"
+            ]
+          }
+        },
+        "required": [
+          "claim"
+        ]
+      },
+      "then": {
+        "properties": {
+          "other": {
+            "type": "string",
+            "pattern": "^m-[23456789abcdefghjkmnpqrstvwxyz]{6}$"
+          }
+        }
+      }
+    }
+  ]
 }
