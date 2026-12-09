@@ -1,0 +1,295 @@
+{
+ "made": "2026-12-09",
+ "note": "Proposed answers stand until the owner rules. His rulings go in the Sheet, Rulings tab, column F.",
+ "rulings": [
+  {
+   "id": "RU1",
+   "question": "Can dislikes or reports alone rewrite a line that its source supports? If not, what else does a rewrite need?",
+   "what_hangs_on_it": "Rule 3 as written lets a group vote a true line into a rewrite. The voter leaves if a crowd can vote down something true, and someone gaming it wants exactly that. The agents raise two ways out: a check against the source before any rewrite, and a kept line staying settled until there is a new reason or source.",
+   "proposed_answer": "No. Enough dislikes or reports send the line to a check against its source. The check keeps it, rewords it, corrects it or withdraws it. A kept line is marked settled and reopens only on a new source or a new reason.",
+   "status": "proposed",
+   "needs": [
+    "P7-N18",
+    "P10-N06",
+    "P10-N20",
+    "P10-N08"
+   ],
+   "slices_that_wait_on_it": [
+    4
+   ]
+  },
+  {
+   "id": "RU2",
+   "question": "When a person in the field and the voters disagree about a line, which wins? Can a person in the field change a line directly?",
+   "what_hangs_on_it": "Rule 4 ranks a person in the field above AI. It does not say whether they rank above voters, or whether their correction takes effect without waiting for votes. The contributor in the field leaves if people outside the field can undo a correction.",
+   "proposed_answer": "The source outranks everyone. A person in the field can change a line directly when they give a source or say it is first-hand. Votes cannot undo that. A check against a source can, and so can another person in the field.",
+   "status": "proposed",
+   "needs": [
+    "P9-N10",
+    "P6-N14",
+    "P6-N06"
+   ],
+   "slices_that_wait_on_it": [
+    3,
+    4
+   ]
+  },
+  {
+   "id": "RU3",
+   "question": "Does a vote from a person in the field weigh more than any other vote?",
+   "what_hangs_on_it": "Heavier field votes shield true lines from a crowd, and make posing as a person in the field the prize worth gaming. Equal votes make posing worth less and leave a group voting together strong.",
+   "proposed_answer": "No. Every vote counts the same. A report from a person in the field sets off a check by itself, where others need several.",
+   "status": "proposed",
+   "needs": [
+    "P7-N17",
+    "P10-N07",
+    "P6-N16"
+   ],
+   "slices_that_wait_on_it": [
+    4
+   ]
+  },
+  {
+   "id": "RU4",
+   "question": "How does the catalogue know someone is in the field, while asking little of them?",
+   "what_hangs_on_it": "Standing above AI rests on this. A free claim is the cheapest way to game the catalogue, and a long proof drives off real practitioners. It also covers whether standing holds for one field or all, and whether a real name must be public.",
+   "proposed_answer": "One public link that anyone can inspect, such as a publication list or a staff page, showing work in that field. Standing is per field and shown with its grounds. Someone who cannot be public contributes as a person with AI, which stays valid.",
+   "status": "proposed",
+   "needs": [
+    "P6-N17",
+    "P9-N16",
+    "P10-N09",
+    "P6-N18",
+    "P6-N19"
+   ],
+   "slices_that_wait_on_it": [
+    3
+   ]
+  },
+  {
+   "id": "RU5",
+   "question": "What must a reader, a voter or a contributor give about who they are?",
+   "what_hangs_on_it": "Voting with no identity lets one person vote many times. Following things, seeing your own results and reading by program each need some way to know a returning user. It also covers whether votes are public.",
+   "proposed_answer": "Nothing to read, search or download. A light account to follow, react or contribute. How each person voted stays private and the counts are public. Programs may read the data without signing in, within limits.",
+   "status": "proposed",
+   "needs": [
+    "P7-N04",
+    "P4-N15",
+    "P5-N20",
+    "P7-N20",
+    "P8-N16"
+   ],
+   "slices_that_wait_on_it": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": "RU6",
+   "question": "May a program or an AI tool vote?",
+   "what_hangs_on_it": "Rule 4 makes AI work valid and says nothing about AI voting. If programs can vote, one person with a script outvotes everyone.",
+   "proposed_answer": "No. Reactions are for people, one per person per line. AI takes part through jobs, where its work is labelled.",
+   "status": "proposed",
+   "needs": [
+    "P7-N05",
+    "P10-N05"
+   ],
+   "slices_that_wait_on_it": [
+    4
+   ]
+  },
+  {
+   "id": "RU7",
+   "question": "What is a vote on, and what do voters see?",
+   "what_hangs_on_it": "Whether a clumsy but true line can be sent back as if it were false. What a report does that a down vote does not. Whether showing the counts and the number needed helps voters or tells a group exactly how many votes to spend.",
+   "proposed_answer": "Two separate reactions. Unclear is about wording and leads to a reword that keeps the meaning. Wrong is a report with a short reason and leads to a check. Counts show after you react. The page shows that a line is under check, not how many more reactions it needs.",
+   "status": "proposed",
+   "needs": [
+    "P7-N02",
+    "P7-N07",
+    "P7-N15",
+    "P7-N09",
+    "P10-N19"
+   ],
+   "slices_that_wait_on_it": [
+    4
+   ]
+  },
+  {
+   "id": "RU8",
+   "question": "Does the catalogue record searches that found nothing, and how fully a field is covered?",
+   "what_hangs_on_it": "Without it, one method listed or no warning shown reads as a clean record. The idea seeker also needs to know how fully a field is covered before trusting a blank.",
+   "proposed_answer": "Yes. Every search for a use is kept with its date, where it looked and the names it used. Each field shows how much of it has been looked at.",
+   "status": "proposed",
+   "needs": [
+    "P1-N08",
+    "P2-N11",
+    "P3-N11"
+   ],
+   "slices_that_wait_on_it": [
+    2
+   ]
+  },
+  {
+   "id": "RU9",
+   "question": "Can a reader check a claim against the source's own words without leaving the site?",
+   "what_hangs_on_it": "The name holder leaves if they cannot. Showing a source's words goes beyond linking out, and they are other people's text.",
+   "proposed_answer": "Yes: the short passage a line rests on, shown once a script has found it in the source and marked as the source's words. Needs advice on reusing other people's text before launch.",
+   "status": "agreed for now, 9 December 2026",
+   "needs": [
+    "P2-N16"
+   ],
+   "slices_that_wait_on_it": [
+    1
+   ]
+  },
+  {
+   "id": "RU10",
+   "question": "What counts as checked, and how is it shown?",
+   "what_hangs_on_it": "Readers and data reusers must be able to tell checked from unchecked, and by what: a person in the field, AI work, votes or nothing yet.",
+   "proposed_answer": "No single checked label. Each line shows what has checked it: nothing yet, AI runs that agree, the source's words found, a person in the field, or kept after a challenge.",
+   "status": "agreed for now, 9 December 2026",
+   "needs": [
+    "P2-N18",
+    "P8-N11"
+   ],
+   "slices_that_wait_on_it": [
+    1,
+    6
+   ]
+  },
+  {
+   "id": "RU11",
+   "question": "Is the old wording of a rewritten line kept, with when and why it changed?",
+   "what_hangs_on_it": "A reader who relied on a line needs to see what it said before. A contributor wants to know whether overruled work stays visible and credited.",
+   "proposed_answer": "Yes. Every version is kept with its date, its author and the reason it changed. Work that was overruled stays visible and credited.",
+   "status": "agreed for now, 9 December 2026",
+   "needs": [
+    "P2-N19",
+    "P5-N18"
+   ],
+   "slices_that_wait_on_it": [
+    1,
+    3
+   ]
+  },
+  {
+   "id": "RU12",
+   "question": "Who can say two names are one method, and what happens to ids and citations after a merge, a split or a rewrite?",
+   "what_hangs_on_it": "Calling two names one method is a judgement. A data reuser leaves if an id or a citation stops working, so it must be settled whether a rewritten line is the same claim or a new one.",
+   "proposed_answer": "Two names become one method when a source says so or a person in the field confirms it. Ids never change. A merged id points to the record that replaced it. A line keeps its id through rewrites, and a citation names the line and a date.",
+   "status": "agreed for now, 9 December 2026",
+   "needs": [
+    "P2-N04",
+    "P8-N08",
+    "P8-N09"
+   ],
+   "slices_that_wait_on_it": [
+    1,
+    6
+   ]
+  },
+  {
+   "id": "RU13",
+   "question": "What counts as a source?",
+   "what_hangs_on_it": "Every statement must carry a source, yet much first-hand knowledge has never been written down. It also covers whether unpublished work in progress can be recorded.",
+   "proposed_answer": "A published paper, package or guide with a lasting address. A person in the field may also state what they know at first hand, shown as first-hand under their name and ranked below a published source. Unpublished work in progress is not recorded.",
+   "status": "proposed",
+   "needs": [
+    "P6-N03",
+    "P3-N14"
+   ],
+   "slices_that_wait_on_it": [
+    2,
+    3
+   ]
+  },
+  {
+   "id": "RU14",
+   "question": "Does the catalogue record a problem as solved, and who may say so?",
+   "what_hangs_on_it": "The tracker wants to see problems that are newly solved. The catalogue records where methods are used, and nothing says whether it marks a problem as solved.",
+   "proposed_answer": "No. The catalogue records that a source reports a method used on a problem, and how well it held up. It does not declare a problem solved.",
+   "status": "proposed",
+   "needs": [
+    "P4-N08"
+   ],
+   "slices_that_wait_on_it": [
+    5
+   ]
+  },
+  {
+   "id": "RU15",
+   "question": "What licence covers the data, including what contributors add?",
+   "what_hangs_on_it": "The data reuser leaves if the licence is unclear.",
+   "proposed_answer": "No rights reserved on the catalogue's own records, including what contributors add. Quoted source words sit outside that.",
+   "status": "proposed",
+   "needs": [
+    "P8-N02"
+   ],
+   "slices_that_wait_on_it": [
+    6
+   ]
+  },
+  {
+   "id": "RU16",
+   "question": "What is asked of a contributor's AI?",
+   "what_hangs_on_it": "Whether any AI tool is accepted, whether the tool or model must be named, what limit stops a flood of junk runs without driving off honest contributors, and whether contributors are rewarded.",
+   "proposed_answer": "Any tool. Every run names its tool and model. A new account starts with a small allowance of runs, which grows as its answers are accepted. No payment, and credit on every line.",
+   "status": "proposed",
+   "needs": [
+    "P5-N07",
+    "P5-N13",
+    "P10-N13",
+    "P5-N04"
+   ],
+   "slices_that_wait_on_it": [
+    3,
+    4
+   ]
+  },
+  {
+   "id": "RU17",
+   "question": "What reaches a maintainer, and how are a maintainer's decisions made and challenged?",
+   "what_hangs_on_it": "The maintainer leaves if every dispute lands on one desk. It covers what counts as unsettled, who judges a question of fact in a field, whether a paused contributor's good work stays, and whether a decision can be appealed.",
+   "proposed_answer": "A maintainer rules on the rules, not on facts. A check the source cannot settle goes to people in that field first, and only what they cannot settle reaches a maintainer. Each decision is logged with its reason, and an appeal goes to the owner. Accepted work from a paused contributor stays.",
+   "status": "proposed",
+   "needs": [
+    "P9-N06",
+    "P9-N11",
+    "P9-N15",
+    "P9-N18"
+   ],
+   "slices_that_wait_on_it": [
+    7
+   ]
+  },
+  {
+   "id": "RU18",
+   "question": "Must an author say so when adding to or voting on lines about their own work?",
+   "what_hangs_on_it": "Authors are welcome as people in the field. Undisclosed, they can push their own method.",
+   "proposed_answer": "Yes. Lines an author adds about their own work are marked as from the author, and an author cannot react to lines about it.",
+   "status": "proposed",
+   "needs": [
+    "P10-N04"
+   ],
+   "slices_that_wait_on_it": [
+    3
+   ]
+  },
+  {
+   "id": "RU19",
+   "question": "Does the catalogue send news to readers, and does it label linked explanations by the reader they suit?",
+   "what_hangs_on_it": "Two smaller extras. The tracker could learn of a first use without coming back to look, at some running cost. The problem holder could be pointed to the explanation that suits a newcomer.",
+   "proposed_answer": "Not in a first version.",
+   "status": "agreed, 9 December 2026",
+   "needs": [
+    "P4-N16",
+    "P1-N16"
+   ],
+   "slices_that_wait_on_it": [
+    1,
+    5
+   ]
+  }
+ ]
+}

@@ -1,0 +1,232 @@
+[
+ {
+  "profile": 1,
+  "name": "The problem holder",
+  "text": "The user reads the catalogue in a browser in a single sitting of minutes, not hours."
+ },
+ {
+  "profile": 1,
+  "name": "The problem holder",
+  "text": "The user can read sources in English or in the language of the field they search."
+ },
+ {
+  "profile": 1,
+  "name": "The problem holder",
+  "text": "The user has no account and does not intend to contribute, beyond perhaps noting a failed search."
+ },
+ {
+  "profile": 1,
+  "name": "The problem holder",
+  "text": "The user can get to most cited sources, though some may sit behind paywalls outside the catalogue's control."
+ },
+ {
+  "profile": 2,
+  "name": "The name holder",
+  "text": "The name the user knows is recorded in the catalogue under at least one field, or close enough to be matched."
+ },
+ {
+  "profile": 2,
+  "name": "The name holder",
+  "text": "The user reads in a browser and does not plan to download the data."
+ },
+ {
+  "profile": 2,
+  "name": "The name holder",
+  "text": "The user does not intend to contribute, though they may report a line they find wrong."
+ },
+ {
+  "profile": 2,
+  "name": "The name holder",
+  "text": "'How well it holds up' means recorded limits, failures, retractions and disputes, not a score the catalogue makes up."
+ },
+ {
+  "profile": 3,
+  "name": "The idea seeker",
+  "text": "The catalogue records, or could record, statements of absence ('looked for use of method X in field Y, found none') as well as statements of use."
+ },
+ {
+  "profile": 3,
+  "name": "The idea seeker",
+  "text": "A 'candidate' is mainly suggested by a shared problem or a link between methods; the profile does not say how candidates arise."
+ },
+ {
+  "profile": 3,
+  "name": "The idea seeker",
+  "text": "The seeker reads in one sitting and does not need to return, unlike the tracker."
+ },
+ {
+  "profile": 3,
+  "name": "The idea seeker",
+  "text": "The seeker can judge their own field's sources but not those of the field the method comes from."
+ },
+ {
+  "profile": 4,
+  "name": "The tracker",
+  "text": "The catalogue keeps a history of changes with dates, not only the current state."
+ },
+ {
+  "profile": 4,
+  "name": "The tracker",
+  "text": "Trackers mostly read; few of them contribute or vote."
+ },
+ {
+  "profile": 4,
+  "name": "The tracker",
+  "text": "'Newly solved' means a method is newly recorded as working on a problem; the profile does not define it."
+ },
+ {
+  "profile": 4,
+  "name": "The tracker",
+  "text": "Trackers return often enough, say weekly, that a list of changes since the last visit stays readable."
+ },
+ {
+  "profile": 5,
+  "name": "The contributor with AI",
+  "text": "The user pays for their own AI usage; the catalogue does not supply AI."
+ },
+ {
+  "profile": 5,
+  "name": "The contributor with AI",
+  "text": "Their AI tool can read web sources and report where each statement came from."
+ },
+ {
+  "profile": 5,
+  "name": "The contributor with AI",
+  "text": "They may come back days or weeks after a run to check results."
+ },
+ {
+  "profile": 5,
+  "name": "The contributor with AI",
+  "text": "They are honest that they are not from the field; posing as an expert belongs to profile 10."
+ },
+ {
+  "profile": 5,
+  "name": "The contributor with AI",
+  "text": "They read and write the language the catalogue is kept in."
+ },
+ {
+  "profile": 6,
+  "name": "The contributor in the field",
+  "text": "The user has little time and contributes in short bursts, often prompted by spotting one wrong line."
+ },
+ {
+  "profile": 6,
+  "name": "The contributor in the field",
+  "text": "They know their own field's names for a method but not other fields' names."
+ },
+ {
+  "profile": 6,
+  "name": "The contributor in the field",
+  "text": "Much of what they know first hand is not written in any source they could cite."
+ },
+ {
+  "profile": 6,
+  "name": "The contributor in the field",
+  "text": "Some are wary of being named publicly or of a long sign-up."
+ },
+ {
+  "profile": 6,
+  "name": "The contributor in the field",
+  "text": "They may contribute once and not return unless told their contribution was challenged."
+ },
+ {
+  "profile": 7,
+  "name": "The voter",
+  "text": "A 'line' is one statement on a page, such as one recorded use of a method in a field, with its source."
+ },
+ {
+  "profile": 7,
+  "name": "The voter",
+  "text": "The voter may be a casual reader who never contributes otherwise, so any step beyond one tap loses most of them."
+ },
+ {
+  "profile": 7,
+  "name": "The voter",
+  "text": "Down votes and reports both count toward sending a line back, since rule 3 names both."
+ },
+ {
+  "profile": 7,
+  "name": "The voter",
+  "text": "Sending a line back means it is queued to be rewritten by someone or something, not deleted at once."
+ },
+ {
+  "profile": 7,
+  "name": "The voter",
+  "text": "The voter usually has no field standing; where they do, the weight question in P7-N17 applies."
+ },
+ {
+  "profile": 10,
+  "name": "Someone gaming it",
+  "text": "Gamers include both single people with many accounts and real groups of real people voting together; the second cannot be stopped by one-person-one-vote alone."
+ },
+ {
+  "profile": 10,
+  "name": "Someone gaming it",
+  "text": "Gamers read the published rules closely, so any rule that is published must be safe to know."
+ },
+ {
+  "profile": 10,
+  "name": "Someone gaming it",
+  "text": "Spam includes both junk runs and links planted for traffic or citations."
+ },
+ {
+  "profile": 10,
+  "name": "Someone gaming it",
+  "text": "Most gamers stop when the gain is small, so making gaming visible and reversible matters as much as making it hard."
+ },
+ {
+  "profile": 10,
+  "name": "Someone gaming it",
+  "text": "Programs, not only people, may try to vote or contribute on a gamer's behalf."
+ },
+ {
+  "profile": 8,
+  "name": "The data reuser",
+  "text": "Reusers do not want to create an account or be identified to download or look up data."
+ },
+ {
+  "profile": 8,
+  "name": "The data reuser",
+  "text": "Some reusers are programs that run with no person watching, including AI assistants answering live questions."
+ },
+ {
+  "profile": 8,
+  "name": "The data reuser",
+  "text": "An export a few days old is acceptable, so long as its date is stated."
+ },
+ {
+  "profile": 8,
+  "name": "The data reuser",
+  "text": "Reusers will credit the catalogue if told how, and some will want to credit individual contributors."
+ },
+ {
+  "profile": 8,
+  "name": "The data reuser",
+  "text": "Removed or rewritten claims matter to reusers as much as new ones, because their copies already hold the old ones."
+ },
+ {
+  "profile": 9,
+  "name": "The maintainer",
+  "text": "The catalogue has some running cost that someone must pay, even though contributors bring their own AI tools."
+ },
+ {
+  "profile": 9,
+  "name": "The maintainer",
+  "text": "There will be more than one maintainer later, so decisions must be traceable to a person."
+ },
+ {
+  "profile": 9,
+  "name": "The maintainer",
+  "text": "The maintainer does not want to read claims in fields they do not know, and will refer factual disputes rather than judge them."
+ },
+ {
+  "profile": 9,
+  "name": "The maintainer",
+  "text": "Abuse will often come in batches from one account, one program or one group, so undoing by source is worth more than undoing by line."
+ },
+ {
+  "profile": 9,
+  "name": "The maintainer",
+  "text": "Maintainer decisions should be visible to everyone, not private."
+ }
+]
