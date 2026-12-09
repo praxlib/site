@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/praxlib/site/shapes/source.schema.json",
+  "title": "Source",
+  "description": "The paper, package or guide a line rests on.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "key",
+    "kind",
+    "title",
+    "authors",
+    "year",
+    "link"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^s-[23456789abcdefghjkmnpqrstvwxyz]{6}$"
+    },
+    "key": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The address the seed records used as an id: a DOI, an arXiv number or a web address."
+    },
+    "kind": {
+      "enum": [
+        "paper",
+        "package",
+        "guide"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "authors": {
+      "type": "string",
+      "minLength": 1
+    },
+    "year": {
+      "type": "integer"
+    },
+    "link": {
+      "type": "string",
+      "pattern": "^https?://"
+    }
+  }
+}

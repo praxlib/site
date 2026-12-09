@@ -1,0 +1,274 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/praxlib/site/shapes/line.schema.json",
+  "title": "Line",
+  "description": "One statement, with the evidence it rests on. The seed records call a line a claim. This shape copies the seed records as they are; the slice 1 contract replaces `state`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "slug",
+    "claim",
+    "evidence",
+    "state"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^l-[23456789abcdefghjkmnpqrstvwxyz]{6}$"
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9-]+$",
+      "description": "The name the working site uses in the address of this line."
+    },
+    "claim": {
+      "enum": [
+        "name",
+        "used-in",
+        "broader",
+        "built-on",
+        "variant-of",
+        "agrees-with",
+        "same-as",
+        "explained-in",
+        "implemented-in",
+        "no-use-found"
+      ],
+      "description": "The kind of statement."
+    },
+    "method": {
+      "type": "string",
+      "pattern": "^m-[23456789abcdefghjkmnpqrstvwxyz]{6}$"
+    },
+    "field": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^f-[23456789abcdefghjkmnpqrstvwxyz]{6}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "problem": {
+      "type": "string",
+      "pattern": "^p-[23456789abcdefghjkmnpqrstvwxyz]{6}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "other": {
+      "type": "string",
+      "minLength": 1,
+      "description": "In a variant-of or agrees-with line, the id of the other method. In a same-as line, a name that has no record of its own."
+    },
+    "broader": {
+      "type": "string",
+      "pattern": "^m-[23456789abcdefghjkmnpqrstvwxyz]{6}$"
+    },
+    "on": {
+      "type": "string",
+      "pattern": "^m-[23456789abcdefghjkmnpqrstvwxyz]{6}$"
+    },
+    "adds": {
+      "type": "string",
+      "minLength": 1
+    },
+    "changed": {
+      "type": "string",
+      "minLength": 1
+    },
+    "holds": {
+      "enum": [
+        "always",
+        "under-conditions"
+      ]
+    },
+    "conditions_plain": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "done_this_way": {
+      "enum": [
+        "yes",
+        "no",
+        "none-found",
+        "not-looked"
+      ],
+      "description": "none-found means a search was run and found nothing. not-looked means no search was run."
+    },
+    "of_field": {
+      "type": "string",
+      "pattern": "^f-[23456789abcdefghjkmnpqrstvwxyz]{6}$"
+    },
+    "match": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "pattern": "^s-[23456789abcdefghjkmnpqrstvwxyz]{6}$"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "where",
+          "support"
+        ],
+        "properties": {
+          "source": {
+            "type": "string",
+            "pattern": "^s-[23456789abcdefghjkmnpqrstvwxyz]{6}$"
+          },
+          "where": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The place in the source."
+          },
+          "support": {
+            "enum": [
+              "stated",
+              "shown",
+              "compared"
+            ],
+            "description": "How the source backs the line."
+          },
+          "name_as_written": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "field_as_written": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "uptake": {
+            "enum": [
+              "common",
+              "some",
+              "one-off",
+              "not-stated"
+            ]
+          },
+          "outcome": {
+            "enum": [
+              "works",
+              "works-within-limits",
+              "falls-short",
+              "not-stated"
+            ]
+          },
+          "limits_plain": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "combined_with": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "combined_with_as_written": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quote": {
+            "type": "null",
+            "description": "Kept for a source's own words. It stays empty until the owner says otherwise."
+          },
+          "conditions_as_written": {
+            "type": "null",
+            "description": "Kept for a source's own words. It stays empty until the owner says otherwise."
+          },
+          "limits_as_written": {
+            "type": "null",
+            "description": "Kept for a source's own words. It stays empty until the owner says otherwise."
+          },
+          "adds_as_written": {
+            "type": "null",
+            "description": "Kept for a source's own words. It stays empty until the owner says otherwise."
+          },
+          "changed_as_written": {
+            "type": "null",
+            "description": "Kept for a source's own words. It stays empty until the owner says otherwise."
+          },
+          "runs": {
+            "type": "array"
+          },
+          "quote_found": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "reviewed_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "state": {
+      "enum": [
+        "unchecked",
+        "checked",
+        "reviewed",
+        "disputed",
+        "withdrawn"
+      ]
+    }
+  }
+}

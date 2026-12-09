@@ -28,6 +28,18 @@ Everything the site must do is written as a need with a pass-or-fail test. There
 
 Something that no need covers is written down and decided before the next piece of work starts. It is not built on the way.
 
+## Build the working site
+
+The working site is one page, made before the design was settled. It needs Python 3 and a copy of [praxlib/records](https://github.com/praxlib/records) beside this one.
+
+```
+python -I build/build.py ../records build/site_template.html out/index.html
+```
+
+It should report 30 claims and 41 evidence entries. The files call a line a "claim".
+
+`shapes/` holds the shape every record must have, one file for each kind. `tools/ids.py` gives out new ids.
+
 ## What praxlib does not do
 
 - It does not explain how a method works. It links to places that do.

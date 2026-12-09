@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/praxlib/site/shapes/field.schema.json",
+  "title": "Field",
+  "description": "A field of study, taken from the OpenAlex list of topics.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "openalex",
+    "prefLabel"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^f-[23456789abcdefghjkmnpqrstvwxyz]{6}$"
+    },
+    "openalex": {
+      "type": "string",
+      "pattern": "^(domains|fields|subfields)/[0-9]+$",
+      "description": "The field's place in the OpenAlex list."
+    },
+    "prefLabel": {
+      "type": "string",
+      "minLength": 1
+    },
+    "broader": {
+      "type": "string",
+      "pattern": "^f-[23456789abcdefghjkmnpqrstvwxyz]{6}$",
+      "description": "The wider field this one sits in."
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/praxlib/site/shapes/problem.schema.json",
+  "title": "Problem",
+  "description": "What is given and what is wanted.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "slug",
+    "prefLabel",
+    "given",
+    "wanted",
+    "aim"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^p-[23456789abcdefghjkmnpqrstvwxyz]{6}$"
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9-]+$",
+      "description": "The name the seed records used as an id. A name, so it may change."
+    },
+    "prefLabel": {
+      "type": "string",
+      "minLength": 1
+    },
+    "given": {
+      "type": "string",
+      "minLength": 1
+    },
+    "wanted": {
+      "type": "string",
+      "minLength": 1
+    },
+    "aim": {
+      "enum": [
+        "measure",
+        "make",
+        "gather",
+        "describe",
+        "estimate",
+        "calculate",
+        "choose",
+        "check",
+        "imitate"
+      ]
+    },
+    "broader": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^p-[23456789abcdefghjkmnpqrstvwxyz]{6}$"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The wider problem this one is a case of."
+    },
+    "placed_by": {
+      "type": "array"
+    }
+  }
+}
