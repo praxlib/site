@@ -43,7 +43,7 @@ It should report 30 claims and 41 evidence entries. The files call a line a "cla
 The record checker is the `praxlib` package in `src/`. It is not yet on PyPI. From this folder:
 
 ```
-python -m pip install -e .
+python -m pip install -e ".[dev]"
 praxlib check ../records
 praxlib check ../records/lines/<one file>
 ```

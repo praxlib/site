@@ -99,3 +99,23 @@ def test_the_command_ends_with_1_on_a_fault_and_0_without(tmp_path, capsys):
     line['evidence'][0]['quote'] = 'words that stand in for a source'
     put(str(tmp_path), 'lines', line)
     assert cli.main(['check', path]) == 1
+
+
+def test_the_gate_report_says_when_the_checks_could_not_run(tmp_path):
+    """A check file that cannot be loaded must not make its needs read as "no check yet"."""
+    import shutil
+    import subprocess
+    import sys
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    for name in ('tools', 'requirements'):
+        shutil.copytree(os.path.join(root, name), tmp_path / name)
+    os.makedirs(tmp_path / 'checks')
+    (tmp_path / 'checks' / 'test_good.py').write_text('def test_P1_N01_made_up():\n    assert True\n', encoding='utf-8')
+    gate = [sys.executable, str(tmp_path / 'tools' / 'gate.py'), '1']
+    out = subprocess.run(gate, capture_output=True, text=True).stdout
+    assert 'P1-N01  pass' in out and 'No check yet: 26' in out and 'COULD NOT' not in out
+    (tmp_path / 'checks' / 'test_broken.py').write_text('import a_module_that_is_not_there\n', encoding='utf-8')
+    run = subprocess.run(gate, capture_output=True, text=True)
+    assert run.returncode == 1
+    assert 'COULD NOT ALL BE RUN' in run.stdout
+    assert 'no check yet' not in run.stdout

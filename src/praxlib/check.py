@@ -15,7 +15,6 @@ from .ids import LEDGER, PATTERN, read_ledger
 
 KIND = {'m': 'method', 'p': 'problem', 'f': 'field', 's': 'source', 'l': 'line'}
 FOLDER = {'method': 'methods', 'problem': 'problems', 'field': 'fields', 'source': 'sources', 'line': 'lines'}
-SOURCE_WORDS = ('quote', 'conditions_as_written', 'limits_as_written', 'adds_as_written', 'changed_as_written')
 # where one record points at another: key -> the kind it must point at
 POINTERS = {
     'problem': {'broader': 'problem'},
