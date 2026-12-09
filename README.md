@@ -12,13 +12,15 @@ Setup. There is no public address yet.
 
 Three stages. Each ends in something other people can use. No dates are set.
 
+A line, below, is one statement in the map, such as "this method is used for this problem in this field". Each line has its own source.
+
 | Stage | What it adds | Ends when |
 |---|---|---|
 | A. Read-only | Finding a method or a problem in any field's words. A page for each method, each problem and each line. Blanks that say whether anyone looked. The whole map as a download | Anyone can find, read, download and cite |
 | B. Add | Accounts. Small jobs people hand to their own AI. Edits by people in the field. Two reactions, "unclear" and "wrong". A check of every challenged line against its source | It opens to outside contributors |
 | C. Run | A short queue for the maintainer, with every decision and rule on record. Following a method, a field or a problem | The first version is complete |
 
-Stages B and C rest on questions that are still open, so their details may change.
+Parts of every stage rest on questions that are still open, so the details may change.
 
 ## How a change gets in
 

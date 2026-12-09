@@ -14,7 +14,7 @@ praxlib is a public map of which methods are used in which fields, and for which
 6. **Found in the reader's own words.** No one has to learn the catalogue's terms to search it.
 7. **Reading asks nothing.** No account to read, search or download.
 
-Some of the owner's rulings are still proposals. `requirements/rulings.json` gives the status of each. Never present a proposed ruling as decided, on a page, in a README or in a record.
+These are the working principles of the design. Principles 2, 3, 4 and 7 rest on rulings the owner has not yet made: 1, 2, 8 and 5. Build on them, and never present them as his decisions. `requirements/rulings.json` gives the status of every ruling. A proposed ruling is never written as decided, on a page, in a README or in a record.
 
 ## Rules for every change
 
@@ -36,4 +36,4 @@ Some of the owner's rulings are still proposals. `requirements/rulings.json` giv
 
 - Records: the `praxlib/records` repository, one file for each record.
 - Code, checks and needs: the `praxlib/site` repository.
-- The owner's rulings and his calls on the needs: the requirements Sheet. If the Sheet and `requirements/needs.json` disagree, the Sheet wins.
+- The owner's rulings and his calls on the needs: the requirements Sheet, which the owner holds and the coordinator reads. If the Sheet and `requirements/needs.json` disagree, the Sheet wins.
