@@ -1,0 +1,434 @@
+[
+ {
+  "profile": 1,
+  "name": "The problem holder",
+  "with": "owner rule 3",
+  "text": "A true cross-field match may look wrong to readers who do not know the other field and be voted down and rewritten, removing exactly the unfamiliar lead this user came for (P1-N03, P1-N06)."
+ },
+ {
+  "profile": 1,
+  "name": "The problem holder",
+  "with": "owner rule 4",
+  "text": "If lines by people in the field are shown above AI lines, cross-field matches found by AI may be pushed out of sight, against this user's need to see all methods listed (P1-N05)."
+ },
+ {
+  "profile": 1,
+  "name": "The problem holder",
+  "with": "profile 6",
+  "text": "People in the field write in their field's terms; this user needs to find those lines in a different field's everyday words (P1-N01, P1-N02), which someone must link and that experts may not see as their job."
+ },
+ {
+  "profile": 1,
+  "name": "The problem holder",
+  "with": "profile 3",
+  "text": "The idea seeker wants untried method-field pairings shown as candidates; this user could mistake a candidate for a recorded use unless the two are kept clearly apart (P1-N06)."
+ },
+ {
+  "profile": 1,
+  "name": "The problem holder",
+  "with": "profile 10",
+  "text": "Free-text problem descriptions and 'found nothing' records (P1-N09) are easy to flood with junk, and an author pushing their own method gains by having it matched to as many problems as possible."
+ },
+ {
+  "profile": 1,
+  "name": "The problem holder",
+  "with": "profile 9",
+  "text": "Deciding that two differently worded problems are the same (P1-N03) is a judgment that votes may not settle and could land on the maintainer's desk."
+ },
+ {
+  "profile": 1,
+  "name": "The problem holder",
+  "with": "P1-N01 against P1-N12",
+  "text": "Loose matching of everyday words finds more, but also brings in wrong matches; this user wants both wide matching and lines they can trust."
+ },
+ {
+  "profile": 2,
+  "name": "The name holder",
+  "with": "owner rule 3",
+  "text": "Lines are rewritten when disliked or reported, so a claim this user took away can change under them; they need history and stable references (P2-N19), which the rule does not provide."
+ },
+ {
+  "profile": 2,
+  "name": "The name holder",
+  "with": "profile 7",
+  "text": "A crowd can vote down a true warning, which would hide exactly the warning this user comes for (P2-N10)."
+ },
+ {
+  "profile": 2,
+  "name": "The name holder",
+  "with": "profile 10",
+  "text": "An author pushing their own method gains by removing or burying warnings and by merging their name with a better-known method (P2-N04, P2-N10)."
+ },
+ {
+  "profile": 2,
+  "name": "The name holder",
+  "with": "profile 6",
+  "text": "The author of a source may also be a contributor in the field and may dispute a warning about their own method, while standing above AI lines that record it."
+ },
+ {
+  "profile": 2,
+  "name": "The name holder",
+  "with": "catalogue description",
+  "text": "The catalogue links out and does not write explanations, while this user wants to check a claim without leaving the site (P2-N16); quoting sources on the site may also clash with copyright."
+ },
+ {
+  "profile": 2,
+  "name": "The name holder",
+  "with": "profile 8",
+  "text": "If two names are later judged to be one method, or one method is split in two (P2-N04), the data reuser's need for ids that never change is put under strain."
+ },
+ {
+  "profile": 2,
+  "name": "The name holder",
+  "with": "owner rule 4",
+  "text": "AI lines are valid and shown as AI work, but this user may still read an unchecked AI line as settled unless its checked state is plain (P2-N18)."
+ },
+ {
+  "profile": 3,
+  "name": "The idea seeker",
+  "with": "profile 5",
+  "text": "AI runs can cheaply produce many 'looked, none found' checks of uneven depth; the seeker needs absence claims they can rely on, so these runs must be told apart from deeper checks (P3-N07)."
+ },
+ {
+  "profile": 3,
+  "name": "The idea seeker",
+  "with": "profile 6",
+  "text": "Confirming that something has never been done needs a person who knows the field's literature, which is slow and dull work for contributors in the field who come to add what they know at first hand."
+ },
+ {
+  "profile": 3,
+  "name": "The idea seeker",
+  "with": "profile 10",
+  "text": "An author pushing a method can plant reasons that make a pairing look promising, or claim 'already done' to scare others off; candidate reasons and absence claims are easy targets because they are hard to disprove."
+ },
+ {
+  "profile": 3,
+  "name": "The idea seeker",
+  "with": "owner rule 3",
+  "text": "A true 'looked, none found' statement can be voted down by people who believe the pairing is known but give no source, sending a correct absence claim back to be rewritten."
+ },
+ {
+  "profile": 3,
+  "name": "The idea seeker",
+  "with": "owner rule 4",
+  "text": "If a person in the field outranks AI, a quick 'I think this has been done' from a person could override a thorough AI search that found nothing; the seeker needs both visible, not one hidden."
+ },
+ {
+  "profile": 3,
+  "name": "The idea seeker",
+  "with": "P3-N12 (own need)",
+  "text": "Letting seekers record their own checks adds more absence claims of mixed quality, which works against the seeker's need to trust what has been checked (P3-N05, P3-N07)."
+ },
+ {
+  "profile": 3,
+  "name": "The idea seeker",
+  "with": "profile 4",
+  "text": "Trackers want new gaps and first uses to surface fast; seekers may prefer gaps they found not to be broadcast before they act, though the catalogue's public nature makes that a weak claim."
+ },
+ {
+  "profile": 4,
+  "name": "The tracker",
+  "with": "profile 5",
+  "text": "AI contributors want their runs shown and counted; the tracker wants unchecked AI items kept from crowding the list (P4-N10), which can make AI work less visible."
+ },
+ {
+  "profile": 4,
+  "name": "The tracker",
+  "with": "owner rule 4",
+  "text": "AI work is valid and shown as AI work; if trackers routinely set aside unchecked AI items, valid AI work may in practice go unseen."
+ },
+ {
+  "profile": 4,
+  "name": "The tracker",
+  "with": "owner rule 3",
+  "text": "Rewrites after votes or reports create churn; each one is a change the tracker must be told of (P4-N11) yet should not drown out real news (P4-N12)."
+ },
+ {
+  "profile": 4,
+  "name": "The tracker",
+  "with": "profile 10",
+  "text": "A gamer can create false 'first use' events to draw attention to a method, or flood followed items with edits so real news is lost."
+ },
+ {
+  "profile": 4,
+  "name": "The tracker",
+  "with": "profile 8",
+  "text": "The tracker's dated changes and the data reuser's dated exports must agree; a change shown to the tracker that is missing from an export of the same date would break both."
+ },
+ {
+  "profile": 4,
+  "name": "The tracker",
+  "with": "profile 9",
+  "text": "Telling trackers of changes without a visit (P4-N16) and keeping per-person follow lists add running cost and possibly personal data for the maintainer to look after."
+ },
+ {
+  "profile": 4,
+  "name": "The tracker",
+  "with": "P4-N01 and P4-N09 (own needs)",
+  "text": "The tracker wants news fast, but checking takes time; waiting for checks makes news late, showing unchecked items fills the list."
+ },
+ {
+  "profile": 5,
+  "name": "The contributor with AI",
+  "with": "profile 6",
+  "text": "A person in the field outranks AI, so this user's answers can be overruled; P5-N17 and P5-N18 ask that this never happens without a stated reason and without trace."
+ },
+ {
+  "profile": 5,
+  "name": "The contributor with AI",
+  "with": "owner's rule 3",
+  "text": "Lines are rewritten if disliked or reported enough, which can make this user's paid-for work disappear; P5-N17 needs every such rewrite to say why."
+ },
+ {
+  "profile": 5,
+  "name": "The contributor with AI",
+  "with": "profile 4",
+  "text": "The tracker leaves if the list fills with unchecked items, and AI runs add many unchecked items at once (P5-N14)."
+ },
+ {
+  "profile": 5,
+  "name": "The contributor with AI",
+  "with": "profile 10",
+  "text": "Quick setup with little identity (P5-N05, P5-N20) also makes it cheap to flood jobs with junk."
+ },
+ {
+  "profile": 5,
+  "name": "The contributor with AI",
+  "with": "profile 9",
+  "text": "Explaining every refusal (P5-N17) and handling reruns (P5-N19) adds work that must not all land on the maintainer's desk."
+ },
+ {
+  "profile": 5,
+  "name": "The contributor with AI",
+  "with": "own needs",
+  "text": "Giving little about who they are (P5-N20) pulls against finding past runs and keeping credit (P5-N15, P5-N18), which need runs to be tied to a person."
+ },
+ {
+  "profile": 6,
+  "name": "The contributor in the field",
+  "with": "profile 10",
+  "text": "Asking little to be counted as in the field (P6-N17) makes it easy for someone gaming it to pose as an expert and outrank AI and honest voters."
+ },
+ {
+  "profile": 6,
+  "name": "The contributor in the field",
+  "with": "profile 10",
+  "text": "An author of a cited source correcting how it is described (P6-N07) is also the author pushing their own method; the same right helps both."
+ },
+ {
+  "profile": 6,
+  "name": "The contributor in the field",
+  "with": "owner's rule 3 and profile 7",
+  "text": "Rule 3 lets enough dislikes or reports rewrite a line, while this user wants their correction to stand against a crowd (P6-N14); the voter also leaves if a crowd can vote down something true."
+ },
+ {
+  "profile": 6,
+  "name": "The contributor in the field",
+  "with": "owner's rule 4",
+  "text": "Rule 4 wants nobody to need to pose as an expert, yet ranking people in the field above AI (P6-N13) rewards claiming field standing."
+ },
+ {
+  "profile": 6,
+  "name": "The contributor in the field",
+  "with": "profile 5",
+  "text": "Overruling AI work (P6-N13) is what makes the AI contributor's answers change or vanish; profile 5 needs a reason each time, which adds to this user's few minutes."
+ },
+ {
+  "profile": 6,
+  "name": "The contributor in the field",
+  "with": "profile 2",
+  "text": "A correction backed only by first-hand knowledge (P6-N03) may give the name holder a claim they cannot check without leaving the site."
+ },
+ {
+  "profile": 6,
+  "name": "The contributor in the field",
+  "with": "profile 9",
+  "text": "If corrections by people in the field need checking before they take effect (P6-N06), every dispute may land on the maintainer's desk; if they do not, abuse is easier."
+ },
+ {
+  "profile": 6,
+  "name": "The contributor in the field",
+  "with": "own needs",
+  "text": "A correction in minutes (P6-N04) pulls against giving a source for each statement (P6-N03), and an AI run cannot overrule them (P6-N13) even when a later AI run has better sources."
+ },
+ {
+  "profile": 7,
+  "name": "The voter",
+  "with": "owner rule 3",
+  "text": "Rewriting a line once it is disliked or reported enough lets a crowd vote down a true line, which is the voter's main reason to leave (P7-N18)."
+ },
+ {
+  "profile": 7,
+  "name": "The voter",
+  "with": "profile 10",
+  "text": "The voter wants to see how close a line is to being sent back (P7-N09); someone gaming it would use the same figure to know exactly how many votes to cast."
+ },
+ {
+  "profile": 7,
+  "name": "The voter",
+  "with": "profile 10",
+  "text": "The voter's one-tap vote with little or no sign-in (P7-N01, P7-N04) makes it cheap for one person or program to vote many times."
+ },
+ {
+  "profile": 7,
+  "name": "The voter",
+  "with": "profile 6",
+  "text": "If field votes weigh more (P7-N17), the catalogue must know who is in the field, but profile 6 will leave if asked to prove it at length."
+ },
+ {
+  "profile": 7,
+  "name": "The voter",
+  "with": "profile 9",
+  "text": "Voters want every report answered with a reason (P7-N11); if each reason needs a person, reports pile on the maintainer's desk."
+ },
+ {
+  "profile": 7,
+  "name": "The voter",
+  "with": "profile 4",
+  "text": "Lines sent back and rewritten after votes show up as changes; frequent vote-driven rewrites can fill the tracker's list with churn that is not new findings."
+ },
+ {
+  "profile": 7,
+  "name": "The voter",
+  "with": "profile 8",
+  "text": "If vote-driven rewrites change what a claim says, a data reuser who cited the old claim finds the site no longer matches their citation."
+ },
+ {
+  "profile": 7,
+  "name": "The voter",
+  "with": "own needs",
+  "text": "Keeping votes private (P7-N20) clashes with others seeing that a line is under coordinated attack; seeing counts before voting (P7-N15) clashes with votes being independent judgments."
+ },
+ {
+  "profile": 10,
+  "name": "Someone gaming it",
+  "with": "profile 7",
+  "text": "Making voting costly or tied to identity (P10-N01, P10-N05) clashes with the voter's one-tap vote with little asked."
+ },
+ {
+  "profile": 10,
+  "name": "Someone gaming it",
+  "with": "profile 7",
+  "text": "Hiding the exact sending-back number (P10-N19) clashes with the voter wanting to see how close a line is to being rewritten."
+ },
+ {
+  "profile": 10,
+  "name": "Someone gaming it",
+  "with": "profile 6",
+  "text": "Making field standing hard to claim (P10-N09) clashes with field contributors leaving if asked to prove who they are at length."
+ },
+ {
+  "profile": 10,
+  "name": "Someone gaming it",
+  "with": "profile 6",
+  "text": "Showing authors as authors of their own methods (P10-N04) may feel like suspicion to the source authors profile 6 includes."
+ },
+ {
+  "profile": 10,
+  "name": "Someone gaming it",
+  "with": "profile 5",
+  "text": "Limits or costs on many runs (P10-N13) clash with AI contributors who leave when they cannot tell what a run will cost or why answers vanish."
+ },
+ {
+  "profile": 10,
+  "name": "Someone gaming it",
+  "with": "owner rule 3",
+  "text": "Rewriting a line once disliked or reported enough is the main lever for a vote ring; P10-N06 and P10-N20 limit it."
+ },
+ {
+  "profile": 10,
+  "name": "Someone gaming it",
+  "with": "owner rule 4",
+  "text": "AI work being valid makes junk cheap to produce at volume, and a high rank for field people makes posing as one worth the effort."
+ },
+ {
+  "profile": 10,
+  "name": "Someone gaming it",
+  "with": "profile 9",
+  "text": "Every check before a rewrite, every account report and every repeat report risks landing on the maintainer's desk, which is what makes them leave."
+ },
+ {
+  "profile": 10,
+  "name": "Someone gaming it",
+  "with": "profile 8",
+  "text": "Undoing rewrites caused by vote rings (P10-N18) changes claims that a data reuser may already have downloaded or cited."
+ },
+ {
+  "profile": 8,
+  "name": "The data reuser",
+  "with": "owner rule 3",
+  "text": "Rewriting lines when they are disliked or reported changes the wording that reusers have cited and built on; stable ids and citable claims (P8-N07, P8-N09) need the old wording kept and linked, not replaced."
+ },
+ {
+  "profile": 8,
+  "name": "The data reuser",
+  "with": "profile 6",
+  "text": "Reusers want each claim to say who wrote it and whether they are in the field (P8-N19); a person in the field may not want their name or standing copied into every public download."
+ },
+ {
+  "profile": 8,
+  "name": "The data reuser",
+  "with": "profile 10",
+  "text": "Open, unattended machine access (P8-N16) is also the easiest way to flood the catalogue or scrape it to copy and mislead; and an AI assistant reusing the data can spread a gamed claim before it is caught."
+ },
+ {
+  "profile": 8,
+  "name": "The data reuser",
+  "with": "profile 9",
+  "text": "Free bulk download and frequent machine lookups cost the maintainer money, and limits that protect cost and stop abuse may block honest programs."
+ },
+ {
+  "profile": 8,
+  "name": "The data reuser",
+  "with": "profile 4",
+  "text": "Trackers want the list kept free of unchecked items; reusers want every claim in the data, unchecked ones included, but marked (P8-N11)."
+ },
+ {
+  "profile": 8,
+  "name": "The data reuser",
+  "with": "P8-N04 and P8-N10",
+  "text": "An export must match the site on its date, but the site keeps changing; the reuser needs past states kept so that 'matches the site' can be checked after the fact."
+ },
+ {
+  "profile": 9,
+  "name": "The maintainer",
+  "with": "profile 7",
+  "text": "Voters want their votes to have a visible effect; maintainer decisions and the rule on field standing (P9-N09, P9-N10) can overturn what the votes decided."
+ },
+ {
+  "profile": 9,
+  "name": "The maintainer",
+  "with": "owner rules 3 and 4",
+  "text": "Rule 3 rewrites any line disliked or reported enough; rule 4 ranks a person in the field above AI but says nothing about ranking above the crowd, so a true line from a field person can be voted into rewriting (P9-N10)."
+ },
+ {
+  "profile": 9,
+  "name": "The maintainer",
+  "with": "profile 6",
+  "text": "The maintainer needs to catch people posing as field experts (P9-N13, P9-N16); field contributors leave if asked to prove who they are at length."
+ },
+ {
+  "profile": 9,
+  "name": "The maintainer",
+  "with": "profile 5",
+  "text": "Pausing contributors and undoing floods in bulk (P9-N14, P9-N15) can sweep up honest AI contributors, who leave if their answers vanish with no word on why."
+ },
+ {
+  "profile": 9,
+  "name": "The maintainer",
+  "with": "profile 8",
+  "text": "Undoing abuse and settling disputes change claims that reusers have already downloaded and cited; reusers need these changes dated and ids kept (P9-N19)."
+ },
+ {
+  "profile": 9,
+  "name": "The maintainer",
+  "with": "profile 10",
+  "text": "Publishing the rules in plain words (P9-N03) and showing what triggers escalation also shows gamers exactly where the thresholds are."
+ },
+ {
+  "profile": 9,
+  "name": "The maintainer",
+  "with": "P9-N09 and P9-N07",
+  "text": "Each maintainer decision settles a dispute but adds to the work on one desk; the more the maintainer settles, the further they are from their own measure of success."
+ }
+]
