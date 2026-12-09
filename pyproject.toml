@@ -1,0 +1,27 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "praxlib"
+version = "0.1.0"
+description = "Checks praxlib record files against the shape each kind of record must have."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["jsonschema>=4.18"]
+
+[project.urls]
+Records = "https://github.com/praxlib/records"
+Code = "https://github.com/praxlib/site"
+
+[project.scripts]
+praxlib = "praxlib.cli:main"
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/praxlib"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "checks"]

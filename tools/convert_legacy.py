@@ -5,7 +5,7 @@ Run once, during setup. It needs PyYAML. Nothing else in praxlib does.
 Usage: python tools/convert_legacy.py <legacy records dir> <records dir>
 
 What it does:
-- Gives every record a permanent id (see tools/ids.py) and names its file by it.
+- Gives every record a permanent id (see src/praxlib/ids.py) and names its file by it.
 - Keeps the old name-based id as a name: `slug` on methods, problems and
   lines, `openalex` on fields, `key` on sources.
 - Rewrites every pointer from one record to another to use the new ids.
@@ -21,8 +21,8 @@ import sys
 
 import yaml
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ids import mint  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
+from praxlib.ids import mint  # noqa: E402
 
 SOURCE_WORDS = ('quote', 'conditions_as_written', 'limits_as_written', 'adds_as_written', 'changed_as_written')
 

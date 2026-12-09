@@ -38,7 +38,21 @@ python -I build/build.py ../records build/site_template.html out/index.html
 
 It should report 30 claims and 41 evidence entries. The files call a line a "claim".
 
-`shapes/` holds the shape every record must have, one file for each kind. `tools/ids.py` gives out new ids.
+## Check the records
+
+The record checker is the `praxlib` package in `src/`. It is not yet on PyPI. From this folder:
+
+```
+python -m pip install -e ".[dev]"
+praxlib check ../records
+praxlib check ../records/lines/<one file>
+```
+
+A file is checked against the shape for its kind. A folder is checked whole: every shape, every pointer from one record to another, and the list of ids given.
+
+- `src/praxlib/shapes/` holds the shape every record must have, one file for each kind.
+- `python -m praxlib.ids <records folder> <kind>` gives out a new id.
+- `python tools/gate.py 1` prints the gate report for slice 1: each must-have need with pass, fail or "no check yet".
 
 ## What praxlib does not do
 
