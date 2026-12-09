@@ -32,6 +32,8 @@ problems = load_all('problems')
 sources = load_all('sources')
 fields = load_all('fields')
 lines = load_all('lines')
+if not lines:
+    sys.exit('No records found in ' + repo + '. It must be a checkout of praxlib/records that holds the records.')
 
 # the page's old names, by permanent id
 mname = {m['id']: m['slug'] for m in methods}
