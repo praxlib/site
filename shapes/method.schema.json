@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/praxlib/site/shapes/method.schema.json",
+  "title": "Method",
+  "description": "One method under one shared name.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "slug",
+    "symbol",
+    "level",
+    "prefLabel",
+    "definition",
+    "carried_out_by"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^m-[23456789abcdefghjkmnpqrstvwxyz]{6}$"
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9-]+$",
+      "description": "The name the seed records used as an id. A name, so it may change."
+    },
+    "symbol": {
+      "type": "string",
+      "minLength": 1
+    },
+    "level": {
+      "enum": [
+        "method",
+        "family"
+      ]
+    },
+    "prefLabel": {
+      "type": "string",
+      "minLength": 1
+    },
+    "definition": {
+      "type": "string",
+      "minLength": 1,
+      "description": "One sentence in plain words."
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "carried_out_by": {
+      "enum": [
+        "calculation",
+        "physical-procedure",
+        "human-judgement",
+        "argument"
+      ]
+    },
+    "exactMatch": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}
