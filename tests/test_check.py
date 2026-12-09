@@ -119,3 +119,15 @@ def test_the_gate_report_says_when_the_checks_could_not_run(tmp_path):
     assert run.returncode == 1
     assert 'COULD NOT ALL BE RUN' in run.stdout
     assert 'no check yet' not in run.stdout
+
+
+def test_a_short_wording_of_more_than_six_words_is_a_fault(tmp_path):
+    for field in ('name_as_written', 'field_as_written', 'combined_with_as_written'):
+        path, line = made_up(str(tmp_path / field))
+        line['evidence'][0][field] = 'one two three four five six'
+        put(str(tmp_path / field), 'lines', line)
+        assert check_file(path)[1] == []
+        line['evidence'][0][field] = 'one two three four five six seven'
+        put(str(tmp_path / field), 'lines', line)
+        faults = check_file(path)[1]
+        assert len(faults) == 1 and field in faults[0] and '7 words' in faults[0]
