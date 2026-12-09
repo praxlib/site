@@ -48,7 +48,7 @@ jobs:
       - name: Open the built page at phone size
         working-directory: site/build
         run: |
-          npm install --no-audit --no-fund
+          npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium
           node browser.js open home
       - name: Keep the built site
