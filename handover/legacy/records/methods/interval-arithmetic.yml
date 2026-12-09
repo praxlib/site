@@ -1,0 +1,13 @@
+# methods/interval-arithmetic.yml
+id: interval-arithmetic
+symbol: Ia
+level: method
+prefLabel: interval arithmetic
+definition: Carry a range, not a single number, through each step of a calculation, so that the final range is sure to contain the true result.
+steps:
+- Give each input a lowest and a highest possible value.
+- At each step, work out the lowest and highest value that step can produce.
+- Pass that range on to the next step.
+- The range after the last step contains the true result.
+carried_out_by: calculation
+exactMatch: []

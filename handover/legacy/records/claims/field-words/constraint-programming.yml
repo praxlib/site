@@ -1,0 +1,14 @@
+# claims/field-words/constraint-programming.yml
+claim: name
+of_field: subfields/1702
+name: Constraint Programming
+match: broadMatch
+evidence:
+- source: url:https://www.lix.polytechnique.fr/~liberti/fbbt-cocoa10.pdf
+  where: Section 1
+  quote: null
+  support: shown
+  runs: []
+  quote_found: null
+  reviewed_by: null
+state: unchecked

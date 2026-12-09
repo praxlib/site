@@ -1,0 +1,15 @@
+# claims/max-product/variant-of--sum-product.yml
+claim: variant-of
+method: max-product
+other: sum-product
+changed: Each message keeps the single best fit instead of adding up all fits.
+evidence:
+- source: doi:10.1109/18.910572
+  where: Section IV-B
+  quote: null
+  support: stated
+  changed_as_written: null
+  runs: []
+  quote_found: null
+  reviewed_by: null
+state: unchecked

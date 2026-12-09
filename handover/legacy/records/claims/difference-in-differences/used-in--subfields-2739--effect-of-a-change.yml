@@ -1,0 +1,18 @@
+# claims/difference-in-differences/used-in--subfields-2739--effect-of-a-change.yml
+claim: used-in
+method: difference-in-differences
+field: subfields/2739
+problem: effect-of-a-change
+evidence:
+- source: doi:10.1146/annurev-publhealth-040617-013507
+  where: Abstract
+  quote: null
+  support: stated
+  name_as_written: difference in difference
+  field_as_written: public health policy research
+  uptake: common
+  outcome: not-stated
+  runs: []
+  quote_found: null
+  reviewed_by: null
+state: unchecked

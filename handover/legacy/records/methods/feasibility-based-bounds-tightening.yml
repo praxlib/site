@@ -1,0 +1,13 @@
+# methods/feasibility-based-bounds-tightening.yml
+id: feasibility-based-bounds-tightening
+symbol: Fb
+level: method
+prefLabel: feasibility-based bounds tightening
+definition: Shrink the range of each unknown by passing ranges forward through each rule and back from the rule's allowed result, again and again until nothing changes.
+steps:
+- Give each unknown a range.
+- Pass the ranges forward through a rule to get the range of its result.
+- Cut that range to what the rule allows, and pass it back to shrink the unknowns' ranges.
+- Repeat over all rules until no range changes.
+carried_out_by: calculation
+exactMatch: []

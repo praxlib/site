@@ -1,0 +1,9 @@
+# methods/interval-domain.yml
+id: interval-domain
+symbol: Id
+level: method
+prefLabel: interval domain
+definition: Follow a program along every path at once, keeping for each variable only a lowest and a highest value.
+steps: []
+carried_out_by: calculation
+exactMatch: []

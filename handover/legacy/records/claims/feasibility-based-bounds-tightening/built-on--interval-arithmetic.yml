@@ -1,0 +1,30 @@
+# claims/feasibility-based-bounds-tightening/built-on--interval-arithmetic.yml
+claim: built-on
+method: feasibility-based-bounds-tightening
+'on': interval-arithmetic
+adds: Runs it forward, then in reverse, and repeats until nothing changes.
+evidence:
+- source: url:https://www.lix.polytechnique.fr/~liberti/fbbt-cocoa10.pdf
+  where: Section 2
+  quote: null
+  support: stated
+  runs: []
+  quote_found: null
+  reviewed_by: null
+- source: url:https://www.lix.polytechnique.fr/~liberti/fbbt-cocoa10.pdf
+  where: Section 2
+  quote: null
+  support: stated
+  adds_as_written: null
+  runs: []
+  quote_found: null
+  reviewed_by: null
+- source: url:https://www.lix.polytechnique.fr/~liberti/fbbt-cocoa10.pdf
+  where: Section 2
+  quote: null
+  support: stated
+  adds_as_written: null
+  runs: []
+  quote_found: null
+  reviewed_by: null
+state: unchecked

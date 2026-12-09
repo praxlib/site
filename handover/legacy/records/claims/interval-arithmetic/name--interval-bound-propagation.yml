@@ -1,0 +1,22 @@
+# claims/interval-arithmetic/name--interval-bound-propagation.yml
+claim: name
+method: interval-arithmetic
+name: interval bound propagation
+field: subfields/1702
+evidence:
+- source: arxiv:1810.12715
+  where: Section 1
+  quote: null
+  support: compared
+  name_as_written: interval bound propagation (IBP)
+  runs: []
+  quote_found: null
+  reviewed_by: null
+- source: arxiv:1810.12715
+  where: Section 3
+  quote: null
+  support: compared
+  runs: []
+  quote_found: null
+  reviewed_by: null
+state: unchecked

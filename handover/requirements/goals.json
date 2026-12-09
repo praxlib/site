@@ -1,0 +1,426 @@
+[
+ {
+  "profile": 1,
+  "name": "The problem holder",
+  "id": "P1-G1",
+  "goal": "Find the methods recorded for my problem using my own field's words.",
+  "trigger": "I am stuck on a problem and suspect another field has already solved it.",
+  "done_when": "I have a list of recorded methods for my problem, or a plain statement that none is recorded."
+ },
+ {
+  "profile": 1,
+  "name": "The problem holder",
+  "id": "P1-G2",
+  "goal": "See which fields use each method for this problem and what they call it.",
+  "trigger": "I have one or more candidate methods from my search.",
+  "done_when": "For each candidate I know the fields that use it and the name each field uses."
+ },
+ {
+  "profile": 1,
+  "name": "The problem holder",
+  "id": "P1-G3",
+  "goal": "Check how complete the list of methods for my problem is.",
+  "trigger": "The list shows only one or a few methods and I cannot tell if others exist.",
+  "done_when": "I know whether anyone has looked for other methods for this problem, and when."
+ },
+ {
+  "profile": 1,
+  "name": "The problem holder",
+  "id": "P1-G4",
+  "goal": "Judge whether one method is worth following up.",
+  "trigger": "I have candidates and limited time to read about them.",
+  "done_when": "I have decided to pursue or drop each candidate, with reasons I can point to."
+ },
+ {
+  "profile": 1,
+  "name": "The problem holder",
+  "id": "P1-G5",
+  "goal": "Leave with a method name, its home field and one source to read.",
+  "trigger": "I have picked a method to follow up.",
+  "done_when": "I hold the name, the field and a link to one source or explanation."
+ },
+ {
+  "profile": 2,
+  "name": "The name holder",
+  "id": "P2-G1",
+  "goal": "Find what the method I half know is called in other fields.",
+  "trigger": "I met a method name in a paper, talk or conversation and want to search beyond my field.",
+  "done_when": "I have a list of the other names, each with its field and source."
+ },
+ {
+  "profile": 2,
+  "name": "The name holder",
+  "id": "P2-G2",
+  "goal": "See where the method is used and for which problems.",
+  "trigger": "I want to know how far the method reaches beyond the field I met it in.",
+  "done_when": "I know the fields and problems it is recorded for."
+ },
+ {
+  "profile": 2,
+  "name": "The name holder",
+  "id": "P2-G3",
+  "goal": "Check how well the method holds up in each field and whether there is a warning.",
+  "trigger": "I am about to rely on the method or cite it.",
+  "done_when": "I know of any recorded warning, or know whether 'no warning' means none found or none looked for."
+ },
+ {
+  "profile": 2,
+  "name": "The name holder",
+  "id": "P2-G4",
+  "goal": "See what other methods it is linked to and how.",
+  "trigger": "I want to place the method among its variants, parents and rivals.",
+  "done_when": "I have the linked methods, the kind of each link and its source."
+ },
+ {
+  "profile": 2,
+  "name": "The name holder",
+  "id": "P2-G5",
+  "goal": "Check each claim I take away against its source.",
+  "trigger": "I am about to write down or repeat a claim from the catalogue.",
+  "done_when": "Every claim I take away has a source I have seen and an author I can name."
+ },
+ {
+  "profile": 3,
+  "name": "The idea seeker",
+  "id": "P3-G1",
+  "goal": "Find pairings of a method and my field that nobody has tried.",
+  "trigger": "I need a project, a research gap or an edge, and I know my own field well.",
+  "done_when": "I have a handful of candidate pairings that involve my field."
+ },
+ {
+  "profile": 3,
+  "name": "The idea seeker",
+  "id": "P3-G2",
+  "goal": "Understand why each pairing is a candidate.",
+  "trigger": "A pairing looks interesting but I cannot yet say why it might work.",
+  "done_when": "For each candidate I can state the link that makes it plausible, with a source."
+ },
+ {
+  "profile": 3,
+  "name": "The idea seeker",
+  "id": "P3-G3",
+  "goal": "Check that nobody has already done the pairing, under any name.",
+  "trigger": "I am about to commit time to a candidate.",
+  "done_when": "I know what was searched, under which names, by whom and when, and what was found."
+ },
+ {
+  "profile": 3,
+  "name": "The idea seeker",
+  "id": "P3-G4",
+  "goal": "Tell apart pairings nobody has looked at from pairings looked at and found empty.",
+  "trigger": "The catalogue shows no recorded use of a method in my field.",
+  "done_when": "Each candidate is marked as either not yet looked at or looked at with nothing found."
+ },
+ {
+  "profile": 3,
+  "name": "The idea seeker",
+  "id": "P3-G5",
+  "goal": "Leave with a short list I can act on.",
+  "trigger": "I have looked at enough candidates and need to decide.",
+  "done_when": "I hold a short list where each pairing has its reason, what has been checked, and sources."
+ },
+ {
+  "profile": 4,
+  "name": "The tracker",
+  "id": "P4-G1",
+  "goal": "See what has been added or changed since my last visit.",
+  "trigger": "I return, as I do often, to catch up.",
+  "done_when": "I have read a dated list of changes in what I follow, each with its source, and nothing older is mixed in as new."
+ },
+ {
+  "profile": 4,
+  "name": "The tracker",
+  "id": "P4-G2",
+  "goal": "Follow a method, a field or a problem.",
+  "trigger": "Something becomes relevant to my work, funding or writing.",
+  "done_when": "Changes to that method, field or problem reach my list on later visits."
+ },
+ {
+  "profile": 4,
+  "name": "The tracker",
+  "id": "P4-G3",
+  "goal": "Spot when a method is first used in a new field or a problem is newly solved.",
+  "trigger": "I care about crossings between fields and breakthroughs on problems.",
+  "done_when": "Each such event is shown as a distinct item, dated and sourced."
+ },
+ {
+  "profile": 4,
+  "name": "The tracker",
+  "id": "P4-G4",
+  "goal": "Tell checked items from unchecked ones in what is new.",
+  "trigger": "My list contains items I cannot yet rely on.",
+  "done_when": "I can see for each item whether and by whom it was checked, and can keep unchecked items from crowding my list."
+ },
+ {
+  "profile": 4,
+  "name": "The tracker",
+  "id": "P4-G5",
+  "goal": "Follow results made with AI.",
+  "trigger": "As a funder, writer or researcher I watch what AI is producing.",
+  "done_when": "I have a dated list of AI-made results in my area and know which have since been confirmed or overturned."
+ },
+ {
+  "profile": 5,
+  "name": "The contributor with AI",
+  "id": "P5-G1",
+  "goal": "Pick a job that fits the time and budget I have.",
+  "trigger": "I have some spare time and AI credit and want to put them to use on the catalogue.",
+  "done_when": "I have chosen one job and know roughly what it will cost me before I start."
+ },
+ {
+  "profile": 5,
+  "name": "The contributor with AI",
+  "id": "P5-G2",
+  "goal": "Set up and run the job with my own AI tool.",
+  "trigger": "I have chosen a job.",
+  "done_when": "My AI has produced an answer in the form the job asks for, with sources."
+ },
+ {
+  "profile": 5,
+  "name": "The contributor with AI",
+  "id": "P5-G3",
+  "goal": "Hand in the answer, shown openly as AI work.",
+  "trigger": "My run has finished.",
+  "done_when": "The catalogue has taken my answer and labels it as AI work."
+ },
+ {
+  "profile": 5,
+  "name": "The contributor with AI",
+  "id": "P5-G4",
+  "goal": "See whether my answer was accepted and what it added.",
+  "trigger": "Some time has passed since I handed in an answer.",
+  "done_when": "I can see which lines my run added or changed, and their current state."
+ },
+ {
+  "profile": 5,
+  "name": "The contributor with AI",
+  "id": "P5-G5",
+  "goal": "Find out why an answer was rejected or rewritten, and try again if it is worth it.",
+  "trigger": "An answer of mine did not count, or a line from it was changed.",
+  "done_when": "I know the reason and who or what caused it, and have either rerun the job or decided not to."
+ },
+ {
+  "profile": 6,
+  "name": "The contributor in the field",
+  "id": "P6-G1",
+  "goal": "Add a use, name or limit of a method that I know at first hand.",
+  "trigger": "I notice the catalogue is missing something I know from my own work.",
+  "done_when": "The addition is recorded, shown as coming from a person in the field, with its source."
+ },
+ {
+  "profile": 6,
+  "name": "The contributor in the field",
+  "id": "P6-G2",
+  "goal": "Correct a line that is wrong.",
+  "trigger": "I read a line about my field or my method, or about a source I wrote, that is wrong.",
+  "done_when": "The line now says the right thing and shows my correction as coming from a person in the field."
+ },
+ {
+  "profile": 6,
+  "name": "The contributor in the field",
+  "id": "P6-G3",
+  "goal": "Settle a point that an AI run left open.",
+  "trigger": "I see, or am told of, an open question in my field left by an AI run.",
+  "done_when": "The point is marked as settled by a person in the field."
+ },
+ {
+  "profile": 6,
+  "name": "The contributor in the field",
+  "id": "P6-G4",
+  "goal": "Check that my contribution stands above AI and is not quietly undone.",
+  "trigger": "Some time after I contributed, or when I am told it was challenged.",
+  "done_when": "I can see my line still stands, or see who changed it and why."
+ },
+ {
+  "profile": 6,
+  "name": "The contributor in the field",
+  "id": "P6-G5",
+  "goal": "Get counted as a person in my field without much effort.",
+  "trigger": "I want my first contribution to carry the weight of someone in the field.",
+  "done_when": "My contributions are shown as from a person in the field, after a step that took me little time."
+ },
+ {
+  "profile": 7,
+  "name": "The voter",
+  "id": "P7-G1",
+  "goal": "Vote a claim or a piece of wording up or down.",
+  "trigger": "While reading a page, they agree or disagree with a line.",
+  "done_when": "Their vote is recorded and they can see that it was counted."
+ },
+ {
+  "profile": 7,
+  "name": "The voter",
+  "id": "P7-G2",
+  "goal": "Report a line as wrong.",
+  "trigger": "They believe a line is false, unsupported by its source, or spam.",
+  "done_when": "The report is acknowledged and they can see what is happening to it."
+ },
+ {
+  "profile": 7,
+  "name": "The voter",
+  "id": "P7-G3",
+  "goal": "See whether their vote or report had an effect.",
+  "trigger": "They come back to the line, or wonder later what became of it.",
+  "done_when": "They can see that the line was sent back and rewritten, or why it was not."
+ },
+ {
+  "profile": 7,
+  "name": "The voter",
+  "id": "P7-G4",
+  "goal": "Check what a line rests on before voting.",
+  "trigger": "They are unsure whether the line is right.",
+  "done_when": "They know who or what wrote it, when, and on what source."
+ },
+ {
+  "profile": 7,
+  "name": "The voter",
+  "id": "P7-G5",
+  "goal": "Change or take back a vote.",
+  "trigger": "They change their mind or learn something new.",
+  "done_when": "Only their latest choice counts."
+ },
+ {
+  "profile": 7,
+  "name": "The voter",
+  "id": "P7-G6",
+  "goal": "Keep a true line from being voted down by a crowd.",
+  "trigger": "They see a line they know is true being disliked or reported.",
+  "done_when": "The line stays, or any rewrite still says what its source says."
+ },
+ {
+  "profile": 10,
+  "name": "Someone gaming it",
+  "id": "P10-G1",
+  "goal": "Push a claim up whatever its sources say.",
+  "trigger": "They want their own method shown as used, or used more widely, than the sources show.",
+  "done_when": "The page states their claim and it reads as well supported."
+ },
+ {
+  "profile": 10,
+  "name": "Someone gaming it",
+  "id": "P10-G2",
+  "goal": "Push a true line down until it is rewritten or removed.",
+  "trigger": "A line hurts their method, their rival, or their view.",
+  "done_when": "The line is sent back and comes back saying what they want."
+ },
+ {
+  "profile": 10,
+  "name": "Someone gaming it",
+  "id": "P10-G3",
+  "goal": "Pose as a person in the field.",
+  "trigger": "They learn that field standing outranks AI and perhaps other voters.",
+  "done_when": "Their lines and votes are shown and weighed as from a person in the field."
+ },
+ {
+  "profile": 10,
+  "name": "Someone gaming it",
+  "id": "P10-G4",
+  "goal": "Flood the jobs with junk runs.",
+  "trigger": "They want to bury real work, collect credit, or slip claims through in bulk.",
+  "done_when": "Junk answers are accepted or real answers are lost among them."
+ },
+ {
+  "profile": 10,
+  "name": "Someone gaming it",
+  "id": "P10-G5",
+  "goal": "Plant self-serving links and sources.",
+  "trigger": "They want traffic or citations to their own work or site.",
+  "done_when": "Their link or paper is attached to lines it does not support."
+ },
+ {
+  "profile": 10,
+  "name": "Someone gaming it",
+  "id": "P10-G6",
+  "goal": "Do all this without being noticed.",
+  "trigger": "Any of the above.",
+  "done_when": "Nobody can see who changed what, or why, and the change stays."
+ },
+ {
+  "profile": 8,
+  "name": "The data reuser",
+  "id": "P8-G1",
+  "goal": "Download the whole map to build on.",
+  "trigger": "They start a project, study or tool that needs all methods, fields, problems and links at once.",
+  "done_when": "They hold a complete, dated copy, know what they may do with it, and it matches what the site showed on that date."
+ },
+ {
+  "profile": 8,
+  "name": "The data reuser",
+  "id": "P8-G2",
+  "goal": "Look up a method or a problem by an id that does not change.",
+  "trigger": "Their own code or notes hold an id from an earlier visit or export.",
+  "done_when": "The id leads to the same method or problem, or plainly to what replaced it."
+ },
+ {
+  "profile": 8,
+  "name": "The data reuser",
+  "id": "P8-G3",
+  "goal": "Cite a single claim.",
+  "trigger": "They use one claim in a paper, a dataset or an answer to their own user.",
+  "done_when": "They have a reference that points to that one claim, its source and its wording on a known date."
+ },
+ {
+  "profile": 8,
+  "name": "The data reuser",
+  "id": "P8-G4",
+  "goal": "Tell checked claims from unchecked ones in the data.",
+  "trigger": "They must decide which claims to use, filter or weight.",
+  "done_when": "Every claim in their copy says whether it has been checked, by what kind of contributor, and whether it is under dispute."
+ },
+ {
+  "profile": 8,
+  "name": "The data reuser",
+  "id": "P8-G5",
+  "goal": "Keep their copy up to date.",
+  "trigger": "A newer export exists, or their user asks about something recent.",
+  "done_when": "They know what was added, changed, rewritten or removed since their last copy, and have applied it."
+ },
+ {
+  "profile": 8,
+  "name": "The data reuser",
+  "id": "P8-G6",
+  "goal": "Answer someone else's question from the data, as an AI assistant would.",
+  "trigger": "Their own user asks which methods fit a problem or where a method is used.",
+  "done_when": "They give an answer drawn from the catalogue, with each claim's source and checked status, and a link out for the explanation."
+ },
+ {
+  "profile": 9,
+  "name": "The maintainer",
+  "id": "P9-G1",
+  "goal": "Set and change the rules the catalogue runs by.",
+  "trigger": "A rule proves too loose or too strict, for example lines are rewritten too easily or never.",
+  "done_when": "The new rule is published in plain words, in force from a stated date, and the old one is on record."
+ },
+ {
+  "profile": 9,
+  "name": "The maintainer",
+  "id": "P9-G2",
+  "goal": "See what is waiting for a decision.",
+  "trigger": "They start a working session, or are told a dispute has been escalated.",
+  "done_when": "They know every item that needs them, why it reached them, and how long it has waited."
+ },
+ {
+  "profile": 9,
+  "name": "The maintainer",
+  "id": "P9-G3",
+  "goal": "Settle what votes and runs cannot.",
+  "trigger": "A line keeps being disputed, or a person in the field and the votes disagree.",
+  "done_when": "The dispute has a recorded outcome, a reason, and the people involved can see it."
+ },
+ {
+  "profile": 9,
+  "name": "The maintainer",
+  "id": "P9-G4",
+  "goal": "Watch cost and abuse.",
+  "trigger": "A regular check, or a sudden change in activity, cost or reports.",
+  "done_when": "They know what running the catalogue costs, what is driving it, and whether any abuse is under way and has been dealt with."
+ },
+ {
+  "profile": 9,
+  "name": "The maintainer",
+  "id": "P9-G5",
+  "goal": "Share the work of keeping the rules with people they trust.",
+  "trigger": "Too many decisions land on one desk, or a field needs someone who knows it.",
+  "done_when": "Another person can decide a defined set of matters, and the owner can see and undo what they did."
+ }
+]

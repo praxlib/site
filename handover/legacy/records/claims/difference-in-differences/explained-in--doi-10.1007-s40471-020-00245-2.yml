@@ -1,0 +1,13 @@
+# claims/difference-in-differences/explained-in--doi-10.1007-s40471-020-00245-2.yml
+claim: explained-in
+method: difference-in-differences
+source: doi:10.1007/s40471-020-00245-2
+evidence:
+- source: doi:10.1007/s40471-020-00245-2
+  where: Title
+  quote: null
+  support: stated
+  runs: []
+  quote_found: null
+  reviewed_by: null
+state: unchecked

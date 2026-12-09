@@ -1,0 +1,9 @@
+# methods/bethe-approximation.yml
+id: bethe-approximation
+symbol: Be
+level: method
+prefLabel: Bethe approximation
+definition: Estimate a total over a large system of interacting parts from each part and each pair of neighbours alone, ignoring longer loops.
+steps: []
+carried_out_by: calculation
+exactMatch: []

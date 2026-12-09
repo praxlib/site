@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Method catalogue working copy</title>
+<meta name="claude:search" content="A working copy of a cross-field method catalogue. A reader searches for a method by any field's name for it, or for a problem in plain words, then opens pages for methods, problems and fields. Each page lists where a method is used, how it is linked to other methods and the sources behind every claim. It looks like a wall chart of lettered squares, dark green ink on white.">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&amp;display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one phone-width column, like a wall chart read top to bottom; a method is a lettered square. */
+:root{
+  color-scheme: light;
+  --paper:#FFFFFF; --ink:#0E2F2A; --muted:#3F5A55; --line:#D5DFDC; --pale:#E8EEEC;
+  --measure:#7EDDC6; --make:#FFB36B; --gather:#D8D2C2; --describe:#F5A9E1; --estimate:#FFA3A0;
+  --calculate:#FFD23F; --choose:#8AD3F0; --check:#9BDD8C; --imitate:#C8B8F5;
+  --body:'Atkinson Hyperlegible Next', Verdana, sans-serif;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html{background:var(--paper)}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5}
+a{color:var(--ink);text-decoration-thickness:2px;text-underline-offset:3px}
+a:hover{color:var(--muted)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:4px}
+h1,h2,h3{text-wrap:balance}
+.wrap{max-width:520px;margin:0 auto;display:flex;flex-direction:column;min-height:100%}
+header.top{display:flex;flex-direction:column;gap:2px;padding:10px 20px 0}
+.brand{display:flex;align-items:center;gap:10px;min-height:44px;text-decoration:none;font-weight:800;font-size:18px;align-self:flex-start}
+.logo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:3px;width:27px;height:27px}
+.logo span{border-radius:3px}
+nav.main{display:flex;gap:20px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+nav.main a{min-height:44px;display:flex;align-items:center;font-size:16px;font-weight:600}
+nav.main a[aria-current="page"]{font-weight:800;text-decoration:none;box-shadow:inset 0 -4px 0 var(--ink)}
+main{display:flex;flex-direction:column;gap:40px;padding:18px 20px 36px}
+section{display:flex;flex-direction:column;gap:12px}
+h1{margin:0;font-weight:800;font-size:32px;line-height:1.1}
+h2{margin:0;font-weight:800;font-size:22px;line-height:1.2}
+h3{margin:0;font-weight:800;font-size:18px;line-height:1.25}
+p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:15px;line-height:1.4}
+.lead{font-size:18px}
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:16px}
+.crumbs a{min-height:44px;display:flex;align-items:center;font-weight:600}
+.tile{flex:none;box-sizing:border-box;width:40px;height:40px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;line-height:1;background:var(--paper);border:2px solid var(--ink)}
+.tile.aim{border:0}
+.tile.big{width:96px;height:96px;border-radius:14px;font-size:44px;border-width:3px}
+.tile.dash{border-style:dashed}
+.sw{flex:none;width:24px;height:24px;border-radius:5px}
+.sw.big{width:44px;height:44px;border-radius:8px}
+.row{display:flex;align-items:center;gap:12px;min-height:48px;padding:3px 0;text-decoration:none;line-height:1.3}
+.row .t{display:flex;flex-direction:column;min-width:0}
+.row .n{font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.row .s{font-size:14px;color:var(--muted)}
+.rows{display:flex;flex-direction:column;gap:2px}
+.nest{display:flex;flex-direction:column;gap:8px;margin-left:4px;padding-left:16px;border-left:2px solid var(--line)}
+form.search{display:flex;flex-direction:column;gap:8px}
+form.search label{font-size:15px;font-weight:600}
+form.search input{height:52px;box-sizing:border-box;border:2px solid var(--ink);border-radius:10px;padding:0 14px;font:inherit;background:var(--paper);color:var(--ink);width:100%}
+.btn{height:52px;border:0;border-radius:10px;background:var(--ink);color:#FFFFFF;font:inherit;font-weight:800;cursor:pointer}
+.link{align-self:flex-start;min-height:44px;display:flex;align-items:center;font-weight:800}
+.use{display:flex;flex-direction:column;gap:4px;padding:10px 0 16px;border-bottom:1px solid var(--line)}
+.use:last-of-type{border-bottom:0}
+.use .f{align-self:flex-start;min-height:44px;display:flex;align-items:center;font-size:18px;font-weight:800;line-height:1.2}
+.state{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--muted)}
+.mark{flex:none;width:12px;height:12px;border-radius:3px;box-sizing:border-box;border:2px solid var(--ink)}
+.mark.checked,.mark.reviewed{background:var(--ink)}
+.note{padding:14px 16px;border:2px dashed var(--ink);border-radius:12px;display:flex;flex-direction:column;gap:6px}
+.wall{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.wall a{height:46px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;line-height:1;text-decoration:none;box-sizing:border-box;border:2px solid var(--ink)}
+.wall a.aim{border:0}
+.aimrow{display:flex;align-items:center;gap:14px;padding:10px 0;text-decoration:none;border-bottom:1px solid var(--line)}
+.aimrow:last-of-type{border-bottom:0}
+.aimrow .t{display:flex;flex-direction:column;flex:1;min-width:0}
+.aimrow .h{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.aimrow .h b{font-size:18px;font-weight:800;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+dl.kv{margin:0;display:grid;grid-template-columns:118px minmax(0,1fr);column-gap:14px;row-gap:10px;font-size:16px;line-height:1.35}
+dl.kv dt{color:var(--muted)}
+dl.kv dd{margin:0}
+ol.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:16px}
+ul.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.gridbox{overflow-x:auto}
+.grid{display:grid;gap:6px;align-items:center;min-width:min-content}
+.grid .hd{text-align:center;font-size:14px;font-weight:600;line-height:1.2}
+.cell{position:relative;height:54px;min-width:52px;box-sizing:border-box;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;line-height:1;text-decoration:none;color:var(--ink)}
+.cell.none{background:var(--pale)}
+.cell.leads{border:2px solid var(--ink)}
+.cell.open{border:2px dashed var(--ink);font-size:20px}
+.cell .dot{position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;background:var(--ink)}
+.key{display:flex;align-items:center;gap:12px;font-size:16px;line-height:1.35}
+.key .cell{flex:none;width:52px;height:44px}
+footer.foot{margin-top:auto;padding:20px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+footer.foot a{align-self:flex-start;min-height:44px;display:flex;align-items:center;font-size:16px;font-weight:600}
+mark{background:var(--calculate);color:var(--ink);padding:0 2px;border-radius:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+<a class="brand" href="#home"><span class="logo" aria-hidden="true"><span style="background:var(--calculate)"></span><span style="background:var(--choose)"></span><span style="background:var(--estimate)"></span><span style="border:2px dashed var(--ink);box-sizing:border-box"></span></span>Method catalogue</a>
+<nav class="main" aria-label="Main" id="nav"></nav>
+</header>
+<main id="view" tabindex="-1"></main>
+<footer class="foot" id="foot"></footer>
+</div>
+<script type="application/json" id="data">{"built":"9 December 2026","methods":[{"id":"interval-arithmetic","symbol":"Ia","level":"method","label":"interval arithmetic","definition":"Carry a range, not a single number, through each step of a calculation, so that the final range is sure to contain the true result.","steps":["Give each input a lowest and a highest possible value.","At each step, work out the lowest and highest value that step can produce.","Pass that range on to the next step.","The range after the last step contains the true result."],"carried_out_by":"calculation"},{"id":"interval-domain","symbol":"Id","level":"method","label":"interval domain","definition":"Follow a program along every path at once, keeping for each variable only a lowest and a highest value.","steps":[],"carried_out_by":"calculation"},{"id":"feasibility-based-bounds-tightening","symbol":"Fb","level":"method","label":"feasibility-based bounds tightening","definition":"Shrink the range of each unknown by passing ranges forward through each rule and back from the rule's allowed result, again and again until nothing changes.","steps":["Give each unknown a range.","Pass the ranges forward through a rule to get the range of its result.","Cut that range to what the rule allows, and pass it back to shrink the unknowns' ranges.","Repeat over all rules until no range changes."],"carried_out_by":"calculation"},{"id":"interval-reachability-analysis","symbol":"Ir","level":"family","label":"interval reachability analysis","definition":"Any way of enclosing in a box every state that a changing system can reach.","steps":[],"carried_out_by":"calculation"},{"id":"mixed-monotonicity-method","symbol":"Mm","level":"method","label":"mixed-monotonicity method","definition":"Split each influence in a system into a part that pushes up and a part that pushes down, then run the system from two extreme states to get a box.","steps":[],"carried_out_by":"calculation"},{"id":"growth-bound-method","symbol":"Gb","level":"method","label":"contraction/growth bound method","definition":"Run the system from one middle state, bound how fast nearby paths can drift apart, and widen the path into a box by that amount.","steps":[],"carried_out_by":"calculation"},{"id":"sum-product","symbol":"Sp","level":"method","label":"sum-product algorithm","definition":"Each part of a network of linked unknowns keeps telling its neighbours what it now believes about them, until the beliefs settle.","steps":["Draw the unknowns, and the scores that link them, as a network.","Each unknown tells each linked score what the other scores have told it.","Each score tells each linked unknown the total fit for each of its values, added over the others.","Repeat until the messages stop changing.","Each unknown's answer is the product of the messages it received."],"carried_out_by":"calculation"},{"id":"max-product","symbol":"Mp","level":"method","label":"max-product algorithm","definition":"As the sum-product algorithm, but each message keeps the single best fit instead of the total of all fits.","steps":[],"carried_out_by":"calculation"},{"id":"kalman-filter","symbol":"Kf","level":"method","label":"Kalman filter","definition":"Track a changing quantity by turns: predict the next state from the last, then correct the prediction with the new reading, trusting each by how sure it is.","steps":[],"carried_out_by":"calculation"},{"id":"forward-backward","symbol":"Fw","level":"method","label":"forward-backward algorithm","definition":"For a chain of hidden states with readings, sweep once forward and once backward, then combine the sweeps to get how likely each state was at each moment.","steps":[],"carried_out_by":"calculation"},{"id":"viterbi","symbol":"Vi","level":"method","label":"Viterbi algorithm","definition":"For a chain of hidden states with readings, sweep forward keeping only the best path into each state, then trace back the single best path.","steps":[],"carried_out_by":"calculation"},{"id":"fast-fourier-transform","symbol":"Ff","level":"method","label":"fast Fourier transform","definition":"Split a signal into its pure tones quickly, by halving the task again and again and reusing shared work.","steps":[],"carried_out_by":"calculation"},{"id":"bethe-approximation","symbol":"Be","level":"method","label":"Bethe approximation","definition":"Estimate a total over a large system of interacting parts from each part and each pair of neighbours alone, ignoring longer loops.","steps":[],"carried_out_by":"calculation"},{"id":"difference-in-differences","symbol":"Dd","level":"method","label":"difference-in-differences","definition":"Compare the before-to-after change in a group that got a change with the same change in a group that did not; the gap between the two is the estimated effect.","steps":["Measure both groups before the change and after it.","Work out each group's before-to-after change.","Subtract the change in the group without it from the change in the group with it."],"carried_out_by":"calculation"}],"problems":[{"id":"bound-a-calculation","label":"Sure limits on the result of a calculation","given":"A calculation, and a lowest and highest value for each input.","wanted":"A lowest and highest value that the result is sure to lie between.","aim":"calculate","broader":null},{"id":"bound-network-output","label":"Sure limits on the output of a neural network","given":"A trained neural network (a prediction program built in layers), and a range for each input.","wanted":"A range that each output is sure to lie in.","aim":"calculate","broader":"bound-a-calculation"},{"id":"bound-program-values","label":"The range each program variable stays in","given":"A computer program.","wanted":"For each variable, a range its value is sure to stay in on every run.","aim":"check","broader":null},{"id":"bound-reachable-states","label":"Every state a changing system can reach","given":"A system that changes over time, a range of starting states, and a range for whatever acts on it.","wanted":"A region sure to contain every state the system can reach.","aim":"check","broader":null},{"id":"decode-noisy-message","label":"The message most likely sent","given":"A message that was sent with extra check symbols and arrived with errors.","wanted":"The message most likely to have been sent.","aim":"estimate","broader":"weigh-each-unknown"},{"id":"decode-quantum-code","label":"A correction for a quantum code","given":"The results of the checks of a quantum code after errors have struck.","wanted":"A correction that undoes the errors.","aim":"estimate","broader":"decode-noisy-message"},{"id":"effect-of-a-change","label":"How much of a difference is due to a change","given":"A group that got a change and a group that did not, each measured before and after.","wanted":"How much of the difference is due to the change.","aim":"estimate","broader":null},{"id":"shrink-ranges","label":"Smaller ranges that keep every solution","given":"Unknowns, each with a range, and rules that a solution must meet.","wanted":"Smaller ranges that still contain every solution.","aim":"choose","broader":null},{"id":"total-over-all-settings","label":"A total over every possible setting","given":"Many interacting parts, and a score for each small group of them.","wanted":"The total of the scores over every possible setting of all the parts.","aim":"calculate","broader":null},{"id":"weigh-each-unknown","label":"How likely each value of each unknown is","given":"Many unknowns, and for each small group of them a score for how well their values fit together.","wanted":"For each unknown on its own, how likely each of its values is.","aim":"estimate","broader":null}],"fields":[{"id":"domains/1","label":"Life Sciences","broader":null},{"id":"domains/2","label":"Social Sciences","broader":null},{"id":"domains/3","label":"Physical Sciences","broader":null},{"id":"domains/4","label":"Health Sciences","broader":null},{"id":"fields/17","label":"Computer Science","broader":"domains/3"},{"id":"fields/18","label":"Decision Sciences","broader":"domains/2"},{"id":"fields/20","label":"Economics, Econometrics and Finance","broader":"domains/2"},{"id":"fields/22","label":"Engineering","broader":"domains/3"},{"id":"fields/27","label":"Medicine","broader":"domains/4"},{"id":"fields/31","label":"Physics and Astronomy","broader":"domains/3"},{"id":"fields/33","label":"Social Sciences","broader":"domains/2"},{"id":"subfields/1702","label":"Artificial Intelligence","broader":"fields/17"},{"id":"subfields/1705","label":"Computer Networks and Communications","broader":"fields/17"},{"id":"subfields/1712","label":"Software","broader":"fields/17"},{"id":"subfields/1803","label":"Management Science and Operations Research","broader":"fields/18"},{"id":"subfields/2002","label":"Economics and Econometrics","broader":"fields/20"},{"id":"subfields/2207","label":"Control and Systems Engineering","broader":"fields/22"},{"id":"subfields/2713","label":"Epidemiology","broader":"fields/27"},{"id":"subfields/2739","label":"Public Health, Environmental and Occupational Health","broader":"fields/27"},{"id":"subfields/3109","label":"Statistical and Nonlinear Physics","broader":"fields/31"}],"sources":[{"id":"arxiv:1706.08601","kind":"paper","title":"Domain reduction techniques for global NLP and MINLP optimization","authors":"Puranik and Sahinidis","year":2017,"link":"https://arxiv.org/abs/1706.08601"},{"id":"arxiv:1810.12715","kind":"paper","title":"On the Effectiveness of Interval Bound Propagation for Training Verifiably Robust Models","authors":"Gowal and others","year":2018,"link":"https://arxiv.org/abs/1810.12715"},{"id":"arxiv:1902.05204","kind":"paper","title":"TIRA: Toolbox for Interval Reachability Analysis","authors":"Meyer, Devonport, Arcak","year":2019,"link":"https://arxiv.org/abs/1902.05204"},{"id":"arxiv:2005.07016","kind":"paper","title":"Decoding Across the Quantum LDPC Code Landscape","authors":"Roffe, White, Burton, Campbell","year":2020,"link":"https://arxiv.org/abs/2005.07016"},{"id":"doi:10.1007/s40471-020-00245-2","kind":"paper","title":"Difference-in-Difference in the Time of Cholera: a Gentle Introduction for Epidemiologists","authors":"Caniglia and Murray","year":2020,"link":"https://doi.org/10.1007/s40471-020-00245-2"},{"id":"doi:10.1109/18.910572","kind":"paper","title":"Factor graphs and the sum-product algorithm","authors":"Kschischang, Frey, Loeliger","year":2001,"link":"https://doi.org/10.1109/18.910572"},{"id":"doi:10.1146/annurev-publhealth-040617-013507","kind":"paper","title":"Designing Difference in Difference Studies: Best Practices for Public Health Policy Research","authors":"Wing, Simon, Bello-Gomez","year":2018,"link":"https://doi.org/10.1146/annurev-publhealth-040617-013507"},{"id":"doi:10.1162/003355304772839588","kind":"paper","title":"How Much Should We Trust Differences-in-Differences Estimates?","authors":"Bertrand, Duflo, Mullainathan","year":2004,"link":"https://doi.org/10.1162/003355304772839588"},{"id":"url:https://link.springer.com/978-3-030-65109-1","kind":"guide","title":"Interval Reachability Analysis: Bounding Trajectories of Uncertain Systems with Boxes for Control and Verification (book, publisher page)","authors":"Meyer, Devonport, Arcak","year":2021,"link":"https://link.springer.com/978-3-030-65109-1"},{"id":"url:https://www.di.ens.fr/~rival/semverif-2016/sem-11-ai.pdf","kind":"guide","title":"Abstract Interpretation II: Semantics and Application to Program Verification (lecture slides)","authors":"Miné","year":2016,"link":"https://www.di.ens.fr/~rival/semverif-2016/sem-11-ai.pdf"},{"id":"url:https://www.lix.polytechnique.fr/~liberti/fbbt-cocoa10.pdf","kind":"paper","title":"Feasibility-based bounds tightening via fixed points","authors":"Belotti, Cafieri, Lee, Liberti","year":2010,"link":"https://www.lix.polytechnique.fr/~liberti/fbbt-cocoa10.pdf"},{"id":"url:https://www.merl.com/publications/docs/TR2004-040.pdf","kind":"paper","title":"Constructing Free Energy Approximations and Generalized Belief Propagation Algorithms","authors":"Yedidia, Freeman, Weiss","year":2004,"link":"https://www.merl.com/publications/docs/TR2004-040.pdf"}],"claims":[{"slug":"bethe-approximation-agrees-with--sum-product","kind":"agrees-with","method":"bethe-approximation","other":"sum-product","holds":"under-conditions","conditions_plain":"Only at the points where the messages have stopped changing. Both are exact only when the network has no loops.","state":"unchecked","evidence":[{"source":"url:https://www.merl.com/publications/docs/TR2004-040.pdf","where":"Abstract","support":"stated"},{"source":"url:https://www.merl.com/publications/docs/TR2004-040.pdf","where":"Abstract","support":"stated"}]},{"slug":"bethe-approximation-used-in--subfields-3109--total-over-all-settings","kind":"used-in","method":"bethe-approximation","field":"subfields/3109","problem":"total-over-all-settings","state":"unchecked","evidence":[{"source":"url:https://www.merl.com/publications/docs/TR2004-040.pdf","where":"Section I","support":"stated","name_as_written":"Bethe approximation","field_as_written":"physics","uptake":"common","outcome":"not-stated"}]},{"slug":"difference-in-differences-explained-in--doi-10-1007-s40471-020-00245-2","kind":"explained-in","method":"difference-in-differences","source":"doi:10.1007/s40471-020-00245-2","state":"unchecked","evidence":[{"source":"doi:10.1007/s40471-020-00245-2","where":"Title","support":"stated"}]},{"slug":"difference-in-differences-name--differences-in-differences-estimation","kind":"name","method":"difference-in-differences","field":"subfields/2002","name":"Differences-in-Differences estimation","state":"unchecked","evidence":[{"source":"doi:10.1162/003355304772839588","where":"Abstract","support":"compared","name_as_written":"Differences-in-Differences estimation (DD)"}]},{"slug":"difference-in-differences-used-in--subfields-2002--effect-of-a-change","kind":"used-in","method":"difference-in-differences","field":"subfields/2002","problem":"effect-of-a-change","state":"unchecked","evidence":[{"source":"doi:10.1162/003355304772839588","where":"Abstract","support":"stated","name_as_written":"Differences-in-Differences estimation (DD)","uptake":"common","outcome":"works-within-limits","limits_plain":"The usual way of working out its error bars can understate the uncertainty."}]},{"slug":"difference-in-differences-used-in--subfields-2713--effect-of-a-change","kind":"used-in","method":"difference-in-differences","field":"subfields/2713","problem":"effect-of-a-change","state":"unchecked","evidence":[{"source":"doi:10.1007/s40471-020-00245-2","where":"Abstract","support":"stated","name_as_written":"difference-in-difference","field_as_written":"epidemiologic research","uptake":"some","outcome":"not-stated"},{"source":"doi:10.1007/s40471-020-00245-2","where":"Abstract","support":"stated","name_as_written":"difference-in-difference","field_as_written":"epidemiologic research","uptake":"not-stated","outcome":"works-within-limits","limits_plain":"It rests on strong assumptions about the two groups."}]},{"slug":"difference-in-differences-used-in--subfields-2739--effect-of-a-change","kind":"used-in","method":"difference-in-differences","field":"subfields/2739","problem":"effect-of-a-change","state":"unchecked","evidence":[{"source":"doi:10.1146/annurev-publhealth-040617-013507","where":"Abstract","support":"stated","name_as_written":"difference in difference","field_as_written":"public health policy research","uptake":"common","outcome":"not-stated"}]},{"slug":"fast-fourier-transform-broader--sum-product","kind":"broader","method":"fast-fourier-transform","broader":"sum-product","holds":"under-conditions","done_this_way":"not-looked","state":"unchecked","evidence":[{"source":"doi:10.1109/18.910572","where":"Section VI-D","support":"stated"}]},{"slug":"feasibility-based-bounds-tightening-built-on--interval-arithmetic","kind":"built-on","method":"feasibility-based-bounds-tightening","on":"interval-arithmetic","adds":"Runs it forward, then in reverse, and repeats until nothing changes.","state":"unchecked","evidence":[{"source":"url:https://www.lix.polytechnique.fr/~liberti/fbbt-cocoa10.pdf","where":"Section 2","support":"stated"},{"source":"url:https://www.lix.polytechnique.fr/~liberti/fbbt-cocoa10.pdf","where":"Section 2","support":"stated"},{"source":"url:https://www.lix.polytechnique.fr/~liberti/fbbt-cocoa10.pdf","where":"Section 2","support":"stated"}]},{"slug":"feasibility-based-bounds-tightening-name--bounds-propagation","kind":"name","method":"feasibility-based-bounds-tightening","field":"subfields/1702","name":"bounds propagation","state":"unchecked","evidence":[{"source":"arxiv:1706.08601","where":"Section 5.1","support":"stated","name_as_written":"bounds propagation techniques","field_as_written":"CP"}]},{"slug":"feasibility-based-bounds-tightening-same-as--bounds-propagation","kind":"same-as","method":"feasibility-based-bounds-tightening","other":"bounds-propagation","state":"unchecked","evidence":[{"source":"arxiv:1706.08601","where":"Section 5.1","support":"stated"}]},{"slug":"feasibility-based-bounds-tightening-used-in--subfields-1702--shrink-ranges","kind":"used-in","method":"feasibility-based-bounds-tightening","field":"subfields/1702","problem":"shrink-ranges","state":"unchecked","evidence":[{"source":"arxiv:1706.08601","where":"Section 5.1","support":"stated","name_as_written":"bounds propagation techniques","field_as_written":"CP","uptake":"common","outcome":"not-stated"}]},{"slug":"feasibility-based-bounds-tightening-used-in--subfields-1803--shrink-ranges","kind":"used-in","method":"feasibility-based-bounds-tightening","field":"subfields/1803","problem":"shrink-ranges","state":"unchecked","evidence":[{"source":"arxiv:1706.08601","where":"Introduction","support":"stated","name_as_written":"bounds tightening","field_as_written":"global optimization of MINLPs","uptake":"common","outcome":"not-stated"},{"source":"url:https://www.lix.polytechnique.fr/~liberti/fbbt-cocoa10.pdf","where":"Section 2","support":"stated","name_as_written":"FBBT","uptake":"not-stated","outcome":"works-within-limits","limits_plain":"It may never settle on final ranges in a finite number of rounds."}]},{"slug":"field-words-constraint-programming","kind":"name","name":"Constraint Programming","of_field":"subfields/1702","match":"broadMatch","state":"unchecked","evidence":[{"source":"url:https://www.lix.polytechnique.fr/~liberti/fbbt-cocoa10.pdf","where":"Section 1","support":"shown"}]},{"slug":"forward-backward-broader--sum-product","kind":"broader","method":"forward-backward","broader":"sum-product","holds":"under-conditions","conditions_plain":"The unknowns are the hidden states of a chain, each with one reading.","done_this_way":"not-looked","state":"unchecked","evidence":[{"source":"doi:10.1109/18.910572","where":"Section IV-A","support":"stated"}]},{"slug":"growth-bound-method-broader--interval-reachability-analysis","kind":"broader","method":"growth-bound-method","broader":"interval-reachability-analysis","holds":"always","state":"unchecked","evidence":[{"source":"arxiv:1902.05204","where":"Keywords","support":"shown"}]},{"slug":"interval-arithmetic-name--interval-bound-propagation","kind":"name","method":"interval-arithmetic","field":"subfields/1702","name":"interval bound propagation","state":"unchecked","evidence":[{"source":"arxiv:1810.12715","where":"Section 1","support":"compared","name_as_written":"interval bound propagation (IBP)"},{"source":"arxiv:1810.12715","where":"Section 3","support":"compared"}]},{"slug":"interval-arithmetic-used-in--subfields-1702--bound-network-output","kind":"used-in","method":"interval-arithmetic","field":"subfields/1702","problem":"bound-network-output","state":"unchecked","evidence":[{"source":"arxiv:1810.12715","where":"Section 1","support":"shown","name_as_written":"interval bound propagation (IBP)","uptake":"not-stated","outcome":"not-stated"}]},{"slug":"interval-domain-built-on--interval-arithmetic","kind":"built-on","method":"interval-domain","on":"interval-arithmetic","adds":"Rules for branches and for loops.","state":"unchecked","evidence":[{"source":"url:https://www.di.ens.fr/~rival/semverif-2016/sem-11-ai.pdf","where":"slide 'Interval arithmetic: multiplication'","support":"shown"},{"source":"url:https://www.di.ens.fr/~rival/semverif-2016/sem-11-ai.pdf","where":"slide 'Interval widening'","support":"shown"}]},{"slug":"interval-domain-used-in--subfields-1712--bound-program-values","kind":"used-in","method":"interval-domain","field":"subfields/1712","problem":"bound-program-values","state":"unchecked","evidence":[{"source":"url:https://www.di.ens.fr/~rival/semverif-2016/sem-11-ai.pdf","where":"slide 'Reminder: Intervals'","support":"shown","name_as_written":"Intervals","field_as_written":"Program Verification","uptake":"not-stated","outcome":"not-stated"}]},{"slug":"interval-reachability-analysis-used-in--subfields-2207--bound-reachable-states","kind":"used-in","method":"interval-reachability-analysis","field":"subfields/2207","problem":"bound-reachable-states","state":"unchecked","evidence":[{"source":"url:https://link.springer.com/978-3-030-65109-1","where":"About this book","support":"stated","name_as_written":"Interval Reachability Analysis","field_as_written":"Control and Verification","uptake":"not-stated","outcome":"not-stated"}]},{"slug":"kalman-filter-broader--sum-product","kind":"broader","method":"kalman-filter","broader":"sum-product","holds":"under-conditions","conditions_plain":"The network of unknowns has no loops, and every score is a bell curve.","done_this_way":"not-looked","state":"unchecked","evidence":[{"source":"doi:10.1109/18.910572","where":"Section IV-C","support":"stated"}]},{"slug":"max-product-name--min-sum-algorithm","kind":"name","method":"max-product","name":"min-sum algorithm","state":"unchecked","evidence":[{"source":"doi:10.1109/18.910572","where":"Section IV-B","support":"compared","name_as_written":"min-sum algorithm"}]},{"slug":"max-product-variant-of--sum-product","kind":"variant-of","method":"max-product","other":"sum-product","changed":"Each message keeps the single best fit instead of adding up all fits.","state":"unchecked","evidence":[{"source":"doi:10.1109/18.910572","where":"Section IV-B","support":"stated"}]},{"slug":"mixed-monotonicity-method-broader--interval-reachability-analysis","kind":"broader","method":"mixed-monotonicity-method","broader":"interval-reachability-analysis","holds":"always","state":"unchecked","evidence":[{"source":"arxiv:1902.05204","where":"Keywords","support":"shown"}]},{"slug":"sum-product-name--belief-propagation","kind":"name","method":"sum-product","field":"subfields/1702","name":"belief propagation","state":"unchecked","evidence":[{"source":"url:https://www.merl.com/publications/docs/TR2004-040.pdf","where":"Section II","support":"stated","name_as_written":"BP"},{"source":"doi:10.1109/18.910572","where":"Abstract","support":"compared","name_as_written":"Pearl's belief propagation algorithm","field_as_written":"artificial intelligence"}]},{"slug":"sum-product-used-in--fields-31--decode-quantum-code","kind":"used-in","method":"sum-product","field":"fields/31","problem":"decode-quantum-code","state":"unchecked","evidence":[{"source":"arxiv:2005.07016","where":"Section I","support":"stated","name_as_written":"BP","uptake":"not-stated","outcome":"works-within-limits","limits_plain":"On its own it does poorly on these codes, because many different errors look alike to it.","combined_with_as_written":"BP+OSD"},{"source":"arxiv:2005.07016","where":"Section I","support":"stated","name_as_written":"BP","uptake":"not-stated","outcome":"works-within-limits","combined_with_as_written":"BP+OSD"}]},{"slug":"sum-product-used-in--subfields-1702--weigh-each-unknown","kind":"used-in","method":"sum-product","field":"subfields/1702","problem":"weigh-each-unknown","state":"unchecked","evidence":[{"source":"doi:10.1109/18.910572","where":"Appendix B","support":"stated","name_as_written":"Pearl's belief propagation algorithm","field_as_written":"artificial intelligence","uptake":"not-stated","outcome":"not-stated"}]},{"slug":"sum-product-used-in--subfields-1705--decode-noisy-message","kind":"used-in","method":"sum-product","field":"subfields/1705","problem":"decode-noisy-message","state":"unchecked","evidence":[{"source":"arxiv:2005.07016","where":"Section I","support":"stated","name_as_written":"iterative belief propagation (BP)","uptake":"not-stated","outcome":"works"},{"source":"url:https://www.merl.com/publications/docs/TR2004-040.pdf","where":"Section I","support":"stated","name_as_written":"sum-product algorithm","uptake":"not-stated","outcome":"not-stated"}]},{"slug":"viterbi-broader--max-product","kind":"broader","method":"viterbi","broader":"max-product","holds":"under-conditions","conditions_plain":"The unknowns form a chain, and the sweep runs forward only, followed by a trace back.","done_this_way":"not-looked","state":"unchecked","evidence":[{"source":"doi:10.1109/18.910572","where":"Section IV-B","support":"stated"},{"source":"doi:10.1109/18.910572","where":"Section IV-B","support":"stated"}]}]}</script>
+<script>
+(function () {
+'use strict';
+var D = JSON.parse(document.getElementById('data').textContent);
+function index(a) { var o = {}; a.forEach(function (x) { o[x.id] = x; }); return o; }
+var M = index(D.methods), P = index(D.problems), F = index(D.fields), S = index(D.sources);
+var C = D.claims;
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function uniq(a) { return a.filter(function (x, i) { return x != null && x !== '' && a.indexOf(x) === i; }); }
+function fslug(id) { return id.replace('/', '-'); }
+
+var AIMS = [
+  ['measure', 'Find out a fact about a physical thing by acting on it'],
+  ['make', 'Produce or change a physical thing'],
+  ['gather', 'Collect records so that later conclusions are sound'],
+  ['describe', 'Find patterns, groups or themes with no set target'],
+  ['estimate', 'Work out what you cannot observe directly'],
+  ['calculate', 'Get a value, or sure limits on it'],
+  ['choose', 'Find the best option, or an allowed one'],
+  ['check', 'Show a statement always holds, or find where it fails'],
+  ['imitate', 'Step a model of a system forward to see what it does']
+];
+var CARRIED = { 'calculation': 'calculation', 'physical-procedure': 'a physical procedure', 'human-judgement': 'human judgement', 'argument': 'argument' };
+var OUT = { 'works': 'Works', 'works-within-limits': 'Works within limits', 'falls-short': 'Falls short' };
+var OUTCELL = { 'works': 'works', 'works-within-limits': 'limits', 'falls-short': 'short' };
+var UPT = { 'common': 'Common there', 'some': 'Some use there', 'one-off': 'A one-off there' };
+var SUPPORT = { 'stated': 'The source says this in words.', 'shown': 'The source is a case of this. It does not say it in words.', 'compared': 'No source says this in words. The steps in the source were compared with the steps on the method record.' };
+
+/* ---------- lookups ---------- */
+function uses(filter) { return C.filter(function (c) { return c.kind === 'used-in' && (!filter || filter(c)); }); }
+function namesOf(mid) { return C.filter(function (c) { return c.kind === 'name' && c.method === mid; }); }
+function narrower(pid) { return D.problems.filter(function (p) { return p.broader === pid; }); }
+function withNarrower(pid) { var out = [pid]; narrower(pid).forEach(function (p) { out = out.concat(withNarrower(p.id)); }); return out; }
+function fieldAndBelow(fid) { var out = [fid]; D.fields.forEach(function (f) { if (f.broader === fid) out = out.concat(fieldAndBelow(f.id)); }); return out; }
+function methodAims(mid) { return uniq(uses(function (c) { return c.method === mid; }).map(function (c) { return P[c.problem].aim; })); }
+function useFacts(c) {
+  var ev = c.evidence;
+  return {
+    outcomes: uniq(ev.map(function (e) { return e.outcome; })).filter(function (o) { return OUT[o]; }),
+    uptakes: uniq(ev.map(function (e) { return e.uptake; })).filter(function (u) { return UPT[u]; }),
+    written: uniq(ev.map(function (e) { return e.field_as_written; })),
+    limits: uniq(ev.map(function (e) { return e.limits_plain; })),
+    combined: uniq(ev.map(function (e) { return e.combined_with_as_written; })),
+    sources: uniq(ev.map(function (e) { return e.source; }))
+  };
+}
+function worst(outcomes) { return ['falls-short', 'works-within-limits', 'works'].filter(function (o) { return outcomes.indexOf(o) >= 0; })[0]; }
+
+/* ---------- pieces ---------- */
+function tile(m, aim, cls) { return '<span class="tile ' + (aim ? 'aim ' : '') + (cls || '') + '" aria-hidden="true"' + (aim ? ' style="background:var(--' + aim + ')"' : '') + '>' + esc(m.symbol) + '</span>'; }
+function mrow(m, opts) {
+  opts = opts || {};
+  return '<a class="row" href="#m-' + m.id + '">' + tile(m, opts.aim) + '<span class="t"><span class="n">' + esc(opts.name || cap(m.label)) + '</span>' + (opts.note ? '<span class="s">' + esc(opts.note) + '</span>' : '') + '</span></a>';
+}
+function stateLine(state, nsrc, href) {
+  var words = cap(state) + ', ' + nsrc + (nsrc === 1 ? ' source' : ' sources');
+  return '<div class="state"><span class="mark ' + state + '" aria-hidden="true"></span><span>' + words + '.</span>' + (href ? ' <a href="' + href + '">See the evidence</a>' : '') + '</div>';
+}
+function aimChip(aim) { return '<span style="display:inline-flex;align-items:center;gap:8px"><span class="sw" aria-hidden="true" style="background:var(--' + aim + ')"></span><a href="#tree-problems">' + cap(aim) + '</a></span>'; }
+function searchForm(q, id) {
+  return '<form class="search" data-search="1"><label for="' + id + '">Search methods, problems and any field\'s own words</label>' +
+    '<input id="' + id + '" name="q" type="search" autocomplete="off" placeholder="for example: belief propagation" value="' + esc(q || '') + '">' +
+    '<button class="btn" type="submit">Search</button></form>';
+}
+function uncheckedNote() {
+  return '<div class="note small"><strong>Every claim here is unchecked.</strong><span>Nothing in this working copy has been through its checks yet. Treat each line as a lead to follow up in the source.</span><a href="#about">How checking works</a></div>';
+}
+
+/* ---------- search ---------- */
+var STOP = 'a an the of for to in on and or is are was be by from at as with that this these those my i we you do does can could it its how what which where when why find get need want use used using method methods way there their'.split(' ');
+function norm(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
+function stem(w) { if (w.length > 4 && /ies$/.test(w)) return w.slice(0, -3) + 'y'; if (w.length > 3 && /s$/.test(w) && !/ss$/.test(w)) return w.slice(0, -1); return w; }
+function toks(s) { return norm(s).split(' ').filter(function (w) { return w && STOP.indexOf(w) < 0; }).map(stem); }
+var DOCS = [];
+(function buildIndex() {
+  D.methods.forEach(function (m) {
+    var parts = [{ t: m.label, w: 10, why: 'its name' }, { t: m.symbol, w: 6, why: 'its symbol' }, { t: m.definition, w: 3, why: 'its description' }, { t: (m.steps || []).join(' '), w: 2, why: 'its steps' }];
+    namesOf(m.id).forEach(function (c) {
+      var where = c.field ? ' in ' + F[c.field].label : '';
+      parts.push({ t: c.name, w: 10, why: 'another name for it' + where, alt: c.name, as: 'is another name for this method' + where });
+      c.evidence.forEach(function (e) { if (e.name_as_written) parts.push({ t: e.name_as_written, w: 8, why: 'a name a source uses for it' + where, alt: e.name_as_written, as: 'is how a source writes its name' + where }); });
+    });
+    C.forEach(function (c) { if (c.kind === 'same-as' && c.method === m.id) parts.push({ t: c.other.replace(/-/g, ' '), w: 10, why: 'a name merged into it', alt: c.other.replace(/-/g, ' '), as: 'had a record of its own, which was merged into this one' }); });
+    uses(function (c) { return c.method === m.id; }).forEach(function (c) {
+      c.evidence.forEach(function (e) { if (e.name_as_written) parts.push({ t: e.name_as_written, w: 8, why: 'a name a source uses for it in ' + F[c.field].label, alt: e.name_as_written, as: 'is how a source writes its name in ' + F[c.field].label }); });
+      parts.push({ t: P[c.problem].label, w: 2, why: 'a problem it is used for' });
+    });
+    DOCS.push({ type: 'method', id: m.id, parts: parts });
+  });
+  D.problems.forEach(function (p) {
+    DOCS.push({ type: 'problem', id: p.id, parts: [{ t: p.label, w: 8, why: 'its name' }, { t: p.wanted, w: 4, why: 'what is wanted' }, { t: p.given, w: 3, why: 'what is given' }, { t: p.aim, w: 2, why: 'its aim' }] });
+  });
+  D.fields.forEach(function (f) {
+    var parts = [{ t: f.label, w: 8, why: 'its name' }];
+    C.forEach(function (c) {
+      if (c.kind === 'used-in' && c.field === f.id) c.evidence.forEach(function (e) { if (e.field_as_written) parts.push({ t: e.field_as_written, w: 8, why: 'a word sources use for it' }); });
+      if (c.kind === 'name' && c.of_field === f.id) parts.push({ t: c.name, w: 8, why: 'a word sources use for it' });
+      if (c.kind === 'name' && c.field === f.id) c.evidence.forEach(function (e) { if (e.field_as_written) parts.push({ t: e.field_as_written, w: 8, why: 'a word sources use for it' }); });
+    });
+    DOCS.push({ type: 'field', id: f.id, parts: parts });
+  });
+  DOCS.forEach(function (d) { d.parts.forEach(function (p) { p.n = norm(p.t); p.k = toks(p.t); }); });
+})();
+function search(q) {
+  var nq = norm(q), qt = toks(q);
+  if (!nq) return [];
+  var out = [];
+  DOCS.forEach(function (d) {
+    var score = 0, best = null, bestScore = 0, hit = {};
+    d.parts.forEach(function (p) {
+      if (!p.n) return;
+      var s = 0;
+      if (p.n === nq) s += p.w * 4;
+      else if (nq.length > 2 && p.n.indexOf(nq) >= 0) s += p.w * 2;
+      var matched = 0;
+      qt.forEach(function (t) { if (p.k.indexOf(t) >= 0) { matched++; hit[t] = 1; } });
+      if (qt.length) s += p.w * matched / qt.length;
+      if (s > bestScore) { bestScore = s; best = p; }
+      score += s;
+    });
+    var cover = qt.length ? Object.keys(hit).length / qt.length : (bestScore > 0 ? 1 : 0);
+    if (bestScore > 0 && (cover >= 0.5 || bestScore >= 8)) out.push({ doc: d, score: score * (0.5 + cover / 2), best: best, cover: cover });
+  });
+  out.sort(function (a, b) { return b.score - a.score; });
+  /* when something matches every word, leave out the results that match only some of them */
+  if (out.some(function (r) { return r.cover === 1; })) out = out.filter(function (r) { return r.cover === 1; });
+  return out;
+}
+
+/* ---------- views ---------- */
+var lastQuery = '';
+try { lastQuery = sessionStorage.getItem('mc-q') || ''; } catch (e) { lastQuery = ''; }
+
+function vHome() {
+  var h = '<section><div class="wall" role="group" aria-label="The methods in the catalogue">';
+  D.methods.forEach(function (m) {
+    var aims = methodAims(m.id);
+    h += '<a href="#m-' + m.id + '" title="' + esc(cap(m.label)) + '" aria-label="' + esc(cap(m.label)) + '"' + (aims.length ? ' class="aim" style="background:var(--' + aims[0] + ')"' : '') + '>' + esc(m.symbol) + '</a>';
+  });
+  h += '</div><h1 style="margin-top:8px">Find the method another field already uses</h1>' +
+    '<p class="muted">Look up a method by any name a field gives it, or describe your problem in plain words.</p>' + searchForm('', 'q-home') + '</section>';
+  h += '<section><h2>What are you trying to do?</h2><div>';
+  var empty = [];
+  AIMS.forEach(function (a) {
+    var n = D.problems.filter(function (p) { return p.aim === a[0]; }).length;
+    if (!n) { empty.push(a[0]); return; }
+    h += '<a class="aimrow" href="#tree-problems"><span class="sw big" aria-hidden="true" style="background:var(--' + a[0] + ')"></span><span class="t"><span class="h"><b>' + cap(a[0]) + '</b><span class="small muted">' + n + (n === 1 ? ' problem' : ' problems') + '</span></span><span class="small muted">' + esc(a[1]) + '</span></span></a>';
+  });
+  h += '</div><p class="small muted">' + cap(numWord(empty.length)) + ' more aims have no problems yet: ' + listWords(empty) + '.</p>' +
+    '<a class="link" href="#tree-fields">Browse by field</a></section>';
+  h += '<section><h2>What is in it today</h2><p>' + D.methods.length + ' method records, ' + D.problems.length + ' problems, ' + uses().length + ' recorded uses and ' + D.sources.length + ' sources. A square with a colour has a recorded use; the colour is the aim of the problem it is used for.</p>' + uncheckedNote() + '</section>';
+  return { title: 'Home', html: h, nav: 'home' };
+}
+function numWord(n) { return ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][n] || String(n); }
+function listWords(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+
+function vSearch() {
+  var q = lastQuery, res = q ? search(q) : [];
+  var h = '<section><h1>Search</h1>' + searchForm(q, 'q-search') + '</section>';
+  if (!q) {
+    h += '<section><p class="muted">Try a method name from your own field, such as belief propagation or bounds propagation, or a problem in plain words, such as limits on the result of a calculation.</p></section>';
+    return { title: 'Search', html: h, nav: 'search' };
+  }
+  var ms = res.filter(function (r) { return r.doc.type === 'method'; }), ps = res.filter(function (r) { return r.doc.type === 'problem'; }), fs = res.filter(function (r) { return r.doc.type === 'field'; });
+  h += '<section aria-live="polite"><h2>' + (res.length ? res.length + (res.length === 1 ? ' result' : ' results') + ' for “' + esc(q) + '”' : 'Nothing found for “' + esc(q) + '”') + '</h2>';
+  if (!res.length) {
+    h += '<p>The catalogue holds ' + D.methods.length + ' methods and ' + D.problems.length + ' problems so far, so most searches will find nothing. This search matches words; it does not understand meaning.</p>' +
+      '<ul class="plain"><li>Try the name your own field uses for the method.</li><li>Try fewer words.</li><li><a href="#tree-problems">Browse the problems by aim</a>.</li></ul>';
+  }
+  h += '</section>';
+  if (ms.length) {
+    h += '<section><h2>Methods</h2><div class="rows">';
+    ms.forEach(function (r) {
+      var m = M[r.doc.id], b = r.best, note;
+      if (b.alt && norm(b.alt) !== norm(m.label)) note = '“' + b.alt + '” ' + b.as + '. The catalogue files it as ' + m.label + '.';
+      else note = 'Matched on ' + b.why + '.';
+      h += mrow(m, { note: note });
+    });
+    h += '</div></section>';
+  }
+  if (ps.length) {
+    h += '<section><h2>Problems</h2><div class="rows">';
+    ps.forEach(function (r) {
+      var p = P[r.doc.id], n = uniq(uses(function (c) { return withNarrower(p.id).indexOf(c.problem) >= 0; }).map(function (c) { return c.method; })).length;
+      h += '<a class="row" href="#p-' + p.id + '"><span class="sw big" aria-hidden="true" style="background:var(--' + p.aim + ')"></span><span class="t"><span class="n">' + esc(p.label) + '</span><span class="s">Aim: ' + p.aim + '. ' + n + (n === 1 ? ' method' : ' methods') + ' recorded.</span></span></a>';
+    });
+    h += '</div></section>';
+  }
+  if (fs.length) {
+    h += '<section><h2>Fields</h2><div class="rows">';
+    fs.forEach(function (r) {
+      var f = F[r.doc.id], n = uses(function (c) { return fieldAndBelow(f.id).indexOf(c.field) >= 0; }).length;
+      h += '<a class="row" href="#f-' + fslug(f.id) + '"><span class="t"><span class="n">' + esc(f.label) + '</span><span class="s">' + (r.best.why === 'its name' ? '' : 'Sources write “' + esc(r.best.t) + '”. ') + n + (n === 1 ? ' recorded use.' : ' recorded uses.') + '</span></span></a>';
+    });
+    h += '</div></section>';
+  }
+  return { title: 'Search: ' + q, html: h, nav: 'search' };
+}
+
+function linkRow(m, note, c) {
+  return '<div>' + mrow(m, { note: note }) + '<div class="state" style="margin:0 0 6px 52px"><span class="mark ' + c.state + '" aria-hidden="true"></span><span>' + cap(c.state) + '.</span> <a href="#c-' + c.slug + '">See the evidence</a></div></div>';
+}
+function vMethod(id) {
+  var m = M[id]; if (!m) return vMissing();
+  var us = uses(function (c) { return c.method === id; }), aims = methodAims(id), nfields = uniq(us.map(function (c) { return c.field; })).length;
+  var h = '<section><nav class="crumbs" aria-label="Where this sits"><a href="#home">Home</a><span aria-hidden="true">/</span><span class="muted">' + (m.level === 'family' ? 'Family' : 'Method') + '</span></nav>' +
+    '<div style="display:flex;align-items:center;gap:16px">' + tile(m, null, 'big') + '<div style="display:flex;flex-direction:column;gap:6px"><h1>' + esc(cap(m.label)) + '</h1><span class="small muted">' +
+    (m.level === 'family' ? 'A family: a name that covers several methods with different steps. ' : 'Carried out by ' + CARRIED[m.carried_out_by] + '. ') +
+    (nfields ? 'Used in ' + nfields + (nfields === 1 ? ' field.' : ' fields.') : 'No use recorded yet.') + '</span></div></div>' +
+    '<p class="lead">' + esc(m.definition) + '</p>';
+  var names = namesOf(id);
+  names.forEach(function (c) {
+    var written = uniq(c.evidence.map(function (e) { return e.name_as_written; })).filter(function (w) { return norm(w) !== norm(c.name); });
+    h += '<p><strong>Also called</strong> ' + esc(c.name) + (c.field ? ', in <a href="#f-' + fslug(c.field) + '">' + esc(F[c.field].label) + '</a>' : '') + '.' + (written.length ? ' <span class="muted">Sources write: ' + esc(written.join('; ')) + '.</span>' : '') + ' <a class="small" href="#c-' + c.slug + '">Evidence</a></p>';
+  });
+  C.forEach(function (c) { if (c.kind === 'same-as' && c.method === id) h += '<p class="muted">A separate record for “' + esc(c.other.replace(/-/g, ' ')) + '” was merged into this one. <a class="small" href="#c-' + c.slug + '">Evidence</a></p>'; });
+  if (aims.length) h += '<p class="muted" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">Its problems sit under: ' + aims.map(aimChip).join(' ') + '</p>';
+  if (m.level !== 'family') h += '<h2 style="font-size:18px;margin-top:8px">The steps</h2>' + (m.steps && m.steps.length ? '<ol class="steps">' + m.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' : '<p class="small muted">The steps have not been written for this record yet.</p>');
+  h += '</section>';
+
+  h += '<section style="gap:0"><h2>Where it is used</h2>';
+  if (!us.length) h += '<p class="muted" style="margin-top:10px">No use is recorded for this ' + (m.level === 'family' ? 'family' : 'method') + ' yet. That means nobody has added one. It does not mean the method is unused.</p>';
+  us.forEach(function (c) {
+    var f = useFacts(c), p = P[c.problem];
+    h += '<div class="use"><a class="f" href="#f-' + fslug(c.field) + '">' + esc(F[c.field].label) + '</a>' +
+      (f.written.length ? '<span class="small muted">The ' + (f.sources.length === 1 ? 'source writes' : 'sources write') + ': ' + esc(f.written.join('; ')) + '</span>' : '') +
+      '<span>Problem: <a href="#p-' + p.id + '">' + esc(p.label) + '</a></span>' +
+      '<span class="small"><strong>' + (f.outcomes.length ? f.outcomes.map(function (o) { return OUT[o]; }).join('; ') + '.' : 'Use recorded.') + '</strong> ' + (f.uptakes.length ? f.uptakes.map(function (u) { return UPT[u]; }).join('; ') + '.' : 'How common it is there: not stated.') + (f.outcomes.length ? '' : ' How well it holds up: not stated.') + '</span>' +
+      f.limits.map(function (l) { return '<span class="small muted">Limit: ' + esc(l) + '</span>'; }).join('') +
+      (f.combined.length ? '<span class="small muted">Combined with, as the source writes it: ' + esc(f.combined.join('; ')) + '</span>' : '') +
+      stateLine(c.state, f.sources.length, '#c-' + c.slug) + '</div>';
+  });
+  h += '</section>';
+
+  var groups = [];
+  function add(title, items) { if (items.length) groups.push('<h3 style="margin-top:8px">' + title + '</h3><div class="rows">' + items.join('') + '</div>'); }
+  function cond(c) { return c.conditions_plain ? 'When: ' + c.conditions_plain : (c.holds === 'under-conditions' ? 'Under conditions not yet put in plain words' : ''); }
+  add('Can be derived as special cases of it', C.filter(function (c) { return c.kind === 'broader' && c.broader === id && m.level !== 'family'; }).map(function (c) { return linkRow(M[c.method], cond(c), c); }));
+  add('Methods in this family', C.filter(function (c) { return c.kind === 'broader' && c.broader === id && m.level === 'family'; }).map(function (c) { return linkRow(M[c.method], '', c); }));
+  add('It can be derived as a special case of', C.filter(function (c) { return c.kind === 'broader' && c.method === id && M[c.broader].level !== 'family'; }).map(function (c) { return linkRow(M[c.broader], cond(c), c); }));
+  add('It is one of the methods called', C.filter(function (c) { return c.kind === 'broader' && c.method === id && M[c.broader].level === 'family'; }).map(function (c) { return linkRow(M[c.broader], 'A family of methods', c); }));
+  add('Built on it', C.filter(function (c) { return c.kind === 'built-on' && c.on === id; }).map(function (c) { return linkRow(M[c.method], c.adds ? 'Adds: ' + c.adds : '', c); }));
+  add('It is built on', C.filter(function (c) { return c.kind === 'built-on' && c.method === id; }).map(function (c) { return linkRow(M[c.on], c.adds ? 'This method adds: ' + c.adds : '', c); }));
+  add('Same steps with one changed', C.filter(function (c) { return c.kind === 'variant-of' && (c.method === id || c.other === id); }).map(function (c) { return linkRow(M[c.method === id ? c.other : c.method], c.changed ? 'In ' + M[c.method].label + ': ' + c.changed : '', c); }));
+  add('Gives the same result under conditions', C.filter(function (c) { return c.kind === 'agrees-with' && (c.method === id || c.other === id); }).map(function (c) { return linkRow(M[c.method === id ? c.other : c.method], cond(c), c); }));
+  h += '<section><h2>How it is linked to other methods</h2>' + (groups.length ? groups.join('') : '<p class="muted">No links to other methods are recorded yet.</p>') + '</section>';
+
+  var probs = uniq(us.map(function (c) { return c.problem; }));
+  h += '<section><h2>Other fields</h2><p>Nobody has looked for this method in any other field yet. No searches have been run, so a field missing from this page is a blank, not a finding.</p>' +
+    probs.map(function (pid) { return '<a class="link" href="#p-' + pid + '">See the grid for: ' + esc(P[pid].label) + '</a>'; }).join('') + '</section>';
+
+  var ex = C.filter(function (c) { return c.kind === 'explained-in' && c.method === id; }), impl = C.filter(function (c) { return c.kind === 'implemented-in' && c.method === id; });
+  h += '<section><h2>Packages that implement it</h2>' + (impl.length ? '' : '<p class="muted">No packages are recorded yet.</p>') + '</section>';
+  h += '<section><h2>Explained elsewhere</h2><p class="small muted">The catalogue does not explain methods. It points to explanations.</p>' +
+    (ex.length ? '<div class="rows">' + ex.map(function (c) { return srcRow(S[c.source]); }).join('') + '</div>' : '<p class="muted">No explanation is linked yet. The sources behind the claims on this page are listed next.</p>') + '</section>';
+  var srcs = uniq([].concat.apply([], C.filter(function (c) { return c.method === id || c.other === id || c.broader === id || c.on === id; }).map(function (c) { return c.evidence.map(function (e) { return e.source; }); })));
+  h += '<section><h2>Sources behind this page</h2><div class="rows">' + srcs.map(function (s) { return srcRow(S[s]); }).join('') + '</div></section>';
+  h += '<section>' + uncheckedNote() + '<a class="link" href="#contribute">Add to this page or flag an error</a></section>';
+  return { title: cap(m.label), html: h, nav: '' };
+}
+function srcRow(s) {
+  return '<a class="row" href="' + esc(s.link) + '" target="_blank" rel="noopener"><span class="t"><span class="n">' + esc(s.title) + '</span><span class="s">' + esc(s.authors) + ', ' + s.year + '. A ' + s.kind + '. Opens the source.</span></span></a>';
+}
+
+function gridFor(pid) {
+  var pids = withNarrower(pid), us = uses(function (c) { return pids.indexOf(c.problem) >= 0; });
+  if (!us.length) return '';
+  var mids = uniq(us.map(function (c) { return c.method; })), fids = uniq(us.map(function (c) { return c.field; })), aim = P[pid].aim;
+  function abbr(label) { var w = label.replace(/,/g, '').split(' ').filter(function (x) { return ['and', 'of', 'the'].indexOf(x.toLowerCase()) < 0; }); return w.length === 1 ? w[0].slice(0, 4) : w.map(function (x) { return x.charAt(0); }).join('').slice(0, 4); }
+  var h = '<div class="gridbox"><div class="grid" style="grid-template-columns:54px repeat(' + fids.length + ',minmax(52px,1fr))"><span></span>';
+  fids.forEach(function (f) { h += '<abbr class="hd" title="' + esc(F[f].label) + '" style="text-decoration:none">' + esc(abbr(F[f].label)) + '</abbr>'; });
+  var blanks = 0;
+  mids.forEach(function (mid) {
+    var m = M[mid];
+    h += '<a href="#m-' + mid + '" aria-label="' + esc(cap(m.label)) + '" class="cell" style="background:var(--' + aim + ');font-size:20px">' + esc(m.symbol) + '</a>';
+    fids.forEach(function (f) {
+      var cs = us.filter(function (c) { return c.method === mid && c.field === f; });
+      if (cs.length) {
+        var w = worst([].concat.apply([], cs.map(function (c) { return useFacts(c).outcomes; })));
+        h += '<a class="cell" style="background:var(--' + aim + ')" href="#c-' + cs[0].slug + '" aria-label="' + esc(cap(m.label) + ' in ' + F[f].label + ': use recorded' + (w ? ', ' + OUT[w].toLowerCase() : '')) + '">' + (w ? OUTCELL[w] : 'used') + '</a>';
+      } else {
+        blanks++;
+        h += '<span class="cell open" role="img" aria-label="' + esc(cap(m.label) + ' in ' + F[f].label + ': not looked. This field uses another method for the problem.') + '">?<span class="dot"></span></span>';
+      }
+    });
+  });
+  h += '</div></div><dl class="kv small" style="grid-template-columns:54px minmax(0,1fr)">';
+  mids.forEach(function (mid) { h += '<dt style="font-weight:800;color:var(--ink)">' + esc(M[mid].symbol) + '</dt><dd>' + esc(cap(M[mid].label)) + '</dd>'; });
+  fids.forEach(function (f) { h += '<dt>' + esc(abbr(F[f].label)) + '</dt><dd class="muted">' + esc(F[f].label) + '</dd>'; });
+  h += '</dl>';
+  h += '<div class="key"><span class="cell" style="background:var(--' + aim + ')" aria-hidden="true">works</span><span>Use recorded. The word says how well it holds up: works, limits, short, or used when the source does not say.</span></div>';
+  if (blanks) h += '<div class="key"><span class="cell open" aria-hidden="true">?<span class="dot"></span></span><span>Not looked. The dot marks a field that already uses another method for this problem, so the square is a candidate for transfer. That is a fact about the records, not a forecast.</span></div>';
+  h += '<p class="small muted">Only fields with a recorded use appear as columns. Every other field is not looked at yet.</p>';
+  return h;
+}
+function vProblem(id) {
+  var p = P[id]; if (!p) return vMissing();
+  var h = '<section><nav class="crumbs" aria-label="Where this sits"><a href="#tree-problems">Problems</a><span aria-hidden="true">/</span>' + aimChip(p.aim) + (p.broader ? '<span aria-hidden="true">/</span><a href="#p-' + p.broader + '">' + esc(P[p.broader].label) + '</a>' : '') + '</nav>' +
+    '<h1>' + esc(p.label) + '</h1><dl class="kv"><dt>Given</dt><dd>' + esc(p.given) + '</dd><dt>Wanted</dt><dd>' + esc(p.wanted) + '</dd></dl>';
+  var nar = narrower(id);
+  if (nar.length) h += '<h3 style="margin-top:8px">Narrower problems</h3><div class="rows">' + nar.map(function (n) { return '<a class="row" href="#p-' + n.id + '"><span class="t"><span class="n">' + esc(n.label) + '</span></span></a>'; }).join('') + '</div>';
+  h += '</section>';
+  var pids = withNarrower(id), us = uses(function (c) { return pids.indexOf(c.problem) >= 0; });
+  h += '<section><h2>Methods recorded for it</h2>';
+  if (!us.length) h += '<p class="muted">No method is recorded for this problem yet.</p>';
+  else {
+    h += '<div class="rows">';
+    us.forEach(function (c) {
+      var f = useFacts(c), w = worst(f.outcomes);
+      h += mrow(M[c.method], { aim: p.aim, note: F[c.field].label + (c.problem !== id ? ', for the narrower problem: ' + P[c.problem].label : '') + (w ? '. ' + OUT[w] : '') });
+    });
+    h += '</div>';
+  }
+  h += '</section>';
+  if (us.length) h += '<section><h2>Methods against fields</h2><p class="small muted">Methods recorded for this problem' + (pids.length > 1 ? ' and its narrower problems' : '') + ' run down the side. Fields run across the top.</p>' + gridFor(id) + '</section>';
+  h += '<section>' + uncheckedNote() + '</section>';
+  return { title: p.label, html: h, nav: '' };
+}
+
+function vField(slug) {
+  var id = slug.replace('-', '/'), f = F[id]; if (!f) return vMissing();
+  var chain = [], x = f; while (x.broader) { x = F[x.broader]; chain.unshift(x); }
+  var ids = fieldAndBelow(id), us = uses(function (c) { return ids.indexOf(c.field) >= 0; });
+  var words = [];
+  C.forEach(function (c) {
+    if ((c.kind === 'used-in' || c.kind === 'name') && ids.indexOf(c.field) >= 0) c.evidence.forEach(function (e) { words.push(e.field_as_written); });
+    if (c.kind === 'name' && ids.indexOf(c.of_field) >= 0) words.push(c.name);
+  });
+  words = uniq(words);
+  var h = '<section><nav class="crumbs" aria-label="Where this sits"><a href="#tree-fields">Fields</a>' + chain.map(function (c) { return '<span aria-hidden="true">/</span><a href="#f-' + fslug(c.id) + '">' + esc(c.label) + '</a>'; }).join('') + '</nav><h1>' + esc(f.label) + '</h1>' +
+    '<p class="small muted">A field from a borrowed tree of research fields. The catalogue files each use under the nearest one.</p>' +
+    (words.length ? '<p><strong>Words sources use for work filed here:</strong> ' + esc(words.join('; ')) + '.</p>' : '') + '</section>';
+  h += '<section><h2>Methods used here</h2>';
+  if (!us.length) h += '<p class="muted">No use is recorded under this field yet. Nobody has looked.</p>';
+  else {
+    h += '<div class="rows">';
+    us.forEach(function (c) {
+      var local = namesOf(c.method).filter(function (n) { return ids.indexOf(n.field) >= 0; })[0], p = P[c.problem], w = worst(useFacts(c).outcomes);
+      h += mrow(M[c.method], { aim: p.aim, name: local ? cap(local.name) : cap(M[c.method].label), note: (local ? 'The catalogue files it as ' + M[c.method].label + '. ' : '') + 'For: ' + p.label + (c.field !== id ? ' (' + F[c.field].label + ')' : '') + (w ? '. ' + OUT[w] : '') });
+    });
+    h += '</div>';
+  }
+  h += '</section><section>' + uncheckedNote() + '</section>';
+  return { title: f.label, html: h, nav: '' };
+}
+
+function vClaim(slug) {
+  var c = C.filter(function (x) { return x.slug === slug; })[0]; if (!c) return vMissing();
+  var m = c.method ? M[c.method] : null, says;
+  if (c.kind === 'used-in') says = cap(m.label) + ' is used in ' + F[c.field].label + ' for the problem: ' + P[c.problem].label + '.';
+  else if (c.kind === 'name' && c.of_field) says = 'Sources that write “' + c.name + '” are filed under ' + F[c.of_field].label + (c.match === 'broadMatch' ? ', which is wider than that word' : '') + '.';
+  else if (c.kind === 'name') says = cap(m.label) + ' is also called “' + c.name + '”' + (c.field ? ' in ' + F[c.field].label : '') + '.';
+  else if (c.kind === 'broader') says = M[c.broader].level === 'family' ? cap(m.label) + ' is one of the methods called ' + M[c.broader].label + '.' : cap(m.label) + ' can be derived as a special case of ' + M[c.broader].label + (c.holds === 'under-conditions' ? ', under conditions' : '') + '.';
+  else if (c.kind === 'built-on') says = cap(m.label) + ' runs ' + M[c.on].label + ' as one of its steps and adds steps of its own.';
+  else if (c.kind === 'variant-of') says = cap(m.label) + ' has the same steps as ' + M[c.other].label + ', with one changed.';
+  else if (c.kind === 'agrees-with') says = cap(m.label) + ' and ' + M[c.other].label + ' have different steps but give the same result under conditions.';
+  else if (c.kind === 'same-as') says = cap(m.label) + ' and “' + c.other.replace(/-/g, ' ') + '” are one method.';
+  else if (c.kind === 'explained-in') says = 'This source explains ' + m.label + '.';
+  else says = c.kind;
+  var h = '<section><nav class="crumbs" aria-label="Where this sits">' + (m ? '<a href="#m-' + m.id + '">' + esc(cap(m.label)) + '</a>' : '<a href="#f-' + fslug(c.of_field) + '">' + esc(F[c.of_field].label) + '</a>') + '<span aria-hidden="true">/</span><span class="muted">One claim</span></nav>' +
+    '<h1 style="font-size:26px">' + esc(says) + '</h1>' + stateLine(c.state, uniq(c.evidence.map(function (e) { return e.source; })).length) + '</section>';
+  var extra = [];
+  if (c.conditions_plain) extra.push(['The condition', c.conditions_plain]);
+  if (c.adds) extra.push(['What is added', c.adds]);
+  if (c.changed) extra.push(['What is changed', c.changed]);
+  if (c.kind === 'broader' && c.done_this_way) extra.push(['Done this way in practice', { 'yes': 'Yes, a source does it.', 'no': 'A source says it is not done.', 'none-found': 'A search found nobody doing it.', 'not-looked': 'Nobody has looked.' }[c.done_this_way]]);
+  if (extra.length) h += '<section><dl class="kv">' + extra.map(function (e) { return '<dt>' + e[0] + '</dt><dd>' + esc(e[1]) + '</dd>'; }).join('') + '</dl></section>';
+  h += '<section style="gap:0"><h2>The evidence</h2>';
+  c.evidence.forEach(function (e, i) {
+    var s = S[e.source], rows = [['Where', e.where], ['How it backs the claim', SUPPORT[e.support]]];
+    if (e.name_as_written) rows.push(['Name in the source', e.name_as_written]);
+    if (e.field_as_written) rows.push(['Field in the source', e.field_as_written]);
+    if (OUT[e.outcome]) rows.push(['How it holds up', OUT[e.outcome]]);
+    if (UPT[e.uptake]) rows.push(['How common', UPT[e.uptake].replace(' there', '')]);
+    if (e.limits_plain) rows.push(['Limit', e.limits_plain]);
+    if (e.combined_with_as_written) rows.push(['Combined with', e.combined_with_as_written]);
+    rows.push(['Quoted words', 'Held in the claim file. Not printed here until a script has found them in the source.']);
+    h += '<div class="use"><h3 style="margin-top:6px">Evidence ' + (i + 1) + ' of ' + c.evidence.length + '</h3>' + srcRow(s) + '<dl class="kv small">' + rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl></div>';
+  });
+  h += '</section><section><h2>How far it has been checked</h2><dl class="kv small"><dt>Blind runs that agree</dt><dd>None yet</dd><dt>Quote found by script</dt><dd>Not run yet</dd><dt>Reviewed by a person</dt><dd>Not yet</dd></dl><a class="link" href="#about">How checking works</a></section>';
+  return { title: 'Claim', html: h, nav: '' };
+}
+
+function probBlock(p, depth) {
+  var us = uses(function (c) { return c.problem === p.id; });
+  var h = '<div style="display:flex;flex-direction:column;gap:6px">' + (depth ? '<span class="small muted">A narrower problem</span>' : '') + '<h3><a href="#p-' + p.id + '">' + esc(p.label) + '</a></h3>' +
+    '<p class="small muted"><strong>Given</strong> ' + esc(p.given) + '</p><p class="small muted"><strong>Wanted</strong> ' + esc(p.wanted) + '</p>';
+  if (us.length) h += '<div class="rows">' + us.map(function (c) { var w = worst(useFacts(c).outcomes); return mrow(M[c.method], { aim: p.aim, note: F[c.field].label + (w ? ', ' + OUT[w].toLowerCase() : '') }); }).join('') + '</div>';
+  else h += '<p class="small muted">No method recorded for this exact problem yet.</p>';
+  var nar = narrower(p.id);
+  if (nar.length) h += '<div class="nest">' + nar.map(function (n) { return probBlock(n, depth + 1); }).join('') + '</div>';
+  return h + '</div>';
+}
+function treeTabs(which) {
+  return '<div role="group" aria-label="Arrange the tree" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid var(--line)">' +
+    [['problems', 'By problem'], ['fields', 'By field']].map(function (t) { return '<a href="#tree-' + t[0] + '"' + (which === t[0] ? ' aria-current="page"' : '') + ' style="height:48px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:' + (which === t[0] ? '800;text-decoration:none;box-shadow:inset 0 -4px 0 var(--ink)' : '600') + '">' + t[1] + '</a>'; }).join('') + '</div>';
+}
+function vTreeProblems() {
+  var h = '<section><h1>Tree</h1>' + treeTabs('problems') + '<p class="muted">A problem is written in plain words, as what is given and what is wanted. Each lists the methods recorded for it. Problems sit under nine aims.</p></section>';
+  var empty = [];
+  AIMS.forEach(function (a) {
+    var top = D.problems.filter(function (p) { return p.aim === a[0] && !p.broader; }), n = D.problems.filter(function (p) { return p.aim === a[0]; }).length;
+    if (!n) { empty.push(a[0]); return; }
+    h += '<section><div style="display:flex;align-items:center;gap:12px"><span class="sw big" aria-hidden="true" style="background:var(--' + a[0] + ')"></span><div><h2>' + cap(a[0]) + '</h2><span class="small muted">' + esc(a[1]) + '. ' + n + (n === 1 ? ' problem' : ' problems') + '.</span></div></div><div class="nest" style="gap:22px">' + top.map(function (p) { return probBlock(p, 0); }).join('') + '</div></section>';
+  });
+  h += '<section><p class="small muted">' + cap(numWord(empty.length)) + ' more aims have no problems yet: ' + listWords(empty) + '.</p></section>';
+  return { title: 'Tree by problem', html: h, nav: 'tree' };
+}
+function vTreeFields() {
+  var h = '<section><h1>Tree</h1>' + treeTabs('fields') + '<p class="muted">Fields come from a borrowed tree. Each lists the methods used there, under the name that field gives them. Fields with no recorded use are left out.</p></section>';
+  D.fields.filter(function (f) { return f.id.indexOf('fields/') === 0; }).forEach(function (f) {
+    var ids = fieldAndBelow(f.id), us = uses(function (c) { return ids.indexOf(c.field) >= 0; });
+    if (!us.length) return;
+    h += '<section><h2><a href="#f-' + fslug(f.id) + '">' + esc(f.label) + '</a></h2><div class="nest">';
+    ids.forEach(function (fid) {
+      var here = us.filter(function (c) { return c.field === fid; }); if (!here.length) return;
+      h += '<div><span class="small muted">' + (fid === f.id ? 'Filed at this level' : '<a href="#f-' + fslug(fid) + '">' + esc(F[fid].label) + '</a>') + '</span><div class="rows">' + here.map(function (c) {
+        var local = namesOf(c.method).filter(function (n) { return n.field === fid; })[0];
+        return mrow(M[c.method], { aim: P[c.problem].aim, name: local ? cap(local.name) : cap(M[c.method].label), note: (local ? 'Filed as ' + M[c.method].label + '. ' : '') + 'For: ' + P[c.problem].label });
+      }).join('') + '</div></div>';
+    });
+    h += '</div></section>';
+  });
+  return { title: 'Tree by field', html: h, nav: 'tree' };
+}
+function vGrids() {
+  var h = '<section><h1>Grid</h1><p class="muted">A grid sets methods against fields for one problem at a time. Pick a problem.</p></section><section><div class="rows">';
+  D.problems.filter(function (p) { return !p.broader; }).forEach(function (p) {
+    var pids = withNarrower(p.id), us = uses(function (c) { return pids.indexOf(c.problem) >= 0; });
+    h += '<a class="row" href="#p-' + p.id + '"><span class="sw big" aria-hidden="true" style="background:var(--' + p.aim + ')"></span><span class="t"><span class="n">' + esc(p.label) + '</span><span class="s">' + uniq(us.map(function (c) { return c.method; })).length + ' methods, ' + uniq(us.map(function (c) { return c.field; })).length + ' fields' + (pids.length > 1 ? ', with ' + (pids.length - 1) + ' narrower problems' : '') + '</span></span></a>';
+  });
+  h += '</div></section>';
+  return { title: 'Grid', html: h, nav: 'grid' };
+}
+function vAbout() {
+  var kinds = {}; C.forEach(function (c) { kinds[c.kind] = (kinds[c.kind] || 0) + 1; });
+  var h = '<section><h1>How checking works</h1><p class="lead">The catalogue records which methods are used in which fields, for which problems. It does not explain methods, rank them or say which to use.</p></section>' +
+    '<section><h2>What is in this working copy</h2><p>' + D.methods.length + ' method records, ' + D.problems.length + ' problems, ' + D.sources.length + ' sources and ' + C.length + ' claims. A claim is one statement, such as a use or a link between two methods, with the sources behind it.</p>' +
+    '<p><strong>Every claim is unchecked.</strong> The claims were drafted from sources by an AI model and no check has been run on them. The finished catalogue is meant to show only checked claims. This copy shows unchecked ones so there is something to try.</p></section>' +
+    '<section><h2>The five states of a claim</h2><dl class="kv"><dt>Unchecked</dt><dd>One run only, or the quoted words were not found in the source.</dd><dt>Checked</dt><dd>Two runs that could not see each other gave the same answer, and a script found the quoted words in the source.</dd><dt>Reviewed</dt><dd>Checked, and a named person who knows the field signed it.</dd><dt>Disputed</dt><dd>Later evidence speaks against it. Both sides stay on the page.</dd><dt>Withdrawn</dt><dd>Shown to be wrong. It is hidden, and the file is kept.</dd></dl></section>' +
+    '<section><h2>What a check does not show</h2><ul class="plain"><li>Two AI models can share the same mistake.</li><li>Finding the quoted words in a source shows they are there. It does not show they mean what the claim says.</li><li>A blank is not a finding. Where nobody has looked, the page says so.</li></ul></section>' +
+    '<section><h2>Why no quotes are shown</h2><p>Each piece of evidence names its source and the place in it. The quoted words are held in the catalogue\'s files and are not printed here until a script has found them in the source.</p><a class="link" href="#sources">See all ' + D.sources.length + ' sources</a></section>';
+  return { title: 'How checking works', html: h, nav: 'about' };
+}
+function vSources() {
+  var h = '<section><h1>Sources</h1><p class="muted">Every paper and guide that a claim cites. Each row opens the source itself.</p></section><section><div class="rows">';
+  D.sources.forEach(function (s) { var n = C.filter(function (c) { return c.evidence.some(function (e) { return e.source === s.id; }); }).length; h += srcRow(s) + '<span class="small muted" style="margin:-4px 0 8px">Cited by ' + n + (n === 1 ? ' claim' : ' claims') + '.</span>'; });
+  h += '</div></section>';
+  return { title: 'Sources', html: h, nav: '' };
+}
+function vContribute() {
+  var h = '<section><h1>Adding and correcting</h1><p class="lead">Contributing is not open yet.</p><p>The plan is for small jobs that anyone can run with their own AI, each checked by a second run that cannot see the first. Until those jobs exist, this copy cannot take a new use, a new name or an error report.</p><a class="link" href="#about">How checking works</a></section>';
+  return { title: 'Adding and correcting', html: h, nav: '' };
+}
+function vMissing() {
+  return { title: 'Not found', html: '<section><h1>That page is not in the catalogue</h1><p>The link may be old, or the record may not exist yet.</p><a class="link" href="#home">Go to the start</a><a class="link" href="#search">Search</a></section>', nav: '' };
+}
+
+/* ---------- router ---------- */
+function route() {
+  var h = (location.hash || '').replace(/^#/, ''), v;
+  if (!h || h === 'home') v = vHome();
+  else if (h === 'search') v = vSearch();
+  else if (h === 'tree-problems') v = vTreeProblems();
+  else if (h === 'tree-fields') v = vTreeFields();
+  else if (h === 'grids') v = vGrids();
+  else if (h === 'about') v = vAbout();
+  else if (h === 'sources') v = vSources();
+  else if (h === 'contribute') v = vContribute();
+  else if (h.indexOf('m-') === 0) v = vMethod(h.slice(2));
+  else if (h.indexOf('p-') === 0) v = vProblem(h.slice(2));
+  else if (h.indexOf('f-') === 0) v = vField(h.slice(2));
+  else if (h.indexOf('c-') === 0) v = vClaim(h.slice(2));
+  else v = vMissing();
+  document.getElementById('view').innerHTML = v.html;
+  document.title = v.title + ' | Method catalogue working copy';
+  var items = [['search', 'Search', '#search'], ['tree', 'Tree', '#tree-problems'], ['grid', 'Grid', '#grids'], ['about', 'About', '#about']];
+  document.getElementById('nav').innerHTML = items.map(function (i) { return '<a href="' + i[2] + '"' + (v.nav === i[0] ? ' aria-current="page"' : '') + '>' + i[1] + '</a>'; }).join('');
+  window.scrollTo(0, 0);
+}
+document.getElementById('foot').innerHTML = '<p class="small muted">A working copy built on ' + esc(D.built) + ' from ' + D.methods.length + ' method records and ' + C.length + ' claims. Every claim is unchecked.</p><a href="#about">How checking works</a><a href="#sources">Sources</a><a href="#contribute">Adding and correcting</a>';
+document.addEventListener('submit', function (ev) {
+  var f = ev.target;
+  if (!f || !f.getAttribute || !f.getAttribute('data-search')) return;
+  ev.preventDefault();
+  lastQuery = (f.querySelector('input').value || '').trim();
+  try { sessionStorage.setItem('mc-q', lastQuery); } catch (e) { /* storage may be missing */ }
+  if (location.hash === '#search') route(); else location.hash = '#search';
+});
+window.addEventListener('hashchange', route);
+route();
+})();
+</script>
+</body>
+</html>

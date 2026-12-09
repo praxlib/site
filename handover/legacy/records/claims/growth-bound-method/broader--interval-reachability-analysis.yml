@@ -1,0 +1,14 @@
+# claims/growth-bound-method/broader--interval-reachability-analysis.yml
+broader: interval-reachability-analysis
+claim: broader
+evidence:
+- quote: null
+  source: arxiv:1902.05204
+  support: shown
+  where: Keywords
+  runs: []
+  quote_found: null
+  reviewed_by: null
+holds: always
+method: growth-bound-method
+state: unchecked

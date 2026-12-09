@@ -1,0 +1,8 @@
+# problems/decode-noisy-message.yml
+id: decode-noisy-message
+prefLabel: The message most likely sent
+given: A message that was sent with extra check symbols and arrived with errors.
+wanted: The message most likely to have been sent.
+aim: estimate
+broader: weigh-each-unknown
+placed_by: []

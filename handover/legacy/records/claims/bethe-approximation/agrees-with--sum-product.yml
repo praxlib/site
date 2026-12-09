@@ -1,0 +1,24 @@
+# claims/bethe-approximation/agrees-with--sum-product.yml
+claim: agrees-with
+method: bethe-approximation
+other: sum-product
+holds: under-conditions
+conditions_plain: Only at the points where the messages have stopped changing. Both are exact only when the network has no loops.
+evidence:
+- source: url:https://www.merl.com/publications/docs/TR2004-040.pdf
+  where: Abstract
+  quote: null
+  support: stated
+  conditions_as_written: null
+  runs: []
+  quote_found: null
+  reviewed_by: null
+- source: url:https://www.merl.com/publications/docs/TR2004-040.pdf
+  where: Abstract
+  quote: null
+  support: stated
+  conditions_as_written: null
+  runs: []
+  quote_found: null
+  reviewed_by: null
+state: unchecked

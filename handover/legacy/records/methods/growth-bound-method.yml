@@ -1,0 +1,9 @@
+# methods/growth-bound-method.yml
+id: growth-bound-method
+symbol: Gb
+level: method
+prefLabel: contraction/growth bound method
+definition: Run the system from one middle state, bound how fast nearby paths can drift apart, and widen the path into a box by that amount.
+steps: []
+carried_out_by: calculation
+exactMatch: []

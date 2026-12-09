@@ -1,0 +1,8 @@
+# problems/bound-program-values.yml
+id: bound-program-values
+prefLabel: The range each program variable stays in
+given: A computer program.
+wanted: For each variable, a range its value is sure to stay in on every run.
+aim: check
+broader: null
+placed_by: []

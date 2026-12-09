@@ -1,0 +1,22 @@
+# claims/interval-domain/built-on--interval-arithmetic.yml
+claim: built-on
+method: interval-domain
+'on': interval-arithmetic
+adds: Rules for branches and for loops.
+evidence:
+- source: url:https://www.di.ens.fr/~rival/semverif-2016/sem-11-ai.pdf
+  where: 'slide ''Interval arithmetic: multiplication'''
+  quote: null
+  support: shown
+  runs: []
+  quote_found: null
+  reviewed_by: null
+- source: url:https://www.di.ens.fr/~rival/semverif-2016/sem-11-ai.pdf
+  where: slide 'Interval widening'
+  quote: null
+  support: shown
+  adds_as_written: null
+  runs: []
+  quote_found: null
+  reviewed_by: null
+state: unchecked

@@ -1,0 +1,29 @@
+# claims/sum-product/used-in--subfields-1705--decode-noisy-message.yml
+claim: used-in
+method: sum-product
+field: subfields/1705
+problem: decode-noisy-message
+evidence:
+- source: arxiv:2005.07016
+  where: Section I
+  quote: null
+  support: stated
+  name_as_written: iterative belief propagation (BP)
+  field_as_written: null
+  uptake: not-stated
+  outcome: works
+  runs: []
+  quote_found: null
+  reviewed_by: null
+- source: url:https://www.merl.com/publications/docs/TR2004-040.pdf
+  where: Section I
+  quote: null
+  support: stated
+  name_as_written: sum-product algorithm
+  field_as_written: null
+  uptake: not-stated
+  outcome: not-stated
+  runs: []
+  quote_found: null
+  reviewed_by: null
+state: unchecked

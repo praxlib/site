@@ -1,0 +1,58 @@
+# vocab/lists.yml
+level:
+- method
+- family
+carried_out_by:
+- calculation
+- physical-procedure
+- human-judgement
+- argument
+aim:
+- measure
+- make
+- gather
+- describe
+- estimate
+- calculate
+- choose
+- check
+- imitate
+claim:
+- name
+- used-in
+- broader
+- built-on
+- variant-of
+- agrees-with
+- same-as
+- explained-in
+- implemented-in
+- no-use-found
+support:
+- stated
+- shown
+- compared
+uptake:
+- common
+- some
+- one-off
+- not-stated
+outcome:
+- works
+- works-within-limits
+- falls-short
+- not-stated
+holds:
+- always
+- under-conditions
+done_this_way:
+- 'yes'
+- 'no'
+- none-found
+- not-looked
+state:
+- unchecked
+- checked
+- reviewed
+- disputed
+- withdrawn

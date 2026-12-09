@@ -1,0 +1,16 @@
+# claims/feasibility-based-bounds-tightening/name--bounds-propagation.yml
+claim: name
+method: feasibility-based-bounds-tightening
+name: bounds propagation
+field: subfields/1702
+evidence:
+- source: arxiv:1706.08601
+  where: Section 5.1
+  quote: null
+  support: stated
+  name_as_written: bounds propagation techniques
+  field_as_written: CP
+  runs: []
+  quote_found: null
+  reviewed_by: null
+state: unchecked

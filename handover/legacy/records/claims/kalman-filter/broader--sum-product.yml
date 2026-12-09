@@ -1,0 +1,17 @@
+# claims/kalman-filter/broader--sum-product.yml
+claim: broader
+method: kalman-filter
+broader: sum-product
+holds: under-conditions
+conditions_plain: The network of unknowns has no loops, and every score is a bell curve.
+done_this_way: not-looked
+evidence:
+- source: doi:10.1109/18.910572
+  where: Section IV-C
+  quote: null
+  support: stated
+  conditions_as_written: null
+  runs: []
+  quote_found: null
+  reviewed_by: null
+state: unchecked

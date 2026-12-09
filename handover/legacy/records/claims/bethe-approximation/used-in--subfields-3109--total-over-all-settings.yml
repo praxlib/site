@@ -1,0 +1,18 @@
+# claims/bethe-approximation/used-in--subfields-3109--total-over-all-settings.yml
+claim: used-in
+method: bethe-approximation
+field: subfields/3109
+problem: total-over-all-settings
+evidence:
+- source: url:https://www.merl.com/publications/docs/TR2004-040.pdf
+  where: Section I
+  quote: null
+  support: stated
+  name_as_written: Bethe approximation
+  field_as_written: physics
+  uptake: common
+  outcome: not-stated
+  runs: []
+  quote_found: null
+  reviewed_by: null
+state: unchecked

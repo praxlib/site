@@ -1,0 +1,24 @@
+# claims/sum-product/name--belief-propagation.yml
+claim: name
+method: sum-product
+name: belief propagation
+field: subfields/1702
+evidence:
+- source: url:https://www.merl.com/publications/docs/TR2004-040.pdf
+  where: Section II
+  quote: null
+  support: stated
+  name_as_written: BP
+  runs: []
+  quote_found: null
+  reviewed_by: null
+- source: doi:10.1109/18.910572
+  where: Abstract
+  quote: null
+  support: compared
+  name_as_written: Pearl's belief propagation algorithm
+  field_as_written: artificial intelligence
+  runs: []
+  quote_found: null
+  reviewed_by: null
+state: unchecked

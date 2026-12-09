@@ -1,0 +1,9 @@
+# methods/max-product.yml
+id: max-product
+symbol: Mp
+level: method
+prefLabel: max-product algorithm
+definition: As the sum-product algorithm, but each message keeps the single best fit instead of the total of all fits.
+steps: []
+carried_out_by: calculation
+exactMatch: []

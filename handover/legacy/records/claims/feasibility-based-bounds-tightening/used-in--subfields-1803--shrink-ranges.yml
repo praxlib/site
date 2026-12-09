@@ -1,0 +1,31 @@
+# claims/feasibility-based-bounds-tightening/used-in--subfields-1803--shrink-ranges.yml
+claim: used-in
+method: feasibility-based-bounds-tightening
+field: subfields/1803
+problem: shrink-ranges
+evidence:
+- source: arxiv:1706.08601
+  where: Introduction
+  quote: null
+  support: stated
+  name_as_written: bounds tightening
+  field_as_written: global optimization of MINLPs
+  uptake: common
+  outcome: not-stated
+  runs: []
+  quote_found: null
+  reviewed_by: null
+- source: url:https://www.lix.polytechnique.fr/~liberti/fbbt-cocoa10.pdf
+  where: Section 2
+  quote: null
+  support: stated
+  name_as_written: FBBT
+  field_as_written: null
+  uptake: not-stated
+  outcome: works-within-limits
+  limits_as_written: null
+  limits_plain: It may never settle on final ranges in a finite number of rounds.
+  runs: []
+  quote_found: null
+  reviewed_by: null
+state: unchecked

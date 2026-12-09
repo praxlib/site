@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0E2F2A;text-decoration-thickness:2px;text-underline-offset:3px}
+a:hover{color:#3F5A55}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 2400px; box-sizing: border-box; background: #FFFFFF; color: #0E2F2A; font-family: 'Atkinson Hyperlegible Next', Verdana, sans-serif; font-size: 17px; line-height: 1.5; display: flex; flex-direction: column">
+<header style="display: flex; align-items: center; justify-content: space-between; padding: 10px 20px">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; font-weight: 800; font-size: 18px">
+<span aria-hidden="true" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 3px; width: 27px; height: 27px">
+<span style="background: #FFD23F; border-radius: 3px"></span>
+<span style="background: #8AD3F0; border-radius: 3px"></span>
+<span style="background: #FFA3A0; border-radius: 3px"></span>
+<span style="border: 2px dashed #0E2F2A; border-radius: 3px; box-sizing: border-box"></span>
+</span>
+Method catalogue</a>
+<nav aria-label="Main" style="display: flex; gap: 18px">
+<a href="Tree.dc.html" style="min-height: 44px; display: flex; align-items: center; font-size: 16px; font-weight: 600">Tree</a>
+<a href="Grid.dc.html" style="min-height: 44px; display: flex; align-items: center; font-size: 16px; font-weight: 600">Grid</a>
+</nav>
+</header>
+<main style="display: flex; flex-direction: column; gap: 44px; padding: 14px 20px 36px">
+<section style="display: flex; flex-direction: column; gap: 16px">
+<div role="img" aria-label="Twelve squares: seven methods coloured by aim, four methods with no use recorded yet, and one square nobody has looked at" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; font-weight: 800; font-size: 20px; line-height: 1">
+<span style="height: 53px; border-radius: 8px; background: #FFD23F; display: flex; align-items: center; justify-content: center">Ia</span>
+<span style="height: 53px; border-radius: 8px; background: #FFA3A0; display: flex; align-items: center; justify-content: center">Sp</span>
+<span style="height: 53px; border-radius: 8px; background: #9BDD8C; display: flex; align-items: center; justify-content: center">Id</span>
+<span style="height: 53px; border-radius: 8px; background: #8AD3F0; display: flex; align-items: center; justify-content: center">Fb</span>
+<span style="height: 53px; border-radius: 8px; background: #FFD23F; display: flex; align-items: center; justify-content: center">Be</span>
+<span style="height: 53px; border-radius: 8px; background: #9BDD8C; display: flex; align-items: center; justify-content: center">Ir</span>
+<span style="height: 53px; border-radius: 8px; background: #FFA3A0; display: flex; align-items: center; justify-content: center">Dd</span>
+<span style="height: 53px; box-sizing: border-box; border-radius: 8px; border: 2px solid #0E2F2A; display: flex; align-items: center; justify-content: center">Kf</span>
+<span style="height: 53px; box-sizing: border-box; border-radius: 8px; border: 2px solid #0E2F2A; display: flex; align-items: center; justify-content: center">Mp</span>
+<span style="height: 53px; box-sizing: border-box; border-radius: 8px; border: 2px solid #0E2F2A; display: flex; align-items: center; justify-content: center">Vi</span>
+<span style="height: 53px; box-sizing: border-box; border-radius: 8px; border: 2px solid #0E2F2A; display: flex; align-items: center; justify-content: center">Ff</span>
+<span style="height: 53px; box-sizing: border-box; border-radius: 8px; border: 2px dashed #0E2F2A; display: flex; align-items: center; justify-content: center">?</span>
+</div>
+<h1 style="margin: 8px 0 0; font-weight: 800; font-size: 34px; line-height: 1.1">Find the method another field already uses</h1>
+<p style="margin: 0; color: #3F5A55">Describe your problem in plain words, or look up a method by any of its names.</p>
+<form style="display: flex; flex-direction: column; gap: 8px; margin: 4px 0 0">
+<label for="q" style="font-size: 15px; font-weight: 600">Search methods, problems and any field's own words</label>
+<input id="q" type="search" placeholder="limits on the result of a calculation" style="height: 52px; box-sizing: border-box; border: 2px solid #0E2F2A; border-radius: 10px; padding: 0 14px; font: inherit; background: #FFFFFF; color: #0E2F2A">
+<button type="button" style="height: 52px; border: 0; border-radius: 10px; background: #0E2F2A; color: #FFFFFF; font: inherit; font-weight: 800">Search</button>
+</form>
+</section>
+<section style="display: flex; flex-direction: column">
+<h2 style="margin: 0 0 6px; font-weight: 800; font-size: 22px; line-height: 1.2">What are you trying to do?</h2>
+<a href="Tree.dc.html" style="display: flex; align-items: center; gap: 14px; padding: 10px 0; text-decoration: none; border-bottom: 1px solid #D5DFDC">
+<span aria-hidden="true" style="flex: none; width: 44px; height: 44px; border-radius: 8px; background: #FFA3A0"></span>
+<span style="display: flex; flex-direction: column; flex: 1; min-width: 0">
+<span style="display: flex; align-items: baseline; justify-content: space-between; gap: 10px"><span style="font-size: 18px; font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px">Estimate</span><span style="flex: none; font-size: 15px; color: #3F5A55">4 problems</span></span>
+<span style="font-size: 15px; line-height: 1.35; color: #3F5A55">Work out what you cannot observe directly</span>
+</span>
+</a>
+<a href="Tree.dc.html" style="display: flex; align-items: center; gap: 14px; padding: 10px 0; text-decoration: none; border-bottom: 1px solid #D5DFDC">
+<span aria-hidden="true" style="flex: none; width: 44px; height: 44px; border-radius: 8px; background: #FFD23F"></span>
+<span style="display: flex; flex-direction: column; flex: 1; min-width: 0">
+<span style="display: flex; align-items: baseline; justify-content: space-between; gap: 10px"><span style="font-size: 18px; font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px">Calculate</span><span style="flex: none; font-size: 15px; color: #3F5A55">3 problems</span></span>
+<span style="font-size: 15px; line-height: 1.35; color: #3F5A55">Get a value, or sure limits on it</span>
+</span>
+</a>
+<a href="Tree.dc.html" style="display: flex; align-items: center; gap: 14px; padding: 10px 0; text-decoration: none; border-bottom: 1px solid #D5DFDC">
+<span aria-hidden="true" style="flex: none; width: 44px; height: 44px; border-radius: 8px; background: #9BDD8C"></span>
+<span style="display: flex; flex-direction: column; flex: 1; min-width: 0">
+<span style="display: flex; align-items: baseline; justify-content: space-between; gap: 10px"><span style="font-size: 18px; font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px">Check</span><span style="flex: none; font-size: 15px; color: #3F5A55">2 problems</span></span>
+<span style="font-size: 15px; line-height: 1.35; color: #3F5A55">Show a statement always holds, or fails</span>
+</span>
+</a>
+<a href="Tree.dc.html" style="display: flex; align-items: center; gap: 14px; padding: 10px 0; text-decoration: none">
+<span aria-hidden="true" style="flex: none; width: 44px; height: 44px; border-radius: 8px; background: #8AD3F0"></span>
+<span style="display: flex; flex-direction: column; flex: 1; min-width: 0">
+<span style="display: flex; align-items: baseline; justify-content: space-between; gap: 10px"><span style="font-size: 18px; font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px">Choose</span><span style="flex: none; font-size: 15px; color: #3F5A55">1 problem</span></span>
+<span style="font-size: 15px; line-height: 1.35; color: #3F5A55">Find the best option, or an allowed one</span>
+</span>
+</a>
+<p style="margin: 12px 0 0; font-size: 16px; color: #3F5A55">Five more aims have no problems yet: measure, make, gather, describe and imitate.</p>
+<a href="Tree.dc.html" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-weight: 800">Browse by field</a>
+<a href="Grid.dc.html" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-weight: 800">Compare fields on one problem</a>
+</section>
+<section style="display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-weight: 800; font-size: 22px; line-height: 1.2">One method under two names</h2>
+<div style="display: flex; align-items: center; gap: 14px">
+<span aria-hidden="true" style="flex: none; width: 53px; height: 53px; box-sizing: border-box; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; line-height: 1; background: #FFFFFF; border: 2px solid #0E2F2A">Sp</span>
+<span style="font-size: 20px; font-weight: 800; line-height: 1.2">Sum-product algorithm</span>
+</div>
+<dl style="margin: 0; display: grid; grid-template-columns: 132px minmax(0, 1fr); column-gap: 14px; row-gap: 10px; font-size: 16px; line-height: 1.35">
+<dt style="color: #3F5A55">Artificial Intelligence</dt><dd style="margin: 0; font-weight: 600">Belief propagation</dd>
+<dt style="color: #3F5A55">Computer Networks and Communications</dt><dd style="margin: 0; font-weight: 600">Sum-product algorithm</dd>
+</dl>
+<p style="margin: 0; font-size: 16px; color: #3F5A55">The steps are the same, so the catalogue keeps one record.</p>
+<h3 style="margin: 0; font-weight: 800; font-size: 18px; line-height: 1.2">Linked to it</h3>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<a href="#" style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 2px 0; font-weight: 600; line-height: 1.3; text-decoration: none"><span aria-hidden="true" style="flex: none; width: 40px; height: 40px; box-sizing: border-box; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; line-height: 1; background: #FFFFFF; border: 2px solid #0E2F2A">Kf</span><span style="display: flex; flex-direction: column"><span style="text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px">Kalman filter</span><span style="font-size: 14px; font-weight: 400; color: #3F5A55">A special case, under conditions</span></span></a>
+<a href="#" style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 2px 0; font-weight: 600; line-height: 1.3; text-decoration: none"><span aria-hidden="true" style="flex: none; width: 40px; height: 40px; box-sizing: border-box; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; line-height: 1; background: #FFFFFF; border: 2px solid #0E2F2A">Mp</span><span style="display: flex; flex-direction: column"><span style="text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px">Max-product algorithm</span><span style="font-size: 14px; font-weight: 400; color: #3F5A55">The same steps with one changed</span></span></a>
+<a href="#" style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 2px 0; font-weight: 600; line-height: 1.3; text-decoration: none"><span aria-hidden="true" style="flex: none; width: 40px; height: 40px; box-sizing: border-box; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; line-height: 1; background: #FFFFFF; border: 2px solid #0E2F2A">Be</span><span style="display: flex; flex-direction: column"><span style="text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px">Bethe approximation</span><span style="font-size: 14px; font-weight: 400; color: #3F5A55">The same result, under conditions</span></span></a>
+</div>
+<a href="Method.dc.html" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-weight: 800">Open this method</a>
+</section>
+<section style="display: flex; gap: 14px; align-items: flex-start">
+<span aria-hidden="true" style="flex: none; width: 53px; height: 53px; box-sizing: border-box; border-radius: 8px; border: 2px dashed #0E2F2A; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; line-height: 1">?</span>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-weight: 800; font-size: 22px; line-height: 1.2">Squares nobody has looked at</h2>
+<p style="margin: 0; font-size: 16px; color: #3F5A55">A dashed square means nobody has looked yet. That is different from a search that looked and found nothing.</p>
+<a href="Grid.dc.html" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-weight: 800">See them on a grid</a>
+</div>
+</section>
+<footer style="display: flex; flex-direction: column; padding-top: 20px; border-top: 1px solid #D5DFDC">
+<p style="margin: 0 0 4px; font-size: 15px; color: #3F5A55">Every claim shows its source, the words found there and how far it has been checked.</p>
+<a href="#" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-size: 16px; font-weight: 600">How checking works</a>
+<a href="#" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-size: 16px; font-weight: 600">Take a job with your own AI</a>
+</footer>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":2400}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

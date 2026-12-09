@@ -1,0 +1,9 @@
+# methods/mixed-monotonicity-method.yml
+id: mixed-monotonicity-method
+symbol: Mm
+level: method
+prefLabel: mixed-monotonicity method
+definition: Split each influence in a system into a part that pushes up and a part that pushes down, then run the system from two extreme states to get a box.
+steps: []
+carried_out_by: calculation
+exactMatch: []

@@ -1,0 +1,18 @@
+# claims/interval-arithmetic/used-in--subfields-1702--bound-network-output.yml
+claim: used-in
+method: interval-arithmetic
+field: subfields/1702
+problem: bound-network-output
+evidence:
+- source: arxiv:1810.12715
+  where: Section 1
+  quote: null
+  support: shown
+  name_as_written: interval bound propagation (IBP)
+  field_as_written: null
+  uptake: not-stated
+  outcome: not-stated
+  runs: []
+  quote_found: null
+  reviewed_by: null
+state: unchecked

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Method page</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0E2F2A;text-decoration-thickness:2px;text-underline-offset:3px}
+a:hover{color:#3F5A55}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 3900px; box-sizing: border-box; background: #FFFFFF; color: #0E2F2A; font-family: 'Atkinson Hyperlegible Next', Verdana, sans-serif; font-size: 17px; line-height: 1.5; display: flex; flex-direction: column">
+<header style="display: flex; align-items: center; justify-content: space-between; padding: 10px 20px">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; font-weight: 800; font-size: 18px">
+<span aria-hidden="true" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 3px; width: 27px; height: 27px">
+<span style="background: #FFD23F; border-radius: 3px"></span>
+<span style="background: #8AD3F0; border-radius: 3px"></span>
+<span style="background: #FFA3A0; border-radius: 3px"></span>
+<span style="border: 2px dashed #0E2F2A; border-radius: 3px; box-sizing: border-box"></span>
+</span>
+Method catalogue</a>
+<nav aria-label="Main" style="display: flex; gap: 18px">
+<a href="Tree.dc.html" style="min-height: 44px; display: flex; align-items: center; font-size: 16px; font-weight: 600">Tree</a>
+<a href="Grid.dc.html" style="min-height: 44px; display: flex; align-items: center; font-size: 16px; font-weight: 600">Grid</a>
+</nav>
+</header>
+<main style="display: flex; flex-direction: column; gap: 44px; padding: 4px 20px 36px">
+<section style="display: flex; flex-direction: column; gap: 14px">
+<nav aria-label="Where this sits" style="display: flex; align-items: center; gap: 8px; font-size: 16px">
+<a href="Tree.dc.html" style="min-height: 44px; display: flex; align-items: center; font-weight: 600">Tree</a>
+<span aria-hidden="true">/</span>
+<span style="color: #3F5A55">Sum-product algorithm</span>
+</nav>
+<div style="display: flex; align-items: center; gap: 16px">
+<div aria-hidden="true" style="flex: none; position: relative; width: 100px; height: 100px; box-sizing: border-box; border-radius: 14px; border: 3px solid #0E2F2A; background: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 46px; line-height: 1">Sp<span style="position: absolute; top: 7px; left: 9px; font-size: 16px; font-weight: 600">3</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-weight: 800; font-size: 30px; line-height: 1.1">Sum-product algorithm</h1>
+<span style="font-size: 16px; line-height: 1.35; color: #3F5A55">Carried out by calculation. Used in 3 fields.</span>
+</div>
+</div>
+<p style="margin: 0; font-size: 18px">Each part of a network of linked unknowns keeps telling its neighbours what it now believes about them, until the beliefs settle.</p>
+<p style="margin: 0; font-size: 16px; color: #3F5A55"><strong style="font-weight: 800; color: #0E2F2A">Also called</strong> belief propagation, in Artificial Intelligence.</p>
+<div style="display: flex; align-items: center; gap: 10px; font-size: 16px; color: #3F5A55"><span aria-hidden="true" style="flex: none; width: 24px; height: 24px; border-radius: 5px; background: #FFA3A0"></span><span>Its problems sit under one aim: <strong style="font-weight: 800; color: #0E2F2A">Estimate</strong></span></div>
+<h2 style="margin: 0; font-weight: 800; font-size: 18px; line-height: 1.2; margin-top: 8px">The steps</h2>
+<ol style="margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 15px">
+<li>Draw the unknowns, and the scores that link them, as a network.</li>
+<li>Each unknown tells each linked score what the other scores have told it.</li>
+<li>Each score tells each linked unknown the total fit for each of its values, added over the others.</li>
+<li>Repeat until the messages stop changing.</li>
+<li>Each unknown's answer is the product of the messages it received.</li>
+</ol>
+</section>
+<section style="display: flex; flex-direction: column">
+<h2 style="margin: 0 0 2px; font-weight: 800; font-size: 22px; line-height: 1.2">Where it is used</h2>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 0 16px; border-bottom: 1px solid #D5DFDC">
+<a href="#" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-size: 18px; font-weight: 800; line-height: 1.2">Artificial Intelligence</a>
+<span style="font-size: 15px; color: #3F5A55">The source writes: artificial intelligence</span>
+<span style="line-height: 1.35">To find how likely each value of each unknown is.</span>
+<span style="font-size: 15px"><strong style="font-weight: 800">Use recorded.</strong> The source does not say how common it is or how well it holds up.</span>
+<div style="display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 15px; color: #3F5A55"><span aria-hidden="true" style="flex: none; width: 12px; height: 12px; border-radius: 3px; background: #0E2F2A"></span><span>Checked, 1 source</span></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 0 16px; border-bottom: 1px solid #D5DFDC">
+<a href="#" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-size: 18px; font-weight: 800; line-height: 1.2">Computer Networks and Communications</a>
+<span style="font-size: 15px; color: #3F5A55">The source writes: digital communications</span>
+<span style="line-height: 1.35">To recover a message that arrived with errors.</span>
+<span style="font-size: 15px"><strong style="font-weight: 800">Works.</strong> How common it is: not stated.</span>
+<div style="display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 15px; color: #3F5A55"><span aria-hidden="true" style="flex: none; width: 12px; height: 12px; border-radius: 3px; background: #0E2F2A"></span><span>Reviewed, 2 sources</span></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 0 16px">
+<a href="#" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-size: 18px; font-weight: 800; line-height: 1.2">Physics and Astronomy</a>
+<span style="font-size: 15px; color: #3F5A55">Filed one level up: no node for quantum error correction</span>
+<span style="line-height: 1.35">To correct errors in a quantum code.</span>
+<span style="font-size: 15px"><strong style="font-weight: 800">Works within limits.</strong> Combined with: BP+OSD.</span>
+<span style="font-size: 15px; color: #3F5A55">Limits, in the source&#39;s words: [WORDS FROM THE SOURCE]</span>
+<div style="display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 15px; color: #3F5A55"><span aria-hidden="true" style="flex: none; width: 12px; height: 12px; border-radius: 3px; background: #0E2F2A"></span><span>Checked, 1 source</span></div>
+</div>
+<a href="Grid.dc.html" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-weight: 800">Compare across fields</a>
+</section>
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-weight: 800; font-size: 22px; line-height: 1.2">How it is linked</h2>
+<h3 style="margin: 0; font-weight: 800; font-size: 18px; line-height: 1.2; margin-top: 4px">Can be derived as special cases of it</h3>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<a href="#" style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 2px 0; font-weight: 600; line-height: 1.3; text-decoration: none"><span aria-hidden="true" style="flex: none; width: 40px; height: 40px; box-sizing: border-box; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; line-height: 1; background: #FFFFFF; border: 2px solid #0E2F2A">Kf</span><span style="display: flex; flex-direction: column"><span style="text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px">Kalman filter</span><span style="font-size: 14px; font-weight: 400; color: #3F5A55">When the network has no loops and every score is a bell curve</span></span></a>
+<a href="#" style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 2px 0; font-weight: 600; line-height: 1.3; text-decoration: none"><span aria-hidden="true" style="flex: none; width: 40px; height: 40px; box-sizing: border-box; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; line-height: 1; background: #FFFFFF; border: 2px solid #0E2F2A">Fw</span><span style="display: flex; flex-direction: column"><span style="text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px">Forward-backward algorithm</span><span style="font-size: 14px; font-weight: 400; color: #3F5A55">When the unknowns are the hidden states of a chain</span></span></a>
+<a href="#" style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 2px 0; font-weight: 600; line-height: 1.3; text-decoration: none"><span aria-hidden="true" style="flex: none; width: 40px; height: 40px; box-sizing: border-box; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; line-height: 1; background: #FFFFFF; border: 2px solid #0E2F2A">Ff</span><span style="display: flex; flex-direction: column"><span style="text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px">Fast Fourier transform</span><span style="font-size: 14px; font-weight: 400; color: #3F5A55">A search on [DATE] found nobody computing it this way</span></span></a>
+</div>
+<h3 style="margin: 0; font-weight: 800; font-size: 18px; line-height: 1.2; margin-top: 12px">Same steps with one changed</h3>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<a href="#" style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 2px 0; font-weight: 600; line-height: 1.3; text-decoration: none"><span aria-hidden="true" style="flex: none; width: 40px; height: 40px; box-sizing: border-box; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; line-height: 1; background: #FFFFFF; border: 2px solid #0E2F2A">Mp</span><span style="display: flex; flex-direction: column"><span style="text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px">Max-product algorithm</span><span style="font-size: 14px; font-weight: 400; color: #3F5A55">Keeps the single best fit instead of adding up all fits</span></span></a>
+</div>
+<h3 style="margin: 0; font-weight: 800; font-size: 18px; line-height: 1.2; margin-top: 12px">Gives the same result under conditions</h3>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<a href="#" style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 2px 0; font-weight: 600; line-height: 1.3; text-decoration: none"><span aria-hidden="true" style="flex: none; width: 40px; height: 40px; box-sizing: border-box; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; line-height: 1; background: #FFFFFF; border: 2px solid #0E2F2A">Be</span><span style="display: flex; flex-direction: column"><span style="text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px">Bethe approximation</span><span style="font-size: 14px; font-weight: 400; color: #3F5A55">Only where the messages have stopped changing</span></span></a>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-weight: 800; font-size: 22px; line-height: 1.2">Other fields</h2>
+<div style="display: flex; align-items: center; gap: 14px"><span aria-hidden="true" style="flex: none; width: 44px; height: 44px; box-sizing: border-box; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; line-height: 1; background: #E8EEEC">none</span><span style="display: flex; flex-direction: column; line-height: 1.35"><span style="font-weight: 600">Social Sciences</span><span style="font-size: 15px; color: #3F5A55">Looked on [DATE], none found</span></span></div>
+<div style="display: flex; align-items: center; gap: 14px"><span aria-hidden="true" style="flex: none; width: 44px; height: 44px; box-sizing: border-box; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; line-height: 1; border: 2px solid #0E2F2A">leads</span><span style="display: flex; flex-direction: column; line-height: 1.35"><span style="font-weight: 600">Medicine</span><span style="font-size: 15px; color: #3F5A55">[N] papers mention a name; nobody has read them</span></span></div>
+<div style="display: flex; align-items: center; gap: 14px"><span aria-hidden="true" style="flex: none; width: 44px; height: 44px; box-sizing: border-box; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; line-height: 1; border: 2px dashed #0E2F2A; font-size: 18px">?</span><span style="display: flex; flex-direction: column; line-height: 1.35"><span style="font-weight: 600">Every other field</span><span style="font-size: 15px; color: #3F5A55">Not looked</span></span></div>
+<p style="margin: 0; font-size: 16px; color: #3F5A55">None found is a dated search. It does not say the method is unused there.</p>
+<a href="Grid.dc.html" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-weight: 800">See this method on a grid</a>
+</section>
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-weight: 800; font-size: 22px; line-height: 1.2">Packages that implement it</h2>
+<p style="margin: 0; font-size: 16px; color: #3F5A55">A package is listed only when its own text names the method.</p>
+<dl style="margin: 0; display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: 14px; row-gap: 10px; font-size: 16px; line-height: 1.35">
+<dt style="font-weight: 600">libDAI</dt><dd style="margin: 0; color: #3F5A55">[PART OF THE PACKAGE, AS WRITTEN]</dd>
+<dt style="font-weight: 600">ldpc</dt><dd style="margin: 0; color: #3F5A55">[PART OF THE PACKAGE, AS WRITTEN]</dd>
+<dt style="font-weight: 600">pgmpy</dt><dd style="margin: 0; color: #3F5A55">[PART OF THE PACKAGE, AS WRITTEN]</dd>
+</dl>
+<span style="font-size: 16px; color: #3F5A55">and [N] more</span>
+</section>
+<section style="display: flex; flex-direction: column">
+<h2 style="margin: 0 0 4px; font-weight: 800; font-size: 22px; line-height: 1.2">Explained elsewhere</h2>
+<a href="#" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-weight: 600; line-height: 1.3; padding: 6px 0">Factor graphs and the sum-product algorithm, a 2001 paper</a>
+<span style="min-height: 44px; display: flex; align-items: center; color: #3F5A55">[LINK TO A GUIDE OR TEXTBOOK]</span>
+</section>
+<section style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-weight: 800; font-size: 22px; line-height: 1.2">Open jobs on this method</h2>
+<p style="margin: 0">[N] jobs are waiting. Point your own AI at one, or paste its prompt into any chat app.</p>
+<ul style="margin: 0; padding-left: 22px; font-size: 16px; color: #3F5A55">
+<li>Read: [N] sources to go through</li>
+<li>Search: [N] fields nobody has looked at</li>
+</ul>
+<button type="button" style="height: 52px; border: 0; border-radius: 10px; background: #0E2F2A; color: #FFFFFF; font: inherit; font-weight: 800">Take a job</button>
+<a href="#" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-weight: 600">How contributing works</a>
+</section>
+<section style="display: flex; flex-direction: column; gap: 6px; padding-top: 24px; border-top: 1px solid #D5DFDC">
+<button type="button" style="height: 52px; border: 2px solid #0E2F2A; border-radius: 10px; background: #FFFFFF; color: #0E2F2A; font: inherit; font-weight: 800">Add a name from another field</button>
+<a href="#" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-weight: 600">Suggest a merge or a split</a>
+<a href="#" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-weight: 600">Flag an error</a>
+<p style="margin: 8px 0 0; font-size: 15px; color: #3F5A55">Records: [MAP LICENCE]. Each claim links to its own source.</p>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":3900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

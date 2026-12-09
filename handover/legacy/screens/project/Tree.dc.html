@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tree</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0E2F2A;text-decoration-thickness:2px;text-underline-offset:3px}
+a:hover{color:#3F5A55}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1700px; box-sizing: border-box; background: #FFFFFF; color: #0E2F2A; font-family: 'Atkinson Hyperlegible Next', Verdana, sans-serif; font-size: 17px; line-height: 1.5; display: flex; flex-direction: column">
+<header style="display: flex; align-items: center; justify-content: space-between; padding: 10px 20px">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; font-weight: 800; font-size: 18px">
+<span aria-hidden="true" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 3px; width: 27px; height: 27px">
+<span style="background: #FFD23F; border-radius: 3px"></span>
+<span style="background: #8AD3F0; border-radius: 3px"></span>
+<span style="background: #FFA3A0; border-radius: 3px"></span>
+<span style="border: 2px dashed #0E2F2A; border-radius: 3px; box-sizing: border-box"></span>
+</span>
+Method catalogue</a>
+<nav aria-label="Main" style="display: flex; gap: 18px">
+<a href="Tree.dc.html" aria-current="page" style="min-height: 44px; display: flex; align-items: center; font-size: 16px; font-weight: 800; text-decoration: none">Tree</a>
+<a href="Grid.dc.html" style="min-height: 44px; display: flex; align-items: center; font-size: 16px; font-weight: 600">Grid</a>
+</nav>
+</header>
+<main style="display: flex; flex-direction: column; gap: 22px; padding: 10px 20px 36px">
+<h1 style="margin: 0; font-weight: 800; font-size: 34px; line-height: 1.1">Tree</h1>
+<div role="group" aria-label="Arrange the tree" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; border-bottom: 1px solid #D5DFDC">
+<button type="button" aria-pressed="{{ problemOn }}" onClick="{{ showProblem }}" style="height: 48px; border: 0; border-bottom: 4px solid {{problemLine}}; background: none; padding: 0; font: inherit; font-size: 16px; font-weight: {{problemWeight}}; color: #0E2F2A">By problem</button>
+<button type="button" aria-pressed="{{ fieldOn }}" onClick="{{ showField }}" style="height: 48px; border: 0; border-bottom: 4px solid {{fieldLine}}; background: none; padding: 0; font: inherit; font-size: 16px; font-weight: {{fieldWeight}}; color: #0E2F2A">By field</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="f" style="font-size: 15px; font-weight: 600">Filter the tree</label>
+<input id="f" type="search" placeholder="any name, from any field" style="height: 52px; box-sizing: border-box; border: 2px solid #0E2F2A; border-radius: 10px; padding: 0 14px; font: inherit; background: #FFFFFF; color: #0E2F2A">
+</div>
+<sc-if value="{{ problemOn }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0 0 8px; font-size: 16px; color: #3F5A55">A problem is written in plain words, as what is given and what is wanted. Each lists the methods recorded for it.</p>
+<button type="button" aria-expanded="true" style="display: flex; align-items: center; gap: 12px; min-height: 56px; border: 0; background: none; padding: 0; font: inherit; font-size: 20px; font-weight: 800; color: #0E2F2A; text-align: left"><span aria-hidden="true" style="flex: none; width: 44px; height: 44px; border-radius: 8px; background: #FFA3A0"></span><span style="display: flex; flex-direction: column; line-height: 1.2"><span>Estimate</span><span style="font-size: 14px; font-weight: 400; color: #3F5A55">4 problems</span></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="margin-left: auto"><path d="M4 6l4 4 4-4"/></svg></button>
+<div style="display: flex; flex-direction: column; gap: 6px; margin-left: 4px; padding-left: 16px; border-left: 2px solid #D5DFDC">
+<h2 style="margin: 0; font-weight: 800; font-size: 18px; line-height: 1.25">How likely each value of each unknown is</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.35; color: #3F5A55"><strong style="font-weight: 800">Given</strong> many unknowns, and a score for how well each small group of them fits together.</p>
+<p style="margin: 0; font-size: 15px; line-height: 1.35; color: #3F5A55"><strong style="font-weight: 800">Wanted</strong> for each unknown on its own, how likely each of its values is.</p>
+<a href="Method.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 2px 0; font-weight: 800; line-height: 1.3; text-decoration: none"><span aria-hidden="true" style="flex: none; width: 40px; height: 40px; box-sizing: border-box; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; line-height: 1; background: #FFA3A0">Sp</span><span style="display: flex; flex-direction: column"><span style="text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px">Sum-product algorithm</span><span style="font-size: 14px; font-weight: 400; color: #3F5A55">Artificial Intelligence</span></span></a>
+<div style="display: flex; flex-direction: column; gap: 6px; margin-left: 4px; padding-left: 16px; border-left: 2px solid #D5DFDC">
+<span style="margin-top: 10px; font-size: 15px; color: #3F5A55">A narrower problem</span>
+<h2 style="margin: 0; font-weight: 800; font-size: 18px; line-height: 1.25">The message most likely sent</h2>
+<a href="Method.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 2px 0; font-weight: 800; line-height: 1.3; text-decoration: none"><span aria-hidden="true" style="flex: none; width: 40px; height: 40px; box-sizing: border-box; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; line-height: 1; background: #FFA3A0">Sp</span><span style="display: flex; flex-direction: column"><span style="text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px">Sum-product algorithm</span><span style="font-size: 14px; font-weight: 400; color: #3F5A55">Computer Networks and Communications</span></span></a>
+<div style="display: flex; flex-direction: column; gap: 6px; margin-left: 4px; padding-left: 16px; border-left: 2px solid #D5DFDC">
+<span style="margin-top: 10px; font-size: 15px; color: #3F5A55">A narrower problem</span>
+<h2 style="margin: 0; font-weight: 800; font-size: 18px; line-height: 1.25">A correction for a quantum code</h2>
+<a href="Method.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 2px 0; font-weight: 800; line-height: 1.3; text-decoration: none"><span aria-hidden="true" style="flex: none; width: 40px; height: 40px; box-sizing: border-box; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; line-height: 1; background: #FFA3A0">Sp</span><span style="display: flex; flex-direction: column"><span style="text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px">Sum-product algorithm</span><span style="font-size: 14px; font-weight: 400; color: #3F5A55">Physics and Astronomy, works within limits</span></span></a>
+</div>
+</div>
+<div style="height: 10px"></div>
+<h2 style="margin: 0; font-weight: 800; font-size: 18px; line-height: 1.25">How much of a difference is due to a change</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.35; color: #3F5A55"><strong style="font-weight: 800">Given</strong> a group that got a change and a group that did not, each measured before and after.</p>
+<p style="margin: 0; font-size: 15px; line-height: 1.35; color: #3F5A55"><strong style="font-weight: 800">Wanted</strong> how much of the difference is due to the change.</p>
+<a href="#" style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 2px 0; font-weight: 600; line-height: 1.3; text-decoration: none"><span aria-hidden="true" style="flex: none; width: 40px; height: 40px; box-sizing: border-box; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; line-height: 1; background: #FFA3A0">Dd</span><span style="display: flex; flex-direction: column"><span style="text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px">Difference-in-differences</span><span style="font-size: 14px; font-weight: 400; color: #3F5A55">Economics, Epidemiology, Public Health</span></span></a>
+</div>
+<button type="button" aria-expanded="false" style="display: flex; align-items: center; gap: 12px; min-height: 56px; border: 0; background: none; padding: 0; font: inherit; font-size: 20px; font-weight: 800; color: #0E2F2A; text-align: left"><span aria-hidden="true" style="flex: none; width: 44px; height: 44px; border-radius: 8px; background: #FFD23F"></span><span style="display: flex; flex-direction: column; line-height: 1.2"><span>Calculate</span><span style="font-size: 14px; font-weight: 400; color: #3F5A55">3 problems</span></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="margin-left: auto"><path d="M6 4l4 4-4 4"/></svg></button>
+<button type="button" aria-expanded="false" style="display: flex; align-items: center; gap: 12px; min-height: 56px; border: 0; background: none; padding: 0; font: inherit; font-size: 20px; font-weight: 800; color: #0E2F2A; text-align: left"><span aria-hidden="true" style="flex: none; width: 44px; height: 44px; border-radius: 8px; background: #9BDD8C"></span><span style="display: flex; flex-direction: column; line-height: 1.2"><span>Check</span><span style="font-size: 14px; font-weight: 400; color: #3F5A55">2 problems</span></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="margin-left: auto"><path d="M6 4l4 4-4 4"/></svg></button>
+<button type="button" aria-expanded="false" style="display: flex; align-items: center; gap: 12px; min-height: 56px; border: 0; background: none; padding: 0; font: inherit; font-size: 20px; font-weight: 800; color: #0E2F2A; text-align: left"><span aria-hidden="true" style="flex: none; width: 44px; height: 44px; border-radius: 8px; background: #8AD3F0"></span><span style="display: flex; flex-direction: column; line-height: 1.2"><span>Choose</span><span style="font-size: 14px; font-weight: 400; color: #3F5A55">1 problem</span></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="margin-left: auto"><path d="M6 4l4 4-4 4"/></svg></button>
+<p style="margin: 10px 0 0; font-size: 16px; color: #3F5A55">Five more aims have no problems yet: measure, make, gather, describe and imitate.</p>
+</div>
+</sc-if>
+<sc-if value="{{ fieldOn }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<p style="margin: 0 0 8px; font-size: 16px; color: #3F5A55">Fields come from a borrowed tree. Each lists the methods used there, under the name that field gives them.</p>
+<h2 style="margin: 0; font-weight: 800; font-size: 20px; line-height: 1.25">Computer Science</h2>
+<div style="display: flex; flex-direction: column; gap: 2px; margin-left: 4px; padding-left: 16px; border-left: 2px solid #D5DFDC">
+<span style="margin-top: 10px; font-size: 15px; color: #3F5A55">Artificial Intelligence</span>
+<a href="Method.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 2px 0; font-weight: 600; line-height: 1.3; text-decoration: none"><span aria-hidden="true" style="flex: none; width: 40px; height: 40px; box-sizing: border-box; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; line-height: 1; background: #FFA3A0">Sp</span><span style="display: flex; flex-direction: column"><span style="text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px">Belief propagation</span><span style="font-size: 14px; font-weight: 400; color: #3F5A55">The sum-product algorithm</span></span></a>
+<a href="#" style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 2px 0; font-weight: 600; line-height: 1.3; text-decoration: none"><span aria-hidden="true" style="flex: none; width: 40px; height: 40px; box-sizing: border-box; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; line-height: 1; background: #FFD23F">Ia</span><span style="display: flex; flex-direction: column"><span style="text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px">Interval bound propagation</span><span style="font-size: 14px; font-weight: 400; color: #3F5A55">Interval arithmetic</span></span></a>
+<a href="#" style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 2px 0; font-weight: 600; line-height: 1.3; text-decoration: none"><span aria-hidden="true" style="flex: none; width: 40px; height: 40px; box-sizing: border-box; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; line-height: 1; background: #8AD3F0">Fb</span><span style="display: flex; flex-direction: column"><span style="text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px">Bounds propagation</span><span style="font-size: 14px; font-weight: 400; color: #3F5A55">Bounds tightening; the source writes CP</span></span></a>
+<span style="margin-top: 10px; font-size: 15px; color: #3F5A55">Software</span>
+<a href="#" style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 2px 0; font-weight: 600; line-height: 1.3; text-decoration: none"><span aria-hidden="true" style="flex: none; width: 40px; height: 40px; box-sizing: border-box; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; line-height: 1; background: #9BDD8C">Id</span><span style="text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px">Interval domain</span></a>
+<span style="margin-top: 10px; font-size: 15px; color: #3F5A55">Computer Networks and Communications</span>
+<a href="Method.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 2px 0; font-weight: 600; line-height: 1.3; text-decoration: none"><span aria-hidden="true" style="flex: none; width: 40px; height: 40px; box-sizing: border-box; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; line-height: 1; background: #FFA3A0">Sp</span><span style="text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px">Sum-product algorithm</span></a>
+</div>
+<div style="height: 14px"></div>
+<h2 style="margin: 0; font-weight: 800; font-size: 20px; line-height: 1.25">Physics and Astronomy</h2>
+<div style="display: flex; flex-direction: column; gap: 2px; margin-left: 4px; padding-left: 16px; border-left: 2px solid #D5DFDC">
+<a href="Method.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 2px 0; font-weight: 600; line-height: 1.3; text-decoration: none"><span aria-hidden="true" style="flex: none; width: 40px; height: 40px; box-sizing: border-box; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; line-height: 1; background: #FFA3A0">Sp</span><span style="display: flex; flex-direction: column"><span style="text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px">Sum-product algorithm</span><span style="font-size: 14px; font-weight: 400; color: #3F5A55">Filed here: no node for quantum error correction</span></span></a>
+<span style="margin-top: 10px; font-size: 15px; color: #3F5A55">Statistical and Nonlinear Physics</span>
+<a href="#" style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 2px 0; font-weight: 600; line-height: 1.3; text-decoration: none"><span aria-hidden="true" style="flex: none; width: 40px; height: 40px; box-sizing: border-box; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; line-height: 1; background: #FFD23F">Be</span><span style="text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px">Bethe approximation</span></a>
+</div>
+<div style="height: 14px"></div>
+<h2 style="margin: 0; font-weight: 800; font-size: 20px; line-height: 1.25">Economics, Econometrics and Finance</h2>
+<div style="display: flex; flex-direction: column; gap: 2px; margin-left: 4px; padding-left: 16px; border-left: 2px solid #D5DFDC">
+<span style="margin-top: 10px; font-size: 15px; color: #3F5A55">Economics and Econometrics</span>
+<a href="#" style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 2px 0; font-weight: 600; line-height: 1.3; text-decoration: none"><span aria-hidden="true" style="flex: none; width: 40px; height: 40px; box-sizing: border-box; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; line-height: 1; background: #FFA3A0">Dd</span><span style="display: flex; flex-direction: column"><span style="text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px">Differences-in-differences estimation</span><span style="font-size: 14px; font-weight: 400; color: #3F5A55">Difference-in-differences</span></span></a>
+</div>
+</div>
+</sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1700}}'>
+class Component extends DCLogic {
+renderVals() {
+const mode = (this.state && this.state.mode) || 'problem';
+const line = (m) => mode === m ? '#0E2F2A' : 'transparent';
+const weight = (m) => mode === m ? 800 : 600;
+return {
+problemOn: mode === 'problem', fieldOn: mode === 'field',
+problemLine: line('problem'), fieldLine: line('field'),
+problemWeight: weight('problem'), fieldWeight: weight('field'),
+showProblem: () => this.setState({ mode: 'problem' }),
+showField: () => this.setState({ mode: 'field' })
+};
+}
+}
+</script>
+</body>
+</html>

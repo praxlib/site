@@ -1,0 +1,8 @@
+# problems/shrink-ranges.yml
+id: shrink-ranges
+prefLabel: Smaller ranges that keep every solution
+given: Unknowns, each with a range, and rules that a solution must meet.
+wanted: Smaller ranges that still contain every solution.
+aim: choose
+broader: null
+placed_by: []

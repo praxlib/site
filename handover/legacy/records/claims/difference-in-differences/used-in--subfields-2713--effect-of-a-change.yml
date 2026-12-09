@@ -1,0 +1,31 @@
+# claims/difference-in-differences/used-in--subfields-2713--effect-of-a-change.yml
+claim: used-in
+method: difference-in-differences
+field: subfields/2713
+problem: effect-of-a-change
+evidence:
+- source: doi:10.1007/s40471-020-00245-2
+  where: Abstract
+  quote: null
+  support: stated
+  name_as_written: difference-in-difference
+  field_as_written: epidemiologic research
+  uptake: some
+  outcome: not-stated
+  runs: []
+  quote_found: null
+  reviewed_by: null
+- source: doi:10.1007/s40471-020-00245-2
+  where: Abstract
+  quote: null
+  support: stated
+  name_as_written: difference-in-difference
+  field_as_written: epidemiologic research
+  uptake: not-stated
+  outcome: works-within-limits
+  limits_as_written: null
+  limits_plain: It rests on strong assumptions about the two groups.
+  runs: []
+  quote_found: null
+  reviewed_by: null
+state: unchecked

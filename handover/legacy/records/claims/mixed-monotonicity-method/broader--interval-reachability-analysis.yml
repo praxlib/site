@@ -1,0 +1,14 @@
+# claims/mixed-monotonicity-method/broader--interval-reachability-analysis.yml
+claim: broader
+method: mixed-monotonicity-method
+broader: interval-reachability-analysis
+holds: always
+evidence:
+- source: arxiv:1902.05204
+  where: Keywords
+  quote: null
+  support: shown
+  runs: []
+  quote_found: null
+  reviewed_by: null
+state: unchecked

@@ -1,0 +1,20 @@
+# claims/difference-in-differences/used-in--subfields-2002--effect-of-a-change.yml
+claim: used-in
+method: difference-in-differences
+field: subfields/2002
+problem: effect-of-a-change
+evidence:
+- source: doi:10.1162/003355304772839588
+  where: Abstract
+  quote: null
+  support: stated
+  name_as_written: Differences-in-Differences estimation (DD)
+  field_as_written: null
+  uptake: common
+  outcome: works-within-limits
+  limits_as_written: null
+  limits_plain: The usual way of working out its error bars can understate the uncertainty.
+  runs: []
+  quote_found: null
+  reviewed_by: null
+state: unchecked

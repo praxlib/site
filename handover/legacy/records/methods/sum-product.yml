@@ -1,0 +1,14 @@
+# methods/sum-product.yml
+id: sum-product
+symbol: Sp
+level: method
+prefLabel: sum-product algorithm
+definition: Each part of a network of linked unknowns keeps telling its neighbours what it now believes about them, until the beliefs settle.
+steps:
+- Draw the unknowns, and the scores that link them, as a network.
+- Each unknown tells each linked score what the other scores have told it.
+- Each score tells each linked unknown the total fit for each of its values, added over the others.
+- Repeat until the messages stop changing.
+- Each unknown's answer is the product of the messages it received.
+carried_out_by: calculation
+exactMatch: []

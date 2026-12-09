@@ -1,0 +1,16 @@
+# claims/fast-fourier-transform/broader--sum-product.yml
+claim: broader
+method: fast-fourier-transform
+broader: sum-product
+holds: under-conditions
+conditions_plain: null
+done_this_way: not-looked
+evidence:
+- source: doi:10.1109/18.910572
+  where: Section VI-D
+  quote: null
+  support: stated
+  runs: []
+  quote_found: null
+  reviewed_by: null
+state: unchecked

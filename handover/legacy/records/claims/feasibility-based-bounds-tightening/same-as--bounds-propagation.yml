@@ -1,0 +1,13 @@
+# claims/feasibility-based-bounds-tightening/same-as--bounds-propagation.yml
+claim: same-as
+method: feasibility-based-bounds-tightening
+other: bounds-propagation
+evidence:
+- source: arxiv:1706.08601
+  where: Section 5.1
+  quote: null
+  support: stated
+  runs: []
+  quote_found: null
+  reviewed_by: null
+state: unchecked

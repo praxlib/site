@@ -1,0 +1,35 @@
+# claims/sum-product/used-in--fields-31--decode-quantum-code.yml
+claim: used-in
+method: sum-product
+field: fields/31
+problem: decode-quantum-code
+evidence:
+- source: arxiv:2005.07016
+  where: Section I
+  quote: null
+  support: stated
+  name_as_written: BP
+  field_as_written: null
+  uptake: not-stated
+  outcome: works-within-limits
+  limits_as_written: null
+  combined_with_as_written: BP+OSD
+  combined_with: null
+  limits_plain: On its own it does poorly on these codes, because many different errors look alike to it.
+  runs: []
+  quote_found: null
+  reviewed_by: null
+- source: arxiv:2005.07016
+  where: Section I
+  quote: null
+  support: stated
+  name_as_written: BP
+  field_as_written: null
+  uptake: not-stated
+  outcome: works-within-limits
+  combined_with_as_written: BP+OSD
+  combined_with: null
+  runs: []
+  quote_found: null
+  reviewed_by: null
+state: unchecked

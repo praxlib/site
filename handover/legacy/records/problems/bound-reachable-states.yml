@@ -1,0 +1,8 @@
+# problems/bound-reachable-states.yml
+id: bound-reachable-states
+prefLabel: Every state a changing system can reach
+given: A system that changes over time, a range of starting states, and a range for whatever acts on it.
+wanted: A region sure to contain every state the system can reach.
+aim: check
+broader: null
+placed_by: []

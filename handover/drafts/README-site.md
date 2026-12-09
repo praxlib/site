@@ -1,0 +1,36 @@
+# praxlib site
+
+praxlib is a public map of which methods are used in which fields, and for which problems, under one shared list of methods.
+
+This repository is the code. It turns the [praxlib records](https://github.com/praxlib/records) into a website, checks every change, and will later take contributions.
+
+## Status
+
+Setup. There is no public address yet.
+
+## Roadmap
+
+Three stages. Each ends in something other people can use. No dates are set.
+
+| Stage | What it adds | Ends when |
+|---|---|---|
+| A. Read-only | Finding a method or a problem in any field's words. A page for each method, each problem and each line. Blanks that say whether anyone looked. The whole map as a download | Anyone can find, read, download and cite |
+| B. Add | Accounts. Small jobs people hand to their own AI. Edits by people in the field. Two reactions, "unclear" and "wrong". A check of every challenged line against its source | It opens to outside contributors |
+| C. Run | A short queue for the maintainer, with every decision and rule on record. Following a method, a field or a problem | The first version is complete |
+
+## How a change gets in
+
+Everything the site must do is written as a need with a pass-or-fail test. There are 190. A change merges when its checks pass and no earlier check breaks.
+
+Something that no need covers is written down and decided between stages. It is not built on the way.
+
+## What praxlib does not do
+
+- It does not explain how a method works. It links to places that do.
+- It does not say whether a method will work for your problem.
+- It does not rank methods, names or fields.
+- It does not declare a problem solved.
+
+## Licence
+
+None is set yet. Until one is, assume no right to reuse.

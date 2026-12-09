@@ -1,0 +1,9 @@
+# methods/kalman-filter.yml
+id: kalman-filter
+symbol: Kf
+level: method
+prefLabel: Kalman filter
+definition: 'Track a changing quantity by turns: predict the next state from the last, then correct the prediction with the new reading, trusting each by how sure it is.'
+steps: []
+carried_out_by: calculation
+exactMatch: []

@@ -1,0 +1,18 @@
+# claims/feasibility-based-bounds-tightening/used-in--subfields-1702--shrink-ranges.yml
+claim: used-in
+method: feasibility-based-bounds-tightening
+field: subfields/1702
+problem: shrink-ranges
+evidence:
+- source: arxiv:1706.08601
+  where: Section 5.1
+  quote: null
+  support: stated
+  name_as_written: bounds propagation techniques
+  field_as_written: CP
+  uptake: common
+  outcome: not-stated
+  runs: []
+  quote_found: null
+  reviewed_by: null
+state: unchecked

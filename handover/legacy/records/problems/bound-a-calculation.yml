@@ -1,0 +1,8 @@
+# problems/bound-a-calculation.yml
+id: bound-a-calculation
+prefLabel: Sure limits on the result of a calculation
+given: A calculation, and a lowest and highest value for each input.
+wanted: A lowest and highest value that the result is sure to lie between.
+aim: calculate
+broader: null
+placed_by: []

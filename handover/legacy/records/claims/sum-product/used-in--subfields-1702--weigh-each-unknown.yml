@@ -1,0 +1,18 @@
+# claims/sum-product/used-in--subfields-1702--weigh-each-unknown.yml
+claim: used-in
+method: sum-product
+field: subfields/1702
+problem: weigh-each-unknown
+evidence:
+- source: doi:10.1109/18.910572
+  where: Appendix B
+  quote: null
+  support: stated
+  name_as_written: Pearl's belief propagation algorithm
+  field_as_written: artificial intelligence
+  uptake: not-stated
+  outcome: not-stated
+  runs: []
+  quote_found: null
+  reviewed_by: null
+state: unchecked

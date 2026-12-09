@@ -1,0 +1,9 @@
+# methods/viterbi.yml
+id: viterbi
+symbol: Vi
+level: method
+prefLabel: Viterbi algorithm
+definition: For a chain of hidden states with readings, sweep forward keeping only the best path into each state, then trace back the single best path.
+steps: []
+carried_out_by: calculation
+exactMatch: []

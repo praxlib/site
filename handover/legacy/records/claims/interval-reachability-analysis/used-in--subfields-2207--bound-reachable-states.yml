@@ -1,0 +1,18 @@
+# claims/interval-reachability-analysis/used-in--subfields-2207--bound-reachable-states.yml
+claim: used-in
+method: interval-reachability-analysis
+field: subfields/2207
+problem: bound-reachable-states
+evidence:
+- source: url:https://link.springer.com/978-3-030-65109-1
+  where: About this book
+  quote: null
+  support: stated
+  name_as_written: Interval Reachability Analysis
+  field_as_written: Control and Verification
+  uptake: not-stated
+  outcome: not-stated
+  runs: []
+  quote_found: null
+  reviewed_by: null
+state: unchecked

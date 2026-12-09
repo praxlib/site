@@ -1,0 +1,9 @@
+# methods/forward-backward.yml
+id: forward-backward
+symbol: Fw
+level: method
+prefLabel: forward-backward algorithm
+definition: For a chain of hidden states with readings, sweep once forward and once backward, then combine the sweeps to get how likely each state was at each moment.
+steps: []
+carried_out_by: calculation
+exactMatch: []

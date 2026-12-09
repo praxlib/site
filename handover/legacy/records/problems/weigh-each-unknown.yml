@@ -1,0 +1,8 @@
+# problems/weigh-each-unknown.yml
+id: weigh-each-unknown
+prefLabel: How likely each value of each unknown is
+given: Many unknowns, and for each small group of them a score for how well their values fit together.
+wanted: For each unknown on its own, how likely each of its values is.
+aim: estimate
+broader: null
+placed_by: []

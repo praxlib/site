@@ -1,0 +1,15 @@
+# claims/max-product/name--min-sum-algorithm.yml
+claim: name
+method: max-product
+name: min-sum algorithm
+field: null
+evidence:
+- source: doi:10.1109/18.910572
+  where: Section IV-B
+  quote: null
+  support: compared
+  name_as_written: min-sum algorithm
+  runs: []
+  quote_found: null
+  reviewed_by: null
+state: unchecked

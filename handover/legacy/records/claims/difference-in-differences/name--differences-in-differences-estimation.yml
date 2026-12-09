@@ -1,0 +1,15 @@
+# claims/difference-in-differences/name--differences-in-differences-estimation.yml
+claim: name
+method: difference-in-differences
+name: Differences-in-Differences estimation
+field: subfields/2002
+evidence:
+- source: doi:10.1162/003355304772839588
+  where: Abstract
+  quote: null
+  support: compared
+  name_as_written: Differences-in-Differences estimation (DD)
+  runs: []
+  quote_found: null
+  reviewed_by: null
+state: unchecked

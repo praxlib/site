@@ -1,0 +1,12 @@
+# methods/difference-in-differences.yml
+id: difference-in-differences
+symbol: Dd
+level: method
+prefLabel: difference-in-differences
+definition: Compare the before-to-after change in a group that got a change with the same change in a group that did not; the gap between the two is the estimated effect.
+steps:
+- Measure both groups before the change and after it.
+- Work out each group's before-to-after change.
+- Subtract the change in the group without it from the change in the group with it.
+carried_out_by: calculation
+exactMatch: []

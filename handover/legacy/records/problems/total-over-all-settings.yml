@@ -1,0 +1,8 @@
+# problems/total-over-all-settings.yml
+id: total-over-all-settings
+prefLabel: A total over every possible setting
+given: Many interacting parts, and a score for each small group of them.
+wanted: The total of the scores over every possible setting of all the parts.
+aim: calculate
+broader: null
+placed_by: []

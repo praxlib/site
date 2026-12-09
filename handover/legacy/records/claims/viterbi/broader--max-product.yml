@@ -1,0 +1,24 @@
+# claims/viterbi/broader--max-product.yml
+claim: broader
+method: viterbi
+broader: max-product
+holds: under-conditions
+conditions_plain: The unknowns form a chain, and the sweep runs forward only, followed by a trace back.
+done_this_way: not-looked
+evidence:
+- source: doi:10.1109/18.910572
+  where: Section IV-B
+  quote: null
+  support: stated
+  runs: []
+  quote_found: null
+  reviewed_by: null
+- source: doi:10.1109/18.910572
+  where: Section IV-B
+  quote: null
+  support: stated
+  conditions_as_written: null
+  runs: []
+  quote_found: null
+  reviewed_by: null
+state: unchecked

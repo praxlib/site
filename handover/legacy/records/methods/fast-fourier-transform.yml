@@ -1,0 +1,9 @@
+# methods/fast-fourier-transform.yml
+id: fast-fourier-transform
+symbol: Ff
+level: method
+prefLabel: fast Fourier transform
+definition: Split a signal into its pure tones quickly, by halving the task again and again and reusing shared work.
+steps: []
+carried_out_by: calculation
+exactMatch: []

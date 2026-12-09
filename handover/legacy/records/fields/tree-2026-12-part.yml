@@ -1,0 +1,57 @@
+# fields/tree-2026-12-part.yml
+- id: domains/1
+  prefLabel: Life Sciences
+- id: domains/2
+  prefLabel: Social Sciences
+- id: domains/3
+  prefLabel: Physical Sciences
+- id: domains/4
+  prefLabel: Health Sciences
+- id: fields/17
+  prefLabel: Computer Science
+  broader: domains/3
+- id: fields/18
+  prefLabel: Decision Sciences
+  broader: domains/2
+- id: fields/20
+  prefLabel: Economics, Econometrics and Finance
+  broader: domains/2
+- id: fields/22
+  prefLabel: Engineering
+  broader: domains/3
+- id: fields/27
+  prefLabel: Medicine
+  broader: domains/4
+- id: fields/31
+  prefLabel: Physics and Astronomy
+  broader: domains/3
+- id: fields/33
+  prefLabel: Social Sciences
+  broader: domains/2
+- id: subfields/1702
+  prefLabel: Artificial Intelligence
+  broader: fields/17
+- id: subfields/1705
+  prefLabel: Computer Networks and Communications
+  broader: fields/17
+- id: subfields/1712
+  prefLabel: Software
+  broader: fields/17
+- id: subfields/1803
+  prefLabel: Management Science and Operations Research
+  broader: fields/18
+- id: subfields/2002
+  prefLabel: Economics and Econometrics
+  broader: fields/20
+- id: subfields/2207
+  prefLabel: Control and Systems Engineering
+  broader: fields/22
+- id: subfields/2713
+  prefLabel: Epidemiology
+  broader: fields/27
+- id: subfields/2739
+  prefLabel: Public Health, Environmental and Occupational Health
+  broader: fields/27
+- id: subfields/3109
+  prefLabel: Statistical and Nonlinear Physics
+  broader: fields/31

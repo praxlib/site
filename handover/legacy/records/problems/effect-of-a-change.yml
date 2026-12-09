@@ -1,0 +1,8 @@
+# problems/effect-of-a-change.yml
+id: effect-of-a-change
+prefLabel: How much of a difference is due to a change
+given: A group that got a change and a group that did not, each measured before and after.
+wanted: How much of the difference is due to the change.
+aim: estimate
+broader: null
+placed_by: []

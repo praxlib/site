@@ -1,0 +1,18 @@
+# claims/interval-domain/used-in--subfields-1712--bound-program-values.yml
+claim: used-in
+method: interval-domain
+field: subfields/1712
+problem: bound-program-values
+evidence:
+- source: url:https://www.di.ens.fr/~rival/semverif-2016/sem-11-ai.pdf
+  where: 'slide ''Reminder: Intervals'''
+  quote: null
+  support: shown
+  name_as_written: Intervals
+  field_as_written: Program Verification
+  uptake: not-stated
+  outcome: not-stated
+  runs: []
+  quote_found: null
+  reviewed_by: null
+state: unchecked

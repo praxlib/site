@@ -1,0 +1,8 @@
+# problems/bound-network-output.yml
+id: bound-network-output
+prefLabel: Sure limits on the output of a neural network
+given: A trained neural network (a prediction program built in layers), and a range for each input.
+wanted: A range that each output is sure to lie in.
+aim: calculate
+broader: bound-a-calculation
+placed_by: []
