@@ -259,8 +259,9 @@ PAGES = [
 ]
 
 
-def matches(typed, shown=()):
-    return [(p['kind'], p['id'], p['words']) for p in call(('pageMatches', typed, PAGES, {'__set__': list(shown)}))[0]]
+def matches(typed, shown=(), pages=PAGES):
+    got = call(('pageMatches', typed, pages, {'__set__': list(shown)}, RECORDS))[0]
+    return [(p['kind'], p['id'], p['words']) for p in got]
 
 
 def test_common_words_and_words_of_three_letters_or_fewer_do_not_count_on_pages():
@@ -270,20 +271,13 @@ def test_common_words_and_words_of_three_letters_or_fewer_do_not_count_on_pages(
 
 def test_a_page_is_found_only_when_it_holds_every_meaningful_word():
     assert matches('predict the weather') == []          # no page holds "predict"
-    assert matches('the weather') == [('method', 'm-2', ['weather']), ('problem', 'p-3', ['weather'])]
     assert matches('the tower weather') == [('problem', 'p-3', ['tower', 'weather'])]
 
 
 def test_with_no_meaningful_word_nothing_is_found_on_pages():
     assert matches('the') == []
     assert matches('with them') == []
-
-
-def test_a_hyphenated_word_typed_must_be_on_the_page_whole():
-    # "min" and "sum" are short, so "min-sum algorithm" would otherwise find any page with "algorithm"
-    assert matches('min-sum algorithm') == []
-    assert matches('sum-product') == [('method', 'm-6', ['sumproduct'])]
-    assert matches('product decoding') == [('method', 'm-6', ['product', 'decoding'])]
+    assert matches('min sum') == []
 
 
 def test_a_page_shown_above_is_not_shown_again():
@@ -295,8 +289,8 @@ def test_tile_letters_run_into_a_name_are_no_word_of_it():
     assert matches('tide guess') == [('method', 'm-1', ['tide', 'guess'])]
 
 
-def view(typed, pages=()):
-    return call(('view', typed, NAMES, RECORDS, list(pages)))[0]
+def view(typed, pages=(), **options):
+    return call(('view', typed, NAMES, RECORDS, list(pages), options))[0]
 
 
 def shown_ids(v):
@@ -309,11 +303,71 @@ def shown_ids(v):
     return ids
 
 
-def test_page_results_say_which_words_matched_and_that_their_order_does_not_rank_them():
+# 1. In no order of rank: A to Z by shared name, whatever order the search tool gives
+def test_page_results_are_listed_a_to_z_by_name_and_say_so():
+    for pages in (PAGES, list(reversed(PAGES))):
+        assert matches('the weather', pages=pages) == [('problem', 'p-3', ['weather']), ('method', 'm-2', ['weather'])]
+    v = view('the weather', list(reversed(PAGES)))
+    assert [r['id'] for r in v['onPages']['results']] == ['p-3', 'm-2']   # Count the bells..., running average
+    assert 'A to Z by name, in no order of rank' in v['onPages']['says']
+    assert all('“weather”' in r['sub'] for r in v['onPages']['results'])
+
+
+# 2. Words left out of the search of page words are named
+def test_words_left_out_of_the_page_search_are_named_in_the_heading_and_why():
+    v = view('sum product', PAGES)
+    assert v['onPages']['heading'] == 'Found in the words on pages, for “product” only'
+    assert '“sum” has three letters or fewer' in v['onPages']['says']
+    assert 'It was not searched for in the words on pages, only in names.' in v['onPages']['says']
     v = view('the weather', PAGES)
-    assert [r['id'] for r in v['onPages']['results']] == ['m-2', 'p-3']
-    assert 'no order of rank' in v['onPages']['says']
-    assert all('\u201cweather\u201d' in r['sub'] for r in v['onPages']['results'])
+    assert '“the”' in v['onPages']['says'] and v['onPages']['heading'].endswith('only')
+    v = view('tower', PAGES)
+    assert not v['onPages']
+    v = view('weather', PAGES)
+    assert v['onPages']['heading'] == 'Found in the words on pages' and 'only in names' not in v['onPages']['says']
+
+
+def test_the_none_part_says_when_no_word_was_searched_on_pages():
+    v = view('min sum', PAGES)
+    assert v['none'] and 'Nothing near' in v['none']['strong']
+    said = v['none']['says']
+    assert '“min” and “sum” have three letters or fewer' in said
+    assert 'Neither word was searched for in the words on pages' in said and 'does not mean no method exists' in said
+    assert '“which” is a common word' in view('which', PAGES)['none']['says']
+
+
+# 3. A word in the record's own name is said so, and those come first
+def test_a_word_in_the_records_own_name_is_said_so_and_listed_first():
+    got = call(('pageMatches', 'algorithm', PAGES, {'__set__': []}, RECORDS))[0]
+    assert [(p['id'], p['inName']) for p in got] == [('m-6', True), ('m-2', False)]
+    v = view('algorithm', PAGES)
+    subs = {r['id']: r['sub'] for r in v['onPages']['results']}
+    assert subs['m-6'].startswith('Its name holds the word') and subs['m-2'].startswith('Its page holds the word')
+    assert 'come first' in v['onPages']['says']
+
+
+# 4. Hyphens part words as spacing does, and words are shown as typed
+def test_a_hyphenated_search_finds_what_the_spaced_one_does_and_shows_the_words_as_typed():
+    assert [m[:2] for m in matches('Tide-Smoothing guess')] == [m[:2] for m in matches('tide smoothing guess')]
+    assert matches('Tide-Guess') == [('method', 'm-1', ['Tide', 'Guess'])]
+    assert matches('sum-product decoding') == [('method', 'm-6', ['product', 'decoding'])]
+    assert call(('meaningful', 'differences-in-differences'))[0] == ['differences']
+
+
+# 5. More found than read
+def test_when_more_pages_were_found_than_read_it_says_so():
+    assert 'More pages were found than are listed here' in view('weather', PAGES, more=True)['onPages']['says']
+    assert 'More pages' not in view('weather', PAGES)['onPages']['says']
+
+
+# 6. When the page search cannot run
+def test_when_the_page_search_cannot_run_it_says_only_names_were_searched():
+    v = view('zebra migration', PAGES, failed=True)
+    assert 'Nothing near' not in v['none']['strong']
+    assert 'only names were searched' in v['none']['says']
+    v = view('smoothing', PAGES, failed=True)
+    assert v['found'] and not v['onPages'] and 'only names were searched' in v['failed']
+    assert view('smoothing', PAGES)['failed'] is None
 
 
 def test_a_page_found_by_name_or_nearby_is_not_listed_again_under_page_words():
@@ -372,7 +426,7 @@ def test_the_words_of_a_match_name_the_name_and_its_field():
 
 def test_the_note_on_lines_says_what_the_records_hold():
     all_ai = call(('linesNote', {'lines': 30, 'by': {'ai-run': 30}, 'checked': 0}))[0]
-    assert 'Every one of the 30 lines so far was written by an AI run' in all_ai
+    assert 'Every one of the 30 lines so far was written by an AI run.' in all_ai
     assert 'Nothing has checked any of them yet.' in all_ai
     mixed = call(('linesNote', {'lines': 28, 'by': {'ai-run': 26, 'person-in-field': 1, 'person-with-ai': 1}, 'checked': 1}))[0]
     assert 'Of the 28 lines so far, 26 were written by an AI run' in mixed

@@ -52,8 +52,9 @@ def without_scripts(address):
     return ('<noscript><div class="note">'
             '<strong>Search runs in your browser, so it needs scripts turned on.</strong>'
             '<span>The other pages read in full without scripts, such as ' + to(addresses.NOT, 'what praxlib does not do')
-            + ' and ' + to(addresses.RULES, 'the rules') + '. But with scripts off this site has no list yet from which '
-            'to reach the page of a method or a problem.</span>'
+            + ', which links to a few pages of methods and problems as examples, and ' + to(addresses.RULES, 'the rules')
+            + '. But this site has no list yet of every method and problem, so with scripts off most of their pages '
+            'cannot be reached from here.</span>'
             '</div></noscript>\n')
 
 

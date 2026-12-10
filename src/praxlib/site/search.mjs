@@ -64,7 +64,7 @@ async function wordsOnPages(typed) {
         if (id && !id.includes('/')) pages.push({kind, id, content: d.content || ''});
       }
     }
-    return {pages};
+    return {pages, more: found.results.length > PAGEFIND_RESULTS};
   } catch (e) {
     return {pages: [], failed: true};
   }
@@ -97,7 +97,7 @@ async function run() {
     return;
   }
   const onPages = await withTimeout(wordsOnPages(typed), PAGEFIND_WAIT_MS);
-  const v = view(typed, names, records, onPages.pages);
+  const v = view(typed, names, records, onPages.pages, {more: !!onPages.more, failed: !!onPages.failed});
   const parts = [];
   for (const c of v.clashes) {
     parts.push(el('section', {class: 'note', 'data-part': 'clash'},
@@ -110,7 +110,7 @@ async function run() {
       list(records, v.onPages.results)));
   }
   if (v.none) parts.push(el('div', {class: 'note', 'data-part': 'none'}, el('strong', {}, v.none.strong), el('span', {}, v.none.says)));
-  if (onPages.failed) parts.push(el('p', {class: 'small muted'}, 'The search of the words on pages could not run, so only names were searched.'));
+  if (v.failed) parts.push(el('p', {class: 'small muted'}, v.failed));
   if (v.note) parts.push(el('p', {class: 'ai'}, v.note));
   out.replaceChildren(...parts);
   here.dataset.searched = typed;

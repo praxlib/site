@@ -177,57 +177,71 @@ them then there these they thing things this those though through thus till too 
 using very want wants well were what whatever when where whether which while whom whose will with within without
 would your yours yourself`.split(/\s+/));
 
-const HYPHENS = /[\-‐‑]/gu;
+const SPLIT = /[\s\-‐‑]+/u;
 const ENDS = /^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu;
 
-// The words typed, as the words on pages are compared: split at spacing,
-// without capitals or marks at either end, and a hyphenated word kept whole
-// with its hyphens taken out, so "min-sum" is the one word "minsum".
+// The words of a text as the words on pages are compared: split at spacing
+// and hyphens, without marks at either end. Each is {key, shown}: `key`
+// without capitals, `shown` as written. So "Tide-Smoothing" is the two words
+// "tide" and "smoothing", as "tide smoothing" is.
+export function pageTerms(text) {
+  return String(text ?? '').normalize('NFC').split(SPLIT)
+    .map(w => w.replace(ENDS, '')).filter(Boolean).map(w => ({key: w.toLowerCase(), shown: w}));
+}
+
 export function pageWords(text) {
-  return String(text ?? '').normalize('NFC').toLowerCase().split(/\s+/)
-    .map(w => w.replace(HYPHENS, '').replace(ENDS, '')).filter(Boolean);
+  return pageTerms(text).map(t => t.key);
 }
 
-// The words a page holds: each word as pageWords gives it, and each part of
-// a hyphenated word as well, so a page with "sum-product" holds "sumproduct",
-// "sum" and "product".
-export function wordsHeld(text) {
-  const held = new Set();
-  for (const raw of String(text ?? '').normalize('NFC').toLowerCase().split(/\s+/)) {
-    const whole = raw.replace(HYPHENS, '').replace(ENDS, '');
-    if (whole) held.add(whole);
-    for (const part of raw.split(HYPHENS)) {
-      const p = part.replace(ENDS, '');
-      if (p) held.add(p);
-    }
-  }
-  return held;
+// Why a word typed is left out of the search of the words on pages, or null.
+function leftOutBecause(key) {
+  if (letters(key) <= 3) return 'short';
+  if (COMMON.has(key)) return 'common';
+  return null;
 }
 
-// The words typed that count when searching the words on pages: no common
-// word and no word of three letters or fewer, each once.
+// The words typed that count when searching the words on pages, as typed,
+// each once: no common word and no word of three letters or fewer.
 export function meaningful(typed) {
-  return [...new Set(pageWords(typed).filter(w => letters(w) > 3 && !COMMON.has(w)))];
+  return split(typed).kept.map(t => t.shown);
 }
 
-// The pages whose words hold every meaningful word typed, each with those
-// words. `pages` is [{kind, id, content}], in the order the search tool gave
-// them; a page in `shown` (a set of 'kind id') is left out. None when no
-// meaningful word was typed.
-export function pageMatches(typed, pages, shown = new Set()) {
-  const want = meaningful(typed);
+// The words typed, split into those searched on pages and those left out.
+export function split(typed) {
+  const kept = [], left = [], seen = new Set();
+  for (const t of pageTerms(typed)) {
+    if (seen.has(t.key)) continue;
+    seen.add(t.key);
+    (leftOutBecause(t.key) ? left : kept).push(t);
+  }
+  return {kept, left};
+}
+
+// The pages whose words hold every word searched on pages. `pages` is
+// [{kind, id, content}]; a page in `shown` (a set of 'kind id') is left out.
+// Each is {kind, id, words (as typed), inName}: `inName` is true when the
+// record's own shared name holds every one of the words. Those come first,
+// then the rest, each group in order of shared name, A to Z. None when no
+// word was searched on pages.
+export function pageMatches(typed, pages, shown = new Set(), records = null) {
+  const want = split(typed).kept;
   if (!want.length) return [];
+  const label = p => records ? labelOf(records, p.kind, p.id) : p.id;
   const out = [], seen = new Set();
   for (const p of pages) {
     const at = p.kind + ' ' + p.id;
     if (shown.has(at) || seen.has(at)) continue;
-    const has = wordsHeld(p.content);
-    if (want.every(w => has.has(w))) {
-      seen.add(at);
-      out.push({kind: p.kind, id: p.id, words: want});
-    }
+    const has = new Set(pageWords(p.content));
+    if (!want.every(w => has.has(w.key))) continue;
+    seen.add(at);
+    const name = new Set(pageWords(label(p)));
+    out.push({kind: p.kind, id: p.id, words: want.map(w => w.shown), inName: want.every(w => name.has(w.key))});
   }
-  return out;
+  const byName = (a, b) => {
+    const la = label(a).toLowerCase(), lb = label(b).toLowerCase();
+    return la < lb ? -1 : la > lb ? 1 : a.id < b.id ? -1 : 1;
+  };
+  return out.filter(h => h.inName).sort(byName).concat(out.filter(h => !h.inName).sort(byName));
 }
 
 // -- the words the page shows ------------------------------------------------------
@@ -265,20 +279,38 @@ export function foundWords(m, typed, fields) {
 }
 
 // What the records say of who wrote the lines and what has checked them,
+
+// The words that say which words typed were left out of the search of the
+// words on pages, and why. Empty when none was.
+export function leftOutWords(typed) {
+  const left = split(typed).left;
+  if (!left.length) return '';
+  const short = left.filter(t => leftOutBecause(t.key) === 'short').map(t => quoted(t.shown));
+  const common = left.filter(t => leftOutBecause(t.key) === 'common').map(t => quoted(t.shown));
+  const why = [];
+  if (short.length) why.push(joined(short) + (short.length > 1 ? ' have' : ' has') + ' three letters or fewer');
+  if (common.length) why.push(joined(common) + (common.length > 1 ? ' are common words' : ' is a common word'));
+  const none = !split(typed).kept.length;
+  const which = left.length === 1 ? (none ? 'So no word was' : 'It was not')
+    : none ? (left.length === 2 ? 'Neither word was' : 'None of them was') : 'They were not';
+  return why.join(', and ') + '. ' + which + ' searched for in the words on pages, only in names.';
+}
+
+// The kinds of author, in the words of the author parts of a page.
+const AUTHOR_KINDS = [['ai-run', 'an AI run'], ['person-in-field', 'a person in the field'], ['person-with-ai', 'a person with AI']];
+
+// What the records say of who wrote the lines and what has checked them,
 // from the summary the build puts in records.json:
 // {lines, by: {kind: count}, checked: count}. Null when there are no lines.
 export function linesNote(summary) {
   if (!summary || !summary.lines) return null;
   const n = summary.lines, by = summary.by || {}, checked = summary.checked || 0;
-  const KINDS = [['ai-run', 'an AI run, meaning an AI model working on its own'],
-                 ['person-in-field', 'a person in the field'], ['person-with-ai', 'a person handing in work their AI did']];
-  const lines = n === 1 ? 'line' : 'lines';
   const out = ['Each thing praxlib records is a line: one statement with its own source.'];
-  const kinds = KINDS.filter(([k]) => by[k]);
+  const kinds = AUTHOR_KINDS.filter(([k]) => by[k]);
   if (kinds.length === 1) {
     out.push((n === 1 ? 'The one line so far was' : 'Every one of the ' + n + ' lines so far was') + ' written by ' + kinds[0][1] + '.');
   } else {
-    out.push('Of the ' + n + ' ' + lines + ' so far, ' + joined(kinds.map(([k, w]) => by[k] + ' ' + (by[k] === 1 ? 'was' : 'were') + ' written by ' + w)) + '.');
+    out.push('Of the ' + n + ' lines so far, ' + joined(kinds.map(([k, w]) => by[k] + ' ' + (by[k] === 1 ? 'was' : 'were') + ' written by ' + w)) + '.');
   }
   if (!checked) out.push(n === 1 ? 'Nothing has checked it yet.' : 'Nothing has checked any of them yet.');
   else if (checked === n) out.push(n === 1 ? 'It has been checked.' : 'Every one of them has been checked.');
@@ -288,8 +320,9 @@ export function linesNote(summary) {
 
 // Everything the search page shows for the words typed, in order, as plain
 // data; search.mjs only puts it on the page. `pages` is what the search tool
-// found among the words on pages: [{kind, id, content}].
-export function view(typed, names, records, pages = []) {
+// found among the words on pages, [{kind, id, content}]; `more` is true when
+// it found more than were read, and `failed` when it could not run.
+export function view(typed, names, records, pages = [], {more = false, failed = false} = {}) {
   const got = search(typed, names, records);
   const label = (kind, id) => labelOf(records, kind, id);
   const shown = new Set();
@@ -319,17 +352,38 @@ export function view(typed, names, records, pages = []) {
                         : 'The broader problem of ' + quoted(label('problem', n.of))};
             })};
   }
-  const known = pages.filter(p => (p.kind === 'method' ? records.methods : records.problems)[p.id]);
-  const hits = pageMatches(typed, known, shown);
-  const onPages = hits.length ? {
-    heading: 'Found in the words on pages',
-    says: 'Each of these pages holds ' + (hits[0].words.length > 1 ? 'every one of the words ' : 'the word ') + joined(hits[0].words.map(quoted))
-      + '. They are listed in no order of rank.',
-    results: hits.map(h => ({kind: h.kind, id: h.id, field: null, matched: false,
-                             sub: 'Its page holds the word' + (h.words.length > 1 ? 's ' : ' ') + joined(h.words.map(quoted)) + '.'})),
-  } : null;
+  const known = failed ? [] : pages.filter(p => (p.kind === 'method' ? records.methods : records.problems)[p.id]);
+  const hits = pageMatches(typed, known, shown, records);
+  const left = leftOutWords(typed);
+  let onPages = null;
+  if (hits.length) {
+    const ws = joined(hits[0].words.map(quoted));
+    const plural = hits[0].words.length > 1;
+    const says = ['Each of these holds ' + (plural ? 'every one of the words ' : 'the word ') + ws + ' on its page.'];
+    const grouped = hits.some(h => h.inName) && hits.some(h => !h.inName);
+    if (grouped) says.push('Those whose name holds ' + (plural ? 'them' : 'it') + ' come first.');
+    says.push((grouped ? 'Each group is' : 'They are') + ' listed A to Z by name, in no order of rank.');
+    if (more) says.push('More pages were found than are listed here. Add a word to narrow the search.');
+    if (left) says.push(left);
+    onPages = {
+      heading: 'Found in the words on pages' + (left ? ', for ' + ws + ' only' : ''),
+      says: says.join(' '),
+      results: hits.map(h => ({kind: h.kind, id: h.id, field: null, matched: false,
+                               sub: (h.inName ? 'Its name holds the word' : 'Its page holds the word') + (plural ? 's ' : ' ') + ws + '.'})),
+    };
+  }
   const anything = clashes.length || found || near || onPages;
-  const none = anything ? null : {strong: 'Nothing near ' + quoted(typed) + ' was found.',
-                                  says: 'That does not mean no method exists. It may only mean nobody has looked yet.'};
-  return {clashes, found, nearby: near, onPages, none, note: anything ? linesNote(records.lines) : null};
+  let none = null;
+  if (!anything) {
+    const after = 'That does not mean no method exists. It may only mean nobody has looked yet.';
+    if (failed) {
+      none = {strong: 'Nothing was found by name for ' + quoted(typed) + '.',
+              says: 'The search of the words on pages could not run, so only names were searched. ' + after};
+    } else {
+      none = {strong: 'Nothing near ' + quoted(typed) + ' was found.', says: (left ? left + ' ' : '') + after};
+    }
+  }
+  return {clashes, found, nearby: near, onPages, none, failed: failed && anything
+            ? 'The search of the words on pages could not run, so only names were searched.' : null,
+          note: anything ? linesNote(records.lines) : null};
 }
