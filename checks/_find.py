@@ -145,7 +145,7 @@ _REACHABLE = '''e => {
     + ((el.innerText || el.textContent || "").trim() ? ": " + (el.innerText || el.textContent).trim().slice(0, 60) : "");
   for (let a = e; a && a.nodeType === 1; a = a.parentElement) {
     const s = getComputedStyle(a);
-    const who = a === e ? "it" : "something around it, " + show(a).slice(0, 40) + ",";
+    const who = a === e ? "it" : "something around it, <" + a.tagName.toLowerCase() + ">,";
     if (s.display === "none") return who + " is not displayed";
     if (s.visibility === "hidden" || s.visibility === "collapse") return who + " has visibility " + s.visibility;
     if (parseFloat(s.opacity) === 0) return who + " has opacity 0";
@@ -155,9 +155,20 @@ _REACHABLE = '''e => {
   if (!r || r.width === 0 || r.height === 0) return "it has no size on the screen";
   const x = Math.min(Math.max(r.left + r.width / 2, 0), window.innerWidth - 1);
   const y = Math.min(Math.max(r.top + r.height / 2, 0), window.innerHeight - 1);
-  const hit = document.elementFromPoint(x, y);
+  // Make everything take part in the hit test for a moment, so that whatever
+  // is drawn on top is what the browser returns, even a layer that lets
+  // clicks through (pointer-events: none) or one drawn by ::before or ::after.
+  const all = document.createElement("style");
+  all.textContent = "*, *::before, *::after { pointer-events: auto !important; }";
+  document.documentElement.appendChild(all);
+  let hit;
+  try { hit = document.elementFromPoint(x, y); } finally { all.remove(); }
   if (!hit) return "nothing is at its place on the screen";
-  if (!(hit === e || e.contains(hit))) return "it is covered by " + show(hit);
+  if (!(hit === e || e.contains(hit))) {
+    if (hit.contains(e)) return "it is covered by something drawn on <" + hit.tagName.toLowerCase()
+      + ">, which is around it, such as its ::before or ::after";
+    return "it is covered by " + show(hit) + " (pointer-events " + getComputedStyle(hit).pointerEvents + ")";
+  }
 
   const seen = el => {
     for (let a = el; a && a.nodeType === 1; a = a.parentElement) {
