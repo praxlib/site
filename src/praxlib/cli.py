@@ -11,12 +11,14 @@ given. It ends with 0 when nothing is wrong and 1 when something is.
 build: writes the whole site into the out folder as plain files, after
 checking the records as check does. It refuses records made up for a test
 unless --made-up is given, and then marks every page "Made-up test records".
-The out folder must be new, empty, or one an earlier build wrote. It ends
-with 0 when the site is written. Otherwise it says why and ends with: 2 when
-the command is not given as above, 3 when the folder holds no lines, 4 when
-it holds made-up records and --made-up is not given, 5 when the records do not
-pass check, 6 when the out folder cannot be used, 7 when two pages would share
-a file.
+The out folder must be new, empty, or one an earlier build wrote. The site is
+written beside it and swapped in only when whole, so a failure leaves the
+earlier build as it was. It ends with 0 when the site is written. Otherwise
+it says why and ends with: 2 when the command is not given as above, 3 when
+there is no records folder, 4 when the folder holds no lines, 5 when it holds
+made-up records and --made-up is not given, 6 when the records do not pass
+check, 7 when the out folder cannot be used, 8 when two pages would share a
+file, 9 when a page module fails.
 """
 import os
 import sys
@@ -64,7 +66,7 @@ def build(args):
     if len(rest) != 2 or any(a.startswith('--') for a in rest):
         print('praxlib build needs a records folder and an out folder, and nothing else but --made-up.', file=sys.stderr)
         print(__doc__.strip(), file=sys.stderr)
-        return 2
+        return 2  # the same number as build.USAGE
     records, out = rest
     try:
         count = build_site(records, out, made_up)

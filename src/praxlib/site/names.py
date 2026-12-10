@@ -22,13 +22,13 @@ def entries(site):
         for rid, r in records.items():
             found.append({'name': r['prefLabel'], 'kind': kind, 'id': rid, 'field': None, 'line': None})
     for lid, l in site.lines.items():
-        claim = l['claim']
-        if claim == 'name' and l.get('method'):
-            found.append({'name': l['name'], 'kind': 'method', 'id': l['method'], 'field': l.get('field'), 'line': lid})
-        elif claim == 'same-as':
-            found.append({'name': l['other'], 'kind': 'method', 'id': l['method'], 'field': l.get('field'), 'line': lid})
-        elif claim == 'problem-name':
-            found.append({'name': l['name'], 'kind': 'problem', 'id': l['problem'], 'field': l.get('field'), 'line': lid})
+        name = site.line_name(l)
+        if name is None:
+            continue
+        if l['claim'] == 'problem-name':
+            found.append({'name': name, 'kind': 'problem', 'id': l['problem'], 'field': l.get('field'), 'line': lid})
+        elif l.get('method'):
+            found.append({'name': name, 'kind': 'method', 'id': l['method'], 'field': l.get('field'), 'line': lid})
     return sorted(found, key=lambda e: (e['kind'], e['id'], e['line'] or '', e['name']))
 
 

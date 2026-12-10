@@ -14,7 +14,8 @@ import pytest
 
 from praxlib import cli
 from praxlib.site import addresses, layout
-from praxlib.site.build import MARKER
+from praxlib.site import build as frame
+from praxlib.site.build import MARKER, Site, read_records
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RECORDS = os.path.join(ROOT, 'checks', 'records')
@@ -154,7 +155,7 @@ def test_build_writes_nothing_but_those_files_the_stylesheet_and_its_mark(site):
 def test_build_refuses_made_up_records_without_the_option(tmp_path):
     out = str(tmp_path / 'out')
     done = run('build', RECORDS, out)
-    assert done.returncode not in (0, 1, 2), done.returncode
+    assert done.returncode == frame.MADE_UP, done.returncode
     assert 'made up' in done.stderr and '--made-up' in done.stderr
     assert not os.path.exists(out) or not os.listdir(out)
 
@@ -191,7 +192,7 @@ def test_build_stops_when_the_records_do_not_pass_check(tmp_path):
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(r, f)
     out = str(tmp_path / 'out')
-    assert cli.main(['build', to, out, '--made-up']) not in (0, 1, 2)
+    assert cli.main(['build', to, out, '--made-up']) == frame.CHECK_FAILS
     assert not os.path.exists(out) or not os.listdir(out)
 
 
@@ -209,13 +210,14 @@ def test_build_asks_for_its_two_folders(tmp_path):
     assert cli.main(['build']) == 2
     assert cli.main(['build', RECORDS]) == 2
     assert cli.main(['build', RECORDS, str(tmp_path / 'a'), str(tmp_path / 'b')]) == 2
+    assert cli.main(['build', str(tmp_path / 'no such folder'), str(tmp_path / 'c')]) == frame.NO_RECORDS != 2
 
 
 def test_build_will_not_clear_a_folder_it_did_not_write(tmp_path):
     out = tmp_path / 'out'
     out.mkdir()
     (out / 'keep.txt').write_text('mine')
-    assert cli.main(['build', RECORDS, str(out), '--made-up']) not in (0, 1, 2)
+    assert cli.main(['build', RECORDS, str(out), '--made-up']) == frame.OUT_FOLDER
     assert (out / 'keep.txt').read_text() == 'mine'
     assert os.listdir(out) == ['keep.txt']
 
@@ -372,3 +374,281 @@ def test_checked_holds_a_check_for_each_check_or_the_words_for_none():
     line = {'checks': [{'kind': k, 'date': '2026-12-09', 'by': None, 'note': None} for k in layout.CHECK_WORDS]}
     part = layout.checked(line)
     assert part.count('data-part="check"') == 4 and 'data-part="none"' not in part
+
+
+def test_a_check_part_does_not_mark_who_made_it_as_an_author_part():
+    by = {'kind': 'person-in-field', 'tool': None, 'model': None, 'note': None, 'name': 'A. Person'}
+    part = layout.checked({'checks': [{'kind': 'person-in-field', 'date': '2026-12-09', 'by': by, 'note': 'Read it.'}]})
+    assert 'data-part="author"' not in part
+    assert 'A person in the field: A. Person.' in part
+
+
+# -- the look-ups -------------------------------------------------------------
+
+@pytest.fixture(scope='module')
+def test_site():
+    return Site(read_records(RECORDS), made_up=True)
+
+
+LINK_KEYS = {'broader': 'broader', 'built-on': 'on', 'variant-of': 'other', 'agrees-with': 'other'}
+
+
+def link_lines():
+    return [r for rid, r in records().items() if rid.startswith('l-') and r['claim'] in LINK_KEYS]
+
+
+def test_the_other_method_of_a_link_line(test_site):
+    assert link_lines(), 'The test set should hold link lines'
+    for l in link_lines():
+        assert test_site.link_other(l) == l[LINK_KEYS[l['claim']]]
+    assert test_site.link_other(records()['l-3c6b9a']) is None  # a same-problem line's other is a problem
+
+
+def test_lines_that_link_to_a_method_from_the_other_side(test_site):
+    for l in link_lines():
+        other = l[LINK_KEYS[l['claim']]]
+        assert l in test_site.method_lines_to(other)
+        assert l in test_site.method_lines_to(other, l['claim'])
+        assert l not in test_site.method_lines_to(l['method'])
+    assert [l['id'] for l in test_site.method_lines_to('m-qkzn7x', 'variant-of')] == ['l-mhq98n']
+
+
+def test_every_link_of_a_method_from_either_side(test_site):
+    for l in link_lines():
+        other = l[LINK_KEYS[l['claim']]]
+        here = [f for f in test_site.method_links(l['method']) if f['line']['id'] == l['id']]
+        there = [f for f in test_site.method_links(other) if f['line']['id'] == l['id']]
+        assert here == [{'line': l, 'kind': l['claim'], 'other': other, 'this_is_method': True}]
+        assert there == [{'line': l, 'kind': l['claim'], 'other': l['method'], 'this_is_method': False}]
+    assert test_site.method_links('m-7hc4jb') == []
+
+
+def test_method_lines_gives_only_lines_whose_method_it_is(test_site):
+    got = test_site.method_lines('m-2npvex')
+    want = sorted((r for rid, r in records().items() if rid.startswith('l-') and r.get('method') == 'm-2npvex'),
+                  key=lambda r: (r['claim'], r['id']))
+    assert [l['id'] for l in got] == [l['id'] for l in want]
+    assert [l['id'] for l in test_site.method_lines('m-2npvex', 'name')] == ['l-79xh2f', 'l-r3gapf', 'l-xw2rrb']
+
+
+def test_the_name_a_line_gives(test_site):
+    rs = records()
+    assert test_site.line_name(rs['l-r3gapf']) == 'TS'
+    assert test_site.line_name(rs['l-axaey5']) == 'the swell guess'
+    assert test_site.line_name({'claim': 'same-as', 'method': 'm-2npvex', 'other': 'bounds-propagation'}) == 'bounds-propagation'
+    assert test_site.line_name(rs['l-42vccj']) is None
+    assert test_site.line_name(rs['l-kszeqy']) is None  # an outside explanation's name is not a recorded name; see CHANGES-FOUND.md
+
+
+def test_the_years_of_a_use(test_site):
+    rs = records()
+    assert test_site.years(rs['l-5zjazy']) == (2001, 2019)
+    assert test_site.years(rs['l-qxrkns']) == (2001, 2001)
+    assert test_site.years({'evidence': []}) is None
+
+
+def test_records_that_were_merged(test_site):
+    assert test_site.replaced() == {}
+    found = read_records(RECORDS)
+    found['methods']['m-qkzn7x'] = dict(found['methods']['m-qkzn7x'], replaced_by='m-hrks7k')
+    assert Site(found, True).replaced() == {'m-qkzn7x': 'm-hrks7k'}
+
+
+def test_the_problems_narrower_than_a_problem(test_site):
+    assert test_site.narrower_problems('p-kzjm2k') == ['p-jymb29']
+    assert test_site.narrower_problems('p-jymb29') == []
+
+
+def test_every_version_gives_the_line_as_it_stood_in_one_shape(test_site):
+    for lid, l in test_site.lines.items():
+        versions = test_site.versions(lid)
+        assert [v['n'] for v in versions] == list(range(1, len(l['versions']) + 1))
+        assert [v['latest'] for v in versions] == [False] * (len(versions) - 1) + [True]
+        for v in versions:
+            assert 'statement' not in v
+            assert not set(v['as_it_stood']) & set(frame.NOT_IN_WAS)
+            assert {'claim', 'evidence'} <= set(v['as_it_stood'])
+        assert versions[-1]['as_it_stood'] == {k: x for k, x in l.items() if k not in frame.NOT_IN_WAS}
+        for v, kept in zip(versions, l['versions']):
+            if not v['latest']:
+                assert v['as_it_stood'] == kept['was']
+    two = test_site.versions('l-xafx3b')
+    assert two[0]['as_it_stood']['evidence'][0]['source'] == 's-yn6vkf'
+    assert two[1]['as_it_stood']['evidence'][0]['source'] == 's-fdh6a5'
+
+
+# -- the shared pieces added for the builders ---------------------------------
+
+def test_a_dates_part_gives_the_earliest_year_first_and_one_year_when_they_are_the_same(test_site):
+    rs = records()
+    part = layout.dates(test_site, rs['l-5zjazy'])
+    assert 'data-part="dates"' in part and '<time' not in part
+    assert part.index('2001') < part.index('2019')
+    one = layout.dates(test_site, rs['l-qxrkns'])
+    assert '2001' in one and one.count('2001') == 1
+    assert layout.dates(test_site, {'evidence': []}) == ''
+
+
+def test_a_tile_is_coloured_by_a_problems_aim_only_where_the_contract_says(test_site):
+    assert 'aim-estimate' in layout.tile(test_site, 'p-jymb29')
+    alone = layout.tile(test_site, 'm-2npvex')
+    assert 'aim' not in alone and '>M1<' in alone and 'aria-hidden="true"' in alone
+    under = layout.tile(test_site, 'm-2npvex', under_problem='p-jymb29')
+    assert 'aim-estimate' in under
+
+
+def test_a_link_to_a_records_page(test_site):
+    a = layout.record_link(test_site, '/m/m-2npvex/', 'p-jymb29')
+    assert a.startswith('<a') and 'href="../../p/p-jymb29/"' in a and "Guess tomorrow&#x27;s tide" in a
+    assert '>See this line<' in layout.record_link(test_site, '/m/m-2npvex/', 'l-42vccj')
+    assert 'href="../../l/l-42vccj/"' in layout.record_link(test_site, '/m/m-2npvex/', 'l-42vccj')
+
+
+def test_the_notice_for_a_merged_record(test_site):
+    assert layout.replaced_notice(test_site, '/m/m-qkzn7x/', 'm-qkzn7x') == ''
+    found = read_records(RECORDS)
+    found['methods']['m-qkzn7x'] = dict(found['methods']['m-qkzn7x'], replaced_by='m-hrks7k')
+    notice = layout.replaced_notice(Site(found, True), '/m/m-qkzn7x/', 'm-qkzn7x')
+    assert 'merged' in notice and 'href="../m-hrks7k/"' in notice and 'quick bell sorting' in notice
+
+
+def words_of(fragment):
+    class Words(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=True)
+            self.parts, self.links, self._in, self.link_words, self._in_a = {}, [], [], [], False
+
+        def handle_starttag(self, tag, attrs):
+            a = dict(attrs)
+            if a.get('data-part') == 'refusal':
+                self._in.append(a['data-refusal'])
+                self.parts[a['data-refusal']] = ''
+            if tag == 'a':
+                self.links.append(a['href'])
+                self.link_words.append('')
+                self._in_a = True
+
+        def handle_endtag(self, tag):
+            if tag == 'a':
+                self._in_a = False
+            if tag in ('span', 'p') and self._in:
+                self._in.pop()
+
+        def handle_data(self, data):
+            for k in self._in:
+                self.parts[k] += data
+            if self._in_a:
+                self.link_words[-1] += data
+    w = Words()
+    w.feed(fragment)
+    return w
+
+
+def contract_refusals():
+    """{data-refusal: words} from the table of /not/ in the contract."""
+    import re
+    with open(CONTRACT, encoding='utf-8') as f:
+        text = f.read()
+    return dict(re.findall(r'^\| `(\w+)` \| ([^|]+?) \| P\d', text, flags=re.M))
+
+
+def test_the_two_refusals_of_a_method_page_have_their_fixed_words_and_a_link_to_not():
+    piece = layout.method_refusals('/m/m-2npvex/')
+    w = words_of(piece)
+    assert ' '.join(w.parts['explains'].split()) == 'praxlib does not explain how a method works. It links to places that do.'
+    assert ' '.join(w.parts['judges'].split()) == 'praxlib does not say whether a method will work for your problem.'
+    assert '../../not/' in w.links
+    with open(CONTRACT, encoding='utf-8') as f:
+        contract = f.read()
+    assert '"praxlib does not explain how a method works. It links to places that do."' in contract
+    assert '"praxlib does not say whether a method will work for your problem."' in contract
+
+
+def test_the_refusals_of_not_mirror_the_contracts_table():
+    table = contract_refusals()
+    assert list(table) == ['explains', 'judges', 'ranks', 'rates', 'sells', 'covers']
+    assert [(k, words) for k, words, _, _ in layout.NOT_REFUSALS] == list(table.items())
+    for kind, words in table.items():
+        part = layout.not_refusal('/not/', kind)
+        w = words_of(part)
+        assert w.parts[kind] == 'praxlib does not ' + words + '.'
+        assert len(w.links) == 1
+        assert w.link_words[0] in w.parts[kind]
+        assert w.links[0] not in ('./', '') and not w.links[0].startswith('http')
+        target = urlsplit(urljoin('https://site.invalid/not/', w.links[0])).path
+        assert target in expected_pages() and target != '/not/'
+    assert layout.not_refusals('/not/').count('data-part="refusal"') == 6
+
+
+# -- after the pages are written, and failures ---------------------------------
+
+class AfterModule:
+    """A page module with an `after`, standing in for Find's."""
+    __name__ = 'praxlib.site.stand_in'
+
+    def __init__(self):
+        self.calls = []
+
+    def files(self, site):
+        yield '/stand-in.txt', 'written\n'
+
+    def after(self, site, folder):
+        self.calls.append(folder)
+        assert os.path.isfile(os.path.join(folder, 'index.html'))
+        assert os.path.isfile(os.path.join(folder, 'stand-in.txt'))
+        with open(os.path.join(folder, 'after.txt'), 'w', encoding='utf-8') as f:
+            f.write('after\n')
+
+
+def test_after_is_called_once_when_every_file_is_written(tmp_path, monkeypatch):
+    stand_in = AfterModule()
+    monkeypatch.setattr(frame, 'PAGE_MODULES', frame.PAGE_MODULES + (stand_in,))
+    out = str(tmp_path / 'out')
+    assert cli.main(['build', RECORDS, out, '--made-up']) == 0
+    assert len(stand_in.calls) == 1
+    assert os.path.isfile(os.path.join(out, 'after.txt')) and os.path.isfile(os.path.join(out, 'stand-in.txt'))
+    assert sorted(os.listdir(tmp_path)) == ['out']
+
+
+class FailingModule:
+    __name__ = 'praxlib.site.broken'
+
+    def __init__(self, where):
+        self.where = where
+
+    def files(self, site):
+        if self.where == 'files':
+            raise KeyError('m-222222')
+        yield '/broken.txt', 'x\n'
+
+    def after(self, site, folder):
+        if self.where == 'after':
+            raise RuntimeError('the search tool stopped')
+
+
+@pytest.mark.parametrize('where', ['files', 'after'])
+def test_a_failing_page_module_leaves_the_earlier_build_as_it_was(tmp_path, monkeypatch, capsys, where):
+    out = str(tmp_path / 'out')
+    assert cli.main(['build', RECORDS, out, '--made-up']) == 0
+    before = all_files(out)
+    capsys.readouterr()
+    monkeypatch.setattr(frame, 'PAGE_MODULES', frame.PAGE_MODULES + (FailingModule(where),))
+    assert cli.main(['build', RECORDS, out, '--made-up']) == frame.MODULE_FAILED
+    said = capsys.readouterr().err
+    assert said.startswith('The site was not built. The page module broken.py failed')
+    assert said.count('not built') == 1
+    assert all_files(out) == before
+    assert sorted(os.listdir(tmp_path)) == ['out']
+
+
+def test_one_fault_is_one_fault(tmp_path, capsys):
+    to = copy_of_test_set(tmp_path)
+    path = os.path.join(to, 'lines', 'l-42vccj.json')
+    with open(path, encoding='utf-8') as f:
+        r = json.load(f)
+    r['problem'] = 'p-222222'
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(r, f)
+    assert cli.main(['build', to, str(tmp_path / 'out'), '--made-up']) == frame.CHECK_FAILS
+    said = capsys.readouterr().err
+    assert '1 fault:' in said and '1 faults' not in said and said.count('not built') == 1
