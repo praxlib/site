@@ -374,6 +374,115 @@ def test_a_source_links_to_its_records_link_and_shows_where():
     assert 'A &amp; B (2001). T &lt;1&gt;' in part and 'Section 2' in part
 
 
+def test_a_source_title_is_authors_year_and_title():
+    class S:
+        def source(self, sid):
+            return {'authors': 'A & B', 'year': 2001, 'title': 'T', 'link': 'https://example.org/'}
+    assert layout.source_title(S(), 's-222222') == 'A & B (2001). T'
+
+
+class _Sources:
+    """Two made-up sources, for the outcome words."""
+    def source(self, sid):
+        return {'s-111111': {'authors': 'Ash', 'year': 2001}, 's-222222': {'authors': 'Birch', 'year': 2019}}[sid]
+
+
+def _use(*evidence):
+    return {'evidence': [{'source': s, 'where': w, 'outcome': o} for s, w, o in evidence]}
+
+
+def test_outcome_words_with_one_source_say_what_the_source_says():
+    for outcome, words in (('works', 'The source says it works.'),
+                           ('works-within-limits', 'The source says it works within limits.'),
+                           ('falls-short', 'The source says it falls short.'),
+                           ('not-stated', 'The source does not say how well it works.')):
+        assert layout.outcome_words(_Sources(), _use(('s-111111', 'p. 1', outcome))) == words
+
+
+def test_outcome_words_with_sources_that_agree_speak_of_each_source():
+    use = _use(('s-111111', 'p. 1', 'works'), ('s-222222', 'p. 2', 'works'))
+    assert layout.outcome_words(_Sources(), use) == 'Each source says it works.'
+    use = _use(('s-111111', 'p. 1', 'not-stated'), ('s-222222', 'p. 2', 'not-stated'))
+    assert layout.outcome_words(_Sources(), use) == 'None of the sources says how well it works.'
+
+
+def test_outcome_words_with_sources_that_differ_name_each_by_authors_and_year():
+    use = _use(('s-111111', 'p. 1', 'works'), ('s-222222', 'p. 2', 'not-stated'))
+    assert layout.outcome_words(_Sources(), use) == ('The source by Ash (2001) says it works; the source by Birch (2019) does not say how well it works.')
+    use = _use(('s-111111', 'p. 1', 'works'), ('s-111111', 'p. 9', 'falls-short'), ('s-222222', 'p. 2', 'works'))
+    assert layout.outcome_words(_Sources(), use) == ('The source by Ash (2001), at p. 1, says it works; '
+                                                    'the source by Ash (2001), at p. 9, says it falls short; '
+                                                    'the source by Birch (2019) says it works.')
+
+
+def test_outcome_words_with_one_source_at_two_places_that_differ_name_the_places():
+    use = _use(('s-111111', 'p. 1', 'works'), ('s-111111', 'p. 9', 'falls-short'))
+    assert layout.outcome_words(_Sources(), use) == ('The source, at p. 1, says it works; '
+                                                    'the source, at p. 9, says it falls short.')
+
+
+def test_outcome_words_count_sources_not_entries():
+    use = _use(('s-111111', 'p. 1', 'works'), ('s-111111', 'p. 9', 'works'))
+    assert layout.outcome_words(_Sources(), use) == 'The source says it works.'
+
+
+def test_outcome_words_speak_once_of_a_source_given_twice_at_one_place():
+    use = _use(('s-111111', 'p. 1', 'works'), ('s-111111', 'p. 1', 'works'))
+    assert layout.outcome_words(_Sources(), use) == 'The source says it works.'
+
+
+def test_outcome_words_never_drop_a_stated_outcome_at_a_place_given_twice():
+    for first, second in (('not-stated', 'works-within-limits'), ('works-within-limits', 'not-stated'),
+                          (None, 'works-within-limits'), ('works-within-limits', None)):
+        use = _use(('s-111111', 'Section 2', first), ('s-111111', 'Section 2', second))
+        assert layout.outcome_words(_Sources(), use) == 'The source says it works within limits.', (first, second)
+
+
+def test_outcome_words_say_both_when_one_place_records_two_stated_outcomes():
+    use = _use(('s-111111', 'p. 1', 'works'), ('s-111111', 'p. 1', 'falls-short'))
+    assert layout.outcome_words(_Sources(), use) == 'The source says it works, and also says it falls short.'
+
+
+def test_outcome_words_put_a_missing_outcome_on_the_line_not_the_source():
+    use = _use(('s-111111', 'p. 1', 'works'), ('s-222222', 'p. 2', None))
+    assert layout.outcome_words(_Sources(), use) == ('The source by Ash (2001) says it works; '
+                                                    'the line records no outcome for the source by Birch (2019).')
+
+
+def test_method_page_says_who_wrote_its_lines_in_the_author_words():
+    from praxlib.site import method
+
+    def lines(*kinds, checks=()):
+        return [{'author': {'kind': k}, 'checks': list(checks)} for k in kinds]
+    assert method._who_wrote(lines('person-with-ai', 'person-with-ai')) == (
+        ' Every line on this page was written by a person with AI. Nothing has checked any of them yet.')
+    assert method._who_wrote(lines('ai-run')) == ' Every line on this page was written by an AI run. Nothing has checked any of them yet.'
+    assert method._who_wrote(lines('ai-run', 'person-in-field', 'person-with-ai')).startswith(
+        ' The lines on this page were written by an AI run, by a person in the field and by a person with AI;')
+    assert 'Each of them has been checked' in method._who_wrote(lines('ai-run', checks=[{}]))
+
+
+def test_method_page_says_a_method_with_no_use_may_only_be_unlooked_for_once():
+    from praxlib.site import method
+    found = read_records(RECORDS)
+    found['lines'] = {i: l for i, l in found['lines'].items() if not (l['claim'] == 'used-in' and l['method'] == 'm-dc3b9x')}
+    body = method.body(Site(found, made_up=True), addresses.method('m-dc3b9x'), 'm-dc3b9x')
+    assert body.count('nobody has looked') == 1 and 'empty spot' not in body
+
+
+def test_method_page_says_only_that_someone_looked_when_a_narrower_method_is_not_worked_out_that_way():
+    from praxlib.site import method
+    words = method.DONE_THIS_WAY['no'].format(narrow='A', broad='B')
+    assert 'Someone looked, and found none.' in words and 'source' not in words
+    assert method.DONE_THIS_WAY['not-looked'] != method.DONE_THIS_WAY['none-found']
+
+
+def test_outcome_words_read_a_versions_wording_and_a_use_with_no_outcome():
+    assert layout.outcome_words(_Sources(), {'evidence': [{'source': 's-111111', 'where': 'p. 1'}]}) == 'The line records no outcome.'
+    assert layout.outcome_words(_Sources(), {'claim': 'used-in', 'evidence': [
+        {'source': 's-222222', 'where': 'p. 2', 'outcome': 'falls-short'}]}) == 'The source says it falls short.'
+
+
 def test_checked_holds_a_check_for_each_check_or_the_words_for_none():
     line = {'checks': []}
     assert layout.NOTHING_CHECKED in layout.checked(line)
