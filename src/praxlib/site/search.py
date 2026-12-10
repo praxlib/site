@@ -51,8 +51,9 @@ def without_scripts(address):
         return '<a href="' + layout.esc(addresses.link(address, where)) + '">' + layout.esc(words) + '</a>'
     return ('<noscript><div class="note">'
             '<strong>Search runs in your browser, so it needs scripts turned on.</strong>'
-            '<span>Every other page reads in full without them, such as ' + to(addresses.NOT, 'what praxlib does not do')
-            + ' and ' + to(addresses.RULES, 'the rules') + '. The page of each method and each problem does too.</span>'
+            '<span>The other pages read in full without scripts, such as ' + to(addresses.NOT, 'what praxlib does not do')
+            + ' and ' + to(addresses.RULES, 'the rules') + '. But with scripts off this site has no list yet from which '
+            'to reach the page of a method or a problem.</span>'
             '</div></noscript>\n')
 
 
@@ -80,15 +81,27 @@ def page_body(address):
             + form(address)
             + '<p class="small muted">Describe your problem in your own words, or type a name you know for a method, '
               'even a short form or a name you are not sure how to spell.</p>\n'
-            + '<div id="search-results" aria-live="polite" style="display:flex;flex-direction:column;gap:32px"></div>\n'
+            + '<div id="search-results" class="results" aria-live="polite" hidden></div>\n'
             + without_scripts(address)
             + '<script type="application/json" id="search-config">' + script_json(config(address)) + '</script>\n'
             + '<script type="module"' + layout.attrs(src=addresses.link(address, addresses.SEARCH_SCRIPT)) + '></script>\n')
 
 
+def lines_summary(site):
+    """How many lines there are, how many each kind of author wrote, and how
+    many have a check: what the note under the results says, worked out here
+    from the records and never written down by hand."""
+    by = {}
+    for l in site.lines.values():
+        by[l['author']['kind']] = by.get(l['author']['kind'], 0) + 1
+    return {'lines': len(site.lines), 'by': dict(sorted(by.items())),
+            'checked': sum(1 for l in site.lines.values() if l.get('checks'))}
+
+
 def search_records(site):
     """records.json: what search shows of each record, beyond names.json."""
     return {
+        'lines': lines_summary(site),
         'fields': {fid: f['prefLabel'] for fid, f in site.fields.items()},
         'methods': {mid: {'label': m['prefLabel'], 'tile': layout.tile(site, mid)} for mid, m in site.methods.items()},
         'problems': {pid: {'label': p['prefLabel'], 'tile': layout.tile(site, pid, big=True), 'broader': p.get('broader')}

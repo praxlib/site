@@ -64,20 +64,28 @@ NAMES = [entry(r['label'], 'method', i) for i, r in RECORDS['methods'].items()] 
 ]
 
 HARNESS = '''
-import {search, how} from %s;
+import * as match from %s;
 const input = JSON.parse(await new Promise(done => { let s = ''; process.stdin.on('data', d => s += d); process.stdin.on('end', () => done(s)); }));
-const out = input.queries.map(q => ({how: input.names.map(n => how(q, n)), search: search(q, input.data.names, input.data.records)}));
+const fix = v => v instanceof Set ? [...v] : v;
+const out = input.calls.map(([fn, ...args]) => fix(match[fn](...args.map(a => a && a.__set__ ? new Set(a.__set__) : a))));
 process.stdout.write(JSON.stringify(out));
 '''
 
 
-def run(queries, names_for_how=()):
+def call(*calls):
+    """Run each (function name, argument, ...) in match.mjs under Node; return what each gives."""
     script = HARNESS % json.dumps(MATCH.as_uri())
     done = subprocess.run([NODE, '--input-type=module', '-e', script], capture_output=True, text=True, encoding='utf-8',
-                          input=json.dumps({'queries': queries, 'names': list(names_for_how),
-                                            'data': {'names': NAMES, 'records': RECORDS}}))
+                          input=json.dumps({'calls': [list(c) for c in calls]}))
     assert done.returncode == 0, done.stderr
     return json.loads(done.stdout)
+
+
+def run(queries, names_for_how=()):
+    calls = [('search', q, NAMES, RECORDS) for q in queries]
+    got = call(*calls)
+    hows = call(*[('how', q, n) for q in queries for n in names_for_how]) if names_for_how else []
+    return [{'search': g, 'how': hows[i * len(names_for_how):(i + 1) * len(names_for_how)]} for i, g in enumerate(got)]
 
 
 def how(typed, name):
@@ -235,3 +243,146 @@ def test_an_exact_problem_shows_no_nearby_problems():
 def test_a_plain_description_reaches_the_problem_through_nearby():
     near = run(['how many bells are in a tower'])[0]['search']['nearby']
     assert {'id': 'p-3', 'why': 'word', 'words': ['bells', 'tower']} in near
+
+
+# -- the words on pages ----------------------------------------------------------------
+
+def page(kind, id_, content):
+    return {'kind': kind, 'id': id_, 'content': content}
+
+
+PAGES = [
+    page('method', 'm-1', 'M1tide smoothing. The tide guess. Sources from 2001.'),
+    page('method', 'm-6', 'Sp Sum-product algorithm. Used for decoding in Harbour Studies.'),
+    page('method', 'm-2', 'M6 running average. An algorithm for the weather.'),
+    page('problem', 'p-3', 'Count the bells in a tower. The weather near the tower.'),
+]
+
+
+def matches(typed, shown=()):
+    return [(p['kind'], p['id'], p['words']) for p in call(('pageMatches', typed, PAGES, {'__set__': list(shown)}))[0]]
+
+
+def test_common_words_and_words_of_three_letters_or_fewer_do_not_count_on_pages():
+    assert call(('meaningful', 'predict the weather'), ('meaningful', 'how many bells are in a tower'),
+                ('meaningful', 'the a of with which'))[:3] == [['predict', 'weather'], ['bells', 'tower'], []]
+
+
+def test_a_page_is_found_only_when_it_holds_every_meaningful_word():
+    assert matches('predict the weather') == []          # no page holds "predict"
+    assert matches('the weather') == [('method', 'm-2', ['weather']), ('problem', 'p-3', ['weather'])]
+    assert matches('the tower weather') == [('problem', 'p-3', ['tower', 'weather'])]
+
+
+def test_with_no_meaningful_word_nothing_is_found_on_pages():
+    assert matches('the') == []
+    assert matches('with them') == []
+
+
+def test_a_hyphenated_word_typed_must_be_on_the_page_whole():
+    # "min" and "sum" are short, so "min-sum algorithm" would otherwise find any page with "algorithm"
+    assert matches('min-sum algorithm') == []
+    assert matches('sum-product') == [('method', 'm-6', ['sumproduct'])]
+    assert matches('product decoding') == [('method', 'm-6', ['product', 'decoding'])]
+
+
+def test_a_page_shown_above_is_not_shown_again():
+    assert matches('the weather', shown=['problem p-3']) == [('method', 'm-2', ['weather'])]
+
+
+def test_tile_letters_run_into_a_name_are_no_word_of_it():
+    # the page text runs the tile into the name ("M1tide"), so "tide" is found only where the page says it apart
+    assert matches('tide guess') == [('method', 'm-1', ['tide', 'guess'])]
+
+
+def view(typed, pages=()):
+    return call(('view', typed, NAMES, RECORDS, list(pages)))[0]
+
+
+def shown_ids(v):
+    ids = []
+    for c in v['clashes']:
+        ids += [(r['kind'], r['id']) for r in c['results']]
+    for part in ('found', 'nearby', 'onPages'):
+        if v[part]:
+            ids += [(r['kind'], r['id']) for r in v[part]['results']]
+    return ids
+
+
+def test_page_results_say_which_words_matched_and_that_their_order_does_not_rank_them():
+    v = view('the weather', PAGES)
+    assert [r['id'] for r in v['onPages']['results']] == ['m-2', 'p-3']
+    assert 'no order of rank' in v['onPages']['says']
+    assert all('\u201cweather\u201d' in r['sub'] for r in v['onPages']['results'])
+
+
+def test_a_page_found_by_name_or_nearby_is_not_listed_again_under_page_words():
+    v = view('tower', PAGES)    # p-3 is near by the word "tower" and its page holds it
+    ids = shown_ids(v)
+    assert len(ids) == len(set(ids)) and ('problem', 'p-3') in ids
+    assert not v['onPages']
+
+
+# -- the none part ----------------------------------------------------------------------
+
+def test_none_is_shown_only_when_nothing_at_all_is_shown():
+    v = view('zebra migration', PAGES)
+    assert v['none'] and 'does not mean no method exists' in v['none']['says']
+    assert not v['clashes'] and not v['found'] and not v['nearby'] and not v['onPages']
+    for typed in ('smoothing', 'RunAvg', 'bell order', 'tide forecast', 'the weather'):
+        v = view(typed, PAGES)
+        assert shown_ids(v), typed
+        assert v['none'] is None, typed + ' shows results and the none part'
+
+
+# -- found problems are not nearby ----------------------------------------------------------
+
+def test_a_problem_found_by_a_name_is_not_listed_again_as_nearby():
+    s = run(["guess tomorrows tide"])[0]["search"]       # a slip of one letter: no apostrophe
+    assert [m['id'] for m in s['found'] if m['kind'] == 'problem'] == ['p-1']
+    assert 'p-1' not in [n['id'] for n in s['nearby']]
+    v = view("guess tomorrows tide")
+    ids = shown_ids(v)
+    assert len(ids) == len(set(ids))
+
+
+# -- the words of a match ---------------------------------------------------------------------
+
+def found_words(m, typed='x'):
+    return call(('foundWords', m, typed, RECORDS['fields']))[0]
+
+
+def test_an_exact_match_on_a_name_with_no_field_says_no_field_is_recorded():
+    said = found_words({'how': 'exact', 'name': 'min-sum algorithm', 'field': None, 'line': 'l-9', 'shared': False})
+    assert said['matched'] is True
+    assert '\u201cmin-sum algorithm\u201d' in said['words'] and 'no field recorded' in said['words']
+    assert 'Also called' not in said['words']
+
+
+def test_the_words_of_a_match_name_the_name_and_its_field():
+    said = found_words({'how': 'exact', 'name': 'the swell guess', 'field': 'f-3', 'line': 'l-5', 'shared': False})
+    assert said == {'words': 'Called \u201cthe swell guess\u201d in Orchard Studies. Found by that name.', 'matched': True}
+    said = found_words({'how': 'short', 'name': 'ripple averaging', 'field': 'f-3', 'line': 'l-1', 'shared': False}, 'RA')
+    assert said['matched'] and 'Orchard Studies' in said['words'] and '\u201cRA\u201d' in said['words']
+    said = found_words({'how': 'slip', 'name': 'smoothing', 'field': None, 'line': None, 'shared': True})
+    assert said['matched'] is False
+
+
+# -- the note under the results ------------------------------------------------------------------
+
+def test_the_note_on_lines_says_what_the_records_hold():
+    all_ai = call(('linesNote', {'lines': 30, 'by': {'ai-run': 30}, 'checked': 0}))[0]
+    assert 'Every one of the 30 lines so far was written by an AI run' in all_ai
+    assert 'Nothing has checked any of them yet.' in all_ai
+    mixed = call(('linesNote', {'lines': 28, 'by': {'ai-run': 26, 'person-in-field': 1, 'person-with-ai': 1}, 'checked': 1}))[0]
+    assert 'Of the 28 lines so far, 26 were written by an AI run' in mixed
+    assert '1 was written by a person in the field' in mixed
+    assert '1 of them has been checked' in mixed and 'Every one' not in mixed
+    assert call(('linesNote', {'lines': 0, 'by': {}, 'checked': 0}))[0] is None
+
+
+def test_the_note_is_shown_only_under_results():
+    records = dict(RECORDS, lines={'lines': 2, 'by': {'ai-run': 2}, 'checked': 0})
+    shown = call(('view', 'smoothing', NAMES, records, []))[0]
+    assert shown['note'] and 'AI run' in shown['note']
+    assert call(('view', 'zebra', NAMES, records, []))[0]['note'] is None
