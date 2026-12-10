@@ -47,14 +47,22 @@ def site():
     env['PYTHONPATH'] = os.path.join(ROOT, 'src') + os.pathsep + env.get('PYTHONPATH', '')
     run = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True)
     if run.returncode != 0 or not os.path.isfile(os.path.join(out, 'index.html')):
-        last = (run.stdout + run.stderr).strip().splitlines()[-1:] or ['no output']
-        _built['trouble'] = (
-            'The build command the contract names, `praxlib build <records folder> <out folder> --made-up`, '
-            'is not there yet or did not build the site: `python -m praxlib.cli build checks/records <out> --made-up` '
-            'ended with ' + str(run.returncode) + ' and wrote '
-            + ('an index.html' if os.path.isfile(os.path.join(out, 'index.html')) else 'no index.html')
-            + '. Its last line: ' + last[0].strip()
-        )
+        said = (run.stdout + run.stderr).strip()
+        if run.returncode == 2 and said.startswith('The praxlib command.'):
+            # The command answers with its help text, and ends with 2, when it is not given a command it knows.
+            _built['trouble'] = (
+                'The build command does not exist yet. The contract names it as '
+                '`praxlib build <records folder> <out folder> --made-up`, but `python -m praxlib.cli build` '
+                'answers only with its help text. Every check here reads the built site, so each fails until '
+                'that command is written.'
+            )
+        else:
+            _built['trouble'] = (
+                'The build command did not build the site: `python -m praxlib.cli build checks/records <out> --made-up` '
+                'ended with ' + str(run.returncode) + ' and wrote '
+                + ('an index.html' if os.path.isfile(os.path.join(out, 'index.html')) else 'no index.html')
+                + '. What it said, last line: ' + ((said.splitlines() or ['nothing'])[-1].strip())
+            )
         pytest.fail(_built['trouble'], pytrace=False)
     _built['out'] = out
     return out
@@ -63,6 +71,13 @@ def site():
 # Reading pages
 
 VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
+
+# Elements that break a run of words, so the words either side of them are not run together.
+BLOCK = {
+    'address', 'article', 'aside', 'blockquote', 'br', 'dd', 'details', 'div', 'dl', 'dt', 'figcaption', 'figure',
+    'footer', 'form', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'header', 'hr', 'li', 'main', 'nav', 'ol', 'p', 'pre',
+    'section', 'summary', 'table', 'td', 'th', 'tr', 'ul',
+}
 
 
 class Element:
@@ -76,10 +91,21 @@ class Element:
         return self.attrs.get(name, default)
 
     def text(self):
+        """The words in this element as a reader sees them, with every run of white space folded to one space."""
+        return re.sub(r'\s+', ' ', self._raw()).strip()
+
+    def _raw(self):
         bits = []
         for c in self.children:
-            bits.append(c if isinstance(c, str) else c.text())
-        return re.sub(r'\s+', ' ', ' '.join(bits)).strip()
+            if isinstance(c, str):
+                bits.append(c)
+            elif c.tag in ('script', 'style', 'template'):
+                continue
+            elif c.tag in BLOCK:
+                bits.append(' ' + c._raw() + ' ')
+            else:
+                bits.append(c._raw())
+        return ''.join(bits)
 
     def walk(self):
         for c in self.children:
@@ -189,18 +215,48 @@ def useful_links(element, from_address):
     return good
 
 
-# Reading words
+# The refusals, as the contract's table gives them (section 3, "What it refuses")
 
-NEGATION = re.compile(r"\b(not|no|never|nor|doesn't|does not|don't|do not|won't|cannot|can't)\b", re.I)
+# What praxlib does not do, for each data-refusal, word for word from the table.
+REFUSALS = {
+    'explains': 'write explanations of methods. It links to them, and takes a link in place of one',
+    'judges': 'say whether a method suits a case, or whether a candidate is worth pursuing. It shows recorded uses, reasons and checks',
+    'ranks': 'rank names, versions or fields',
+    'rates': 'rate a method as good or bad',
+    'sells': 'sell placement',
+    'covers': 'show all new work in a field, only what is recorded here',
+}
 
 
-def says_not(text):
-    return bool(NEGATION.search(text))
+def sentence(kind):
+    """The sentence a refusal of this kind on /not/ holds: "praxlib does not " and the table's text, with a full stop."""
+    return 'praxlib does not ' + REFUSALS[kind] + '.'
 
 
-def mentions(text, *stems):
-    low = text.lower()
-    return [s for s in stems if s in low]
+def holds_sentence(text, kind):
+    """Whether the refusal's words start with its sentence, exactly, and say more after it only past a space.
+
+    `text` has its runs of white space folded to one space already. Nothing else is loosened: capitals,
+    stops and commas must be as the table gives them.
+    """
+    want = sentence(kind)
+    return text == want or text.startswith(want + ' ')
+
+
+# Words about reactions on lines, which rest on proposed rulings and wait for slice 4: whole words and their plain forms.
+REACTION_WORDS = re.compile(
+    r"\b(?:(?:up|down)?vot(?:e|es|ed|ing|er|ers)"
+    r"|react(?:s|ed|ing|ion|ions)?"
+    r"|report(?:s|ed|ing|er|ers)?"
+    r"|flag(?:s|ged|ging)?"
+    r"|unclear"
+    r"|wrong(?:ly)?)\b",
+    re.I,
+)
+
+
+def reaction_words(text):
+    return [m.group(0) for m in REACTION_WORDS.finditer(text)]
 
 
 # Reading records
@@ -220,17 +276,29 @@ def by_id(kind):
 # The refusals on /not/
 
 def refusal_on_not(kind):
-    """The one refusal part of this kind on /not/, after checking it says something and points somewhere useful."""
+    """The one refusal part of this kind on /not/, after checking it holds its sentence and a working link."""
     main = page('/not/')
     assert main.get('data-page') == 'not', '/not/ should be <main data-page="not">; it is data-page="' + str(main.get('data-page')) + '".'
     found = main.parts('refusal', data_refusal=kind)
     assert len(found) == 1, '/not/ should hold one refusal part with data-refusal="' + kind + '"; it holds ' + str(len(found)) + '.'
     refusal = found[0]
     text = refusal.text()
-    assert text, 'The "' + kind + '" refusal on /not/ is empty.'
-    assert says_not(text), 'The "' + kind + '" refusal on /not/ should say plainly what praxlib does not do; it reads: ' + text
+    assert holds_sentence(text, kind), (
+        'The "' + kind + '" refusal on /not/ should start with the sentence from the contract\'s table, word for word: '
+        + repr(sentence(kind)) + '. It reads: ' + repr(text))
     assert useful_links(refusal, '/not/'), (
         'The "' + kind + '" refusal on /not/ should point somewhere useful: a link to a page the build wrote, '
         'or outside the site. Its links: ' + repr(refusal.links())
     )
     return refusal
+
+
+def links_to_not(element, from_address):
+    """Whether the element holds a link to the /not/ page, and the build wrote that page."""
+    if not os.path.isfile(file_for('/not/')):
+        return False
+    for href in element.links():
+        kind, where = resolve(href, from_address)
+        if kind == 'page' and where in ('/not', '/not/', '/not/index.html'):
+            return True
+    return False
