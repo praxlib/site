@@ -13,7 +13,6 @@ the way section 3 of the contract gives: <main data-page data-id>, and elements
 with data-part and the attributes listed for each part.
 """
 import atexit
-import datetime
 import glob
 import html.parser
 import json
@@ -142,6 +141,17 @@ class Node:
             bits.append(c.text() if isinstance(c, Node) else c)
         return ' '.join(' '.join(bits).split())
 
+    def words(self):
+        """The words a reader sees inside, leaving out scripts, styles and templates."""
+        bits = []
+        for c in self.children:
+            if isinstance(c, Node):
+                if c.tag not in ('script', 'style', 'template'):
+                    bits.append(c.words())
+            else:
+                bits.append(c)
+        return ' '.join(' '.join(bits).split())
+
     def inside(self, part):
         """Whether this node sits inside an element whose data-part is `part`."""
         p = self.parent
@@ -241,27 +251,77 @@ def links_to(node, base, address):
     return False
 
 
-def links_out(node, base, url):
-    want = url.rstrip('/')
-    return any(u.rstrip('/') == want for u in hrefs(node, base))
+def links_out(node, url):
+    """Whether `node` holds a link whose address is `url`, letter for letter."""
+    return any(a.tag == 'a' and a.attrs.get('href') == url for a in [node] + list(node.iter()))
 
 
 # ---------------------------------------------------------------- what a part must show
 
-MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
-          'September', 'October', 'November', 'December']
-
-
 def shows_date(node, iso):
-    """Whether `node` holds a <time> for the date `iso`, by its datetime or its words."""
-    d = datetime.date.fromisoformat(iso)
-    spoken = (iso, '%d %s %d' % (d.day, MONTHS[d.month - 1], d.year))
-    for t in node.iter():
-        if t.tag != 'time':
-            continue
-        if t.attrs.get('datetime', '').startswith(iso) or any(s in t.text() for s in spoken):
-            return True
-    return False
+    """Whether `node` holds a shown <time>, with words in it, whose datetime is the date `iso` as 2026-12-09.
+    The words inside are the builder's to choose."""
+    return any(t.tag == 'time' and t.attrs.get('datetime') == iso and t.words() and hidden_by(t) is None
+               for t in [node] + list(node.iter()))
+
+
+# ---------------------------------------------------------------- shown and not hidden
+
+_LENGTH = re.compile(r'[+-]?(\d+\.?\d*|\.\d+)([a-z%]*)')
+
+
+def _zero(value):
+    m = _LENGTH.fullmatch(value.replace(' ', ''))
+    return bool(m) and float(m.group(1)) == 0
+
+
+def _style(node):
+    found = {}
+    for declaration in (node.attrs.get('style') or '').split(';'):
+        if ':' in declaration:
+            key, value = declaration.split(':', 1)
+            found[key.strip().lower()] = value.lower().replace('!important', '').strip()
+    return found
+
+
+def hidden_by(node):
+    """Why the node is hidden as section 3 of the contract gives it, or None.
+
+    Hidden: the node, or any element it sits inside up to the top of the
+    document, has a `hidden` attribute, aria-hidden="true", or a style that
+    hides it (display:none; visibility:hidden or collapse; opacity:0; a height,
+    width or max-height of 0 with overflow:hidden), or is a closed <details>,
+    a <template> or a <noscript>."""
+    while node is not None:
+        tag = '<' + node.tag + '>'
+        if 'hidden' in node.attrs:
+            return tag + ' has the hidden attribute'
+        if node.attrs.get('aria-hidden', '').strip().lower() == 'true':
+            return tag + ' has aria-hidden="true"'
+        style = _style(node)
+        if style.get('display') == 'none':
+            return tag + ' is styled display:none'
+        if style.get('visibility') in ('hidden', 'collapse'):
+            return tag + ' is styled visibility:' + style['visibility']
+        if 'opacity' in style and _zero(style['opacity']):
+            return tag + ' is styled opacity:0'
+        overflow = ' '.join(style.get(k, '') for k in ('overflow', 'overflow-x', 'overflow-y')).split()
+        if 'hidden' in overflow and any(_zero(style[k]) for k in ('height', 'width', 'max-height') if k in style):
+            return tag + ' is styled to a size of 0 with overflow hidden'
+        if node.tag == 'details' and 'open' not in node.attrs:
+            return tag + ' is a closed <details>'
+        if node.tag in ('template', 'noscript'):
+            return 'it is or sits inside ' + tag
+        node = node.parent
+    return None
+
+
+def assert_shown(nodes, where, what):
+    """Every one of `nodes`, parts the check reads, is shown: it holds words and is not hidden."""
+    for n in nodes:
+        why = hidden_by(n)
+        assert why is None, where + ': the ' + what + ' part ' + n.describe() + ' is hidden: ' + why
+        assert n.words(), where + ': the ' + what + ' part ' + n.describe() + ' holds no words'
 
 
 def author_words(author):
@@ -282,6 +342,7 @@ def assert_author(node, author, where, outside=()):
     assert found, where + ': no author part'
     assert any(a.attrs.get('data-kind') == author['kind'] for a in found), (
         where + ': no author part with data-kind="' + author['kind'] + '"; found ' + str([a.describe() for a in found]))
+    assert_shown(found, where, 'author')
     words = author_words(author)
     assert any(words in norm(a.text()) for a in found), (
         where + ': the author should read "' + words + '"; it reads ' + str([a.text() for a in found]))
@@ -290,6 +351,7 @@ def assert_author(node, author, where, outside=()):
 def assert_written(node, line, where):
     found = node.parts('written', ('version', 'replaced'))
     assert found, where + ': no written part'
+    assert_shown(found, where, 'written')
     assert any(shows_date(w, line['written']) for w in found), (
         where + ': the written part has no <time> for ' + line['written'] + '; it reads ' + str([w.text() for w in found]))
 
@@ -298,58 +360,59 @@ def assert_sources(node, evidence, where, outside=()):
     """Each source of `evidence` is a source part with its id, a link to it and the place in it."""
     found = node.parts('source', outside)
     assert found, where + ': no source part'
+    assert_shown(found, where, 'source')
     for e in evidence:
         source = SOURCES[e['source']]
         mine = [s for s in found if s.attrs.get('data-source') == e['source']]
         assert mine, where + ': no source part with data-source="' + e['source'] + '"; found ' + str([s.describe() for s in found])
         if source.get('link'):
-            assert any(links_out(s, node_address(node), source['link']) for s in mine), (
-                where + ': the source part for ' + e['source'] + ' holds no link to ' + source['link'])
+            assert any(links_out(s, source['link']) for s in mine), (
+                where + ': the source part for ' + e['source'] + ' holds no link to ' + source['link'] + ', letter for letter')
         assert any(norm(e['where']) in norm(s.text()) for s in mine), (
             where + ': the source part for ' + e['source'] + ' does not show where in it: "' + e['where'] + '"; it reads '
             + str([s.text() for s in mine]))
 
 
-def node_address(node):
-    while node.parent is not None and not hasattr(node, 'address'):
-        node = node.parent
-    return getattr(node, 'address', '/')
-
-
 def assert_reports(node, line, where):
     holders = node.parts('reports', ('version', 'replaced'))
     assert holders, where + ': no reports part'
+    assert_shown(holders[:1], where, 'reports')
     reports = holders[0].parts('report')
     if line['reports']:
         assert sorted(r.attrs.get('data-kind') for r in reports) == sorted(r['kind'] for r in line['reports']), (
             where + ': the reports part should hold a report for each of ' + str([r['kind'] for r in line['reports']])
             + '; it holds ' + str([r.describe() for r in reports]))
-        assert all(r.text() for r in reports), where + ': a report part shows nothing'
+        assert_shown(reports, where, 'report')
     else:
         assert not reports, where + ': the line has no reports, but the page shows ' + str([r.describe() for r in reports])
         none = holders[0].parts('none')
-        assert none and none[0].text(), where + ': a line with no reports should hold a none part with words, saying reporting is not open yet'
+        assert none, where + ': a line with no reports should hold a none part with words, saying reporting is not open yet'
+        assert_shown(none[:1], where, 'none')
 
 
 def assert_checked(node, line, where):
     holders = node.parts('checked', ('version', 'replaced'))
     assert holders, where + ': no checked part'
+    assert_shown(holders[:1], where, 'checked')
     checks = holders[0].parts('check')
     if line['checks']:
         assert sorted(c.attrs.get('data-kind') for c in checks) == sorted(c['kind'] for c in line['checks']), (
             where + ': the checked part should hold a check for each of ' + str([c['kind'] for c in line['checks']])
             + '; it holds ' + str([c.describe() for c in checks]))
+        assert_shown(checks, where, 'check')
     else:
         assert not checks, where + ': nothing has checked the line, but the page shows ' + str([c.describe() for c in checks])
         none = holders[0].parts('none')
         assert none, where + ': a line with no checks should hold a none part in its checked part'
+        assert_shown(none[:1], where, 'none')
         assert NOTHING_CHECKED in norm(holders[0].text()), (
             where + ': a line\'s own page should say "' + NOTHING_CHECKED + '"; it reads ' + repr(holders[0].text()))
 
 
 def statement(node, where):
     found = node.parts('statement', ('version', 'replaced'))
-    assert len(found) == 1 and found[0].text(), where + ': there should be one statement part with words; found ' + str(len(found))
+    assert len(found) == 1, where + ': there should be one statement part with words; found ' + str(len(found))
+    assert_shown(found, where, 'statement')
     return norm(found[0].text())
 
 
@@ -361,4 +424,5 @@ def version_parts(node, line, where):
     want = [str(v['n']) for v in line['versions']]
     assert sorted(found) == sorted(want) and all(len(found[n]) == 1 for n in want), (
         where + ': there should be one version part for each of ' + str(want) + '; found ' + str({k: len(v) for k, v in found.items()}))
+    assert_shown([found[n][0] for n in want], where, 'version')
     return {int(n): found[n][0] for n in want}

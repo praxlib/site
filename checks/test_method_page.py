@@ -16,6 +16,10 @@ The made-up records used:
   m-dc3b9x  no outside explanation.
   m-7hc4jb  one use with every kind of check (l-rcezff), one with none (l-6h6dw6).
   p-vjmpqb  lists m-hrks7k and m-qkzn7x, recorded as variants (l-mhq98n).
+  p-df98tf  lists m-2npvex and m-926mda, linked as broader (l-gdxtha).
+
+Names are compared without regard to capitals, as section 3 of the contract
+says. Every part a check reads must be shown: hold words and not be hidden.
 """
 import re
 
@@ -42,9 +46,11 @@ def test_P1_N10_a_limit_on_a_use_is_shown_beside_it_with_its_source():
     line = mp.record('l-qxrkns')
     use = use_of(page, 'l-qxrkns')
     limits = use.parts('limit')
-    assert any(line['evidence'][0]['limits_plain'] in l.text() for l in limits), (
+    said = [l for l in limits if line['evidence'][0]['limits_plain'] in l.text()]
+    assert said, (
         'The use l-qxrkns should hold a limit part saying "' + line['evidence'][0]['limits_plain']
         + '". Limit parts found: ' + repr([l.text() for l in limits]))
+    mp.shown(said[0], 'The limit part of l-qxrkns')
     ev = line['evidence'][0]
     mp.assert_source(use, ev['source'], ev['where'], 'The use l-qxrkns, beside its limit')
 
@@ -56,6 +62,7 @@ def test_P1_N15_a_method_shows_an_outside_explanation_or_says_none_is_linked():
     assert explanations, M + ' has outside explanations recorded but shows no explanation part.'
     for ex in explanations:
         assert ex.attrs.get('data-line', '').startswith('l-'), 'An explanation part on ' + M + ' carries no data-line.'
+        mp.shown(ex, 'The explanation part ' + ex.attrs['data-line'] + ' on ' + M)
         line = mp.record(ex.attrs['data-line'])
         link = mp.record(line['source'])['link']
         assert link in ex.links(), 'Explanation ' + line['id'] + ' should link out to ' + link
@@ -64,7 +71,8 @@ def test_P1_N15_a_method_shows_an_outside_explanation_or_says_none_is_linked():
     without = mp.method_page('m-dc3b9x')
     assert not without.parts('explanation'), 'm-dc3b9x has no explained-in line but shows an explanation part.'
     note = without.parts('no-explanation')
-    assert len(note) == 1 and note[0].text(), 'm-dc3b9x should hold one no-explanation part with a plain note in words.'
+    assert len(note) == 1, 'm-dc3b9x should hold one no-explanation part with a plain note in words.'
+    mp.shown(note[0], 'The no-explanation part on m-dc3b9x')
 
 
 def test_P2_N02_each_name_opens_a_page_showing_all_three_names_with_their_fields():
@@ -78,8 +86,8 @@ def test_P2_N02_each_name_opens_a_page_showing_all_three_names_with_their_fields
         for l in name_lines:
             part = page.one('name', data_line=l['id'])
             assert part.attrs.get('data-field') == l['field'], l['id'] + ': data-field should be ' + l['field']
-            assert l['name'] in part.text(), 'The name part ' + l['id'] + ' does not show the name "' + l['name'] + '".'
-            assert field_label(l['field']) in part.text(), (
+            assert mp.same_name(l['name'], part.text()), 'The name part ' + l['id'] + ' does not show the name "' + l['name'] + '".'
+            assert mp.same_name(field_label(l['field']), part.text()), (
                 'The name part ' + l['id'] + ' does not show its field "' + field_label(l['field']) + '".')
 
 
@@ -110,12 +118,11 @@ def test_P2_N08_each_field_and_problem_a_method_is_used_for_is_shown_with_a_sour
     assert len({l['field'] for l in uses}) == 2, 'The test set should hold uses of ' + M + ' in two fields.'
     for l in uses:
         use = use_of(page, l['id'])
-        assert field_label(l['field']) in use.text(), 'The use ' + l['id'] + ' does not show its field.'
+        assert mp.same_name(field_label(l['field']), use.text()), 'The use ' + l['id'] + ' does not show its field.'
         problem = mp.record(l['problem'])
-        named = [problem['prefLabel']] + [n['name'] for n in mp.lines()
-                                          if n['claim'] == 'problem-name' and n['problem'] == problem['id']]
-        shown = any(page.goes_to(h, '/p/' + problem['id'] + '/') for h in use.links()) or any(n in use.text() for n in named)
-        assert shown, 'The use ' + l['id'] + ' does not show its problem ' + problem['id'] + '.'
+        assert mp.same_name(problem['prefLabel'], use.text()), (
+            'The use ' + l['id'] + ' carries data-problem="' + problem['id'] + '", so it should show that problem\'s '
+            'shared name "' + problem['prefLabel'] + '". It shows: ' + use.text())
         for ev in l['evidence']:
             mp.assert_source(use, ev['source'], ev['where'], 'The use ' + l['id'])
 
@@ -130,8 +137,10 @@ def test_P2_N10_a_limit_in_one_field_is_shown_to_a_reader_who_comes_by_another_f
     page = mp.method_page(M)
     use = use_of(page, 'l-qxrkns')
     ev = limited['evidence'][0]
-    assert any(ev['limits_plain'] in l.text() for l in use.parts('limit')), 'The warning on l-qxrkns is not shown.'
-    assert field_label(limited['field']) in use.text(), 'The warning on l-qxrkns does not show its field.'
+    said = [l for l in use.parts('limit') if ev['limits_plain'] in l.text()]
+    assert said, 'The warning on l-qxrkns is not shown.'
+    mp.shown(said[0], 'The limit part of l-qxrkns')
+    assert mp.same_name(field_label(limited['field']), use.text()), 'The warning on l-qxrkns does not show its field.'
     mp.assert_source(use, ev['source'], ev['where'], 'The warning on l-qxrkns')
 
 
@@ -146,26 +155,43 @@ def test_P2_N13_each_linked_method_is_shown_with_the_kind_of_link():
         part = page.one('link', data_line=l['id'])
         assert part.attrs.get('data-kind') == l['claim'], l['id'] + ': data-kind should be ' + l['claim']
         assert part.attrs.get('data-method') == other, l['id'] + ': data-method should be ' + other
-        assert any(page.goes_to(h, '/m/' + other + '/') for h in part.links()), l['id'] + ' should link to /m/' + other + '/'
-        assert mp.record(other)['prefLabel'] in part.text(), l['id'] + ' should show the linked method by name.'
+        first = part.first_link()
+        assert first is not None and page.goes_to(first, '/m/' + other + '/'), (
+            'The first link in the link part ' + l['id'] + ' should lead to /m/' + other + '/, it is ' + repr(first))
+        assert mp.same_name(mp.record(other)['prefLabel'], part.text()), l['id'] + ' should show the linked method by name.'
         for ev in l['evidence']:
             mp.assert_source(part, ev['source'], ev['where'], 'The link ' + l['id'])
 
 
 def test_P1_N13_a_problem_listing_two_variants_shows_the_link_between_them():
-    """p-vjmpqb lists m-hrks7k and m-qkzn7x; l-mhq98n records them as variants."""
-    link = mp.record('l-mhq98n')
-    page = mp.page('/p/p-vjmpqb/')
-    assert page.main.attrs.get('data-page') == 'problem', '/p/p-vjmpqb/ should have <main data-page="problem">.'
-    for m in (link['method'], link['other']):
-        assert page.parts('method', data_method=m), 'p-vjmpqb should list ' + m + '.'
-    part = page.one('link', data_line='l-mhq98n')
-    want = {'data-kind': 'variant-of', 'data-method': link['method'], 'data-other': link['other']}
-    got = {k: part.attrs.get(k) for k in want}
-    assert got == want, 'The link part for l-mhq98n should carry ' + repr(want) + ', it carries ' + repr(got)
-    for m in (link['method'], link['other']):
-        label = mp.record(m)['prefLabel']
-        assert label in part.text(), 'The link part for l-mhq98n should show the method "' + label + '", it shows: "' + part.text() + '"'
+    """p-vjmpqb lists m-hrks7k and m-qkzn7x; l-mhq98n records them as variants. The same holds for every
+    link between two methods listed on one problem's page: p-df98tf lists both methods of l-gdxtha (broader)."""
+    others = {'variant-of': 'other', 'agrees-with': 'other', 'broader': 'broader', 'built-on': 'on'}
+    listed = {}
+    for l in mp.lines():
+        if l['claim'] == 'used-in':
+            listed.setdefault(l['problem'], set()).add(l['method'])
+    cases = [(problem, l) for l in mp.lines() if l['claim'] in others
+             for problem in sorted(listed) if {l['method'], l[others[l['claim']]]} <= listed[problem]]
+    assert ('p-vjmpqb', mp.record('l-mhq98n')) in cases, 'The test set should hold p-vjmpqb listing both variants of l-mhq98n.'
+    for problem, link in cases:
+        other = link[others[link['claim']]]
+        page = mp.page('/p/' + problem + '/')
+        assert page.main.attrs.get('data-page') == 'problem', '/p/' + problem + '/ should have <main data-page="problem">.'
+        for m in (link['method'], other):
+            found = page.parts('method', data_method=m)
+            assert found, problem + ' should list ' + m + '.'
+            mp.shown(found[0], 'The method part ' + m + ' on /p/' + problem + '/')
+        part = page.one('link', data_line=link['id'])
+        want = {'data-kind': link['claim'], 'data-method': link['method'], 'data-other': other}
+        got = {k: part.attrs.get(k) for k in want}
+        assert got == want, ('The link part for ' + link['id'] + ' on /p/' + problem + '/ should carry ' + repr(want)
+                             + ', it carries ' + repr(got))
+        for m in (link['method'], other):
+            label = mp.record(m)['prefLabel']
+            assert mp.same_name(label, part.text()), (
+                'The link part for ' + link['id'] + ' on /p/' + problem + '/ should show the method "' + label
+                + '", it shows: "' + part.text() + '"')
 
 
 def test_P2_N05_outside_explanations_are_marked_with_the_name_and_field_each_uses():
@@ -177,9 +203,10 @@ def test_P2_N05_outside_explanations_are_marked_with_the_name_and_field_each_use
         part = page.one('explanation', data_line=l['id'])
         assert part.attrs.get('data-name') == l['name'], l['id'] + ': data-name should be ' + l['name']
         assert part.attrs.get('data-field') == l['field'], l['id'] + ': data-field should be ' + l['field']
-        assert mp.record(l['source'])['link'] in part.links(), l['id'] + ' should link out to its explanation.'
+        assert mp.record(l['source'])['link'] in part.links(), (
+            l['id'] + ' should link out to its explanation at ' + mp.record(l['source'])['link'] + ', letter for letter.')
         text = part.text()
-        assert l['name'] in text and field_label(l['field']) in text, (
+        assert mp.same_name(l['name'], text) and mp.same_name(field_label(l['field']), text), (
             'The explanation ' + l['id'] + ' should show the name "' + l['name'] + '" and the field "'
             + field_label(l['field']) + '", it shows: ' + text)
 
@@ -190,15 +217,17 @@ def test_P3_N10_each_use_shows_what_has_checked_it():
     page = mp.method_page('m-7hc4jb')
     checked = page.one('use', data_line='l-rcezff').parts('checked')
     assert len(checked) == 1, 'The use l-rcezff should hold one checked part.'
+    mp.shown(checked[0], 'The checked part of l-rcezff')
     want = sorted(c['kind'] for c in mp.record('l-rcezff')['checks'])
     parts = checked[0].parts('check')
     got = sorted(c.attrs.get('data-kind') for c in parts)
     assert got == want, 'The checked part of l-rcezff should hold a check part for each check ' + repr(want) + ', it holds ' + repr(got)
     for c in parts:
-        assert c.text(), 'The check part of kind ' + c.attrs.get('data-kind') + ' on l-rcezff shows no words.'
+        mp.shown(c, 'The check part of kind ' + str(c.attrs.get('data-kind')) + ' on l-rcezff')
 
     none = page.one('use', data_line='l-6h6dw6').parts('checked')
     assert len(none) == 1 and not none[0].parts('check'), 'The use l-6h6dw6 has no checks and should show none.'
+    mp.shown(none[0], 'The checked part of l-6h6dw6')
     assert 'Nothing has checked this line yet.' in none[0].text(), (
         'l-6h6dw6 is listed beside a checked line, so it should keep the full words "Nothing has checked this line yet."')
 
@@ -210,7 +239,8 @@ def test_P2_N09_a_use_shows_the_years_of_its_earliest_and_latest_source():
         years = sorted(mp.record(e['source'])['year'] for e in mp.record(line_id)['evidence'])
         dates = use_of(page, line_id).parts('dates')
         assert len(dates) == 1, 'The use ' + line_id + ' should hold one dates part.'
+        mp.shown(dates[0], 'The dates part of ' + line_id)
         shown = [int(y) for y in re.findall(r'\b(1\d{3}|2\d{3})\b', dates[0].text())]
-        assert shown and min(shown) == years[0] and max(shown) == years[-1] and set(shown) <= {years[0], years[-1]}, (
+        assert shown and shown[0] == years[0] and shown[-1] == years[-1] and set(shown) <= {years[0], years[-1]}, (
             'The dates of ' + line_id + ' should show ' + str(years[0]) + ' and ' + str(years[-1])
-            + ', they read: "' + dates[0].text() + '"')
+            + ', the earliest first, they read: "' + dates[0].text() + '"')

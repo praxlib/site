@@ -12,6 +12,7 @@ import atexit
 import glob
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -124,26 +125,67 @@ class Element:
         return found
 
     def links(self):
-        return [el for el in self.walk() if el.tag == 'a' and el.attrs.get('href')]
+        """Every link in the element, in the order of the page, the element itself
+        first: a part may be the <a> itself."""
+        anchors = ([self] if self.tag == 'a' else []) + [el for el in self.walk() if el.tag == 'a']
+        return [a for a in anchors if a.attrs.get('href')]
 
     def hidden_by(self):
-        """Why this element cannot be seen with scripts off, or None."""
+        """Why this element is hidden as section 3 of the contract gives it, or None.
+
+        Hidden: the element, or any element it sits inside up to the top of the
+        document, has a `hidden` attribute, aria-hidden="true", or a style that
+        hides it (display:none; visibility:hidden or collapse; opacity:0; a
+        height, width or max-height of 0 with overflow:hidden), or is a closed
+        <details>, a <template> or a <noscript>."""
         el = self
         while el is not None:
-            style = (el.attrs.get('style') or '').replace(' ', '').lower()
+            tag = '<' + el.tag + '>'
             if 'hidden' in el.attrs:
-                return '<' + el.tag + '> carries the hidden attribute'
-            if el.attrs.get('aria-hidden') == 'true':
-                return '<' + el.tag + '> is aria-hidden'
-            if 'display:none' in style or 'visibility:hidden' in style:
-                return '<' + el.tag + '> is styled out of sight'
+                return tag + ' has the hidden attribute'
+            if (el.attrs.get('aria-hidden') or '').strip().lower() == 'true':
+                return tag + ' has aria-hidden="true"'
+            style = _style(el)
+            if style.get('display') == 'none':
+                return tag + ' is styled display:none'
+            if style.get('visibility') in ('hidden', 'collapse'):
+                return tag + ' is styled visibility:' + style['visibility']
+            if 'opacity' in style and _zero(style['opacity']):
+                return tag + ' is styled opacity:0'
+            overflow = ' '.join(style.get(k, '') for k in ('overflow', 'overflow-x', 'overflow-y')).split()
+            if 'hidden' in overflow and any(_zero(style[k]) for k in ('height', 'width', 'max-height') if k in style):
+                return tag + ' is styled to a size of 0 with overflow hidden'
+            if el.tag == 'details' and 'open' not in el.attrs:
+                return tag + ' is a closed <details>'
             if el.tag in ('template', 'noscript'):
-                return 'it sits inside <' + el.tag + '>'
-            parent = el.parent
-            if parent is not None and parent.tag == 'details' and 'open' not in parent.attrs and el.tag != 'summary':
-                return 'it sits inside a closed <details>'
-            el = parent
+                return 'it is or sits inside ' + tag
+            el = el.parent
         return None
+
+
+_LENGTH = re.compile(r'[+-]?(\d+\.?\d*|\.\d+)([a-z%]*)')
+
+
+def _zero(value):
+    m = _LENGTH.fullmatch(value.replace(' ', ''))
+    return bool(m) and float(m.group(1)) == 0
+
+
+def _style(el):
+    found = {}
+    for declaration in (el.attrs.get('style') or '').split(';'):
+        if ':' in declaration:
+            key, value = declaration.split(':', 1)
+            found[key.strip().lower()] = value.lower().replace('!important', '').strip()
+    return found
+
+
+def assert_shown(part, what):
+    """A part the check reads is shown: it holds words and is not hidden."""
+    why = part.hidden_by()
+    assert why is None, what + ' cannot be seen: ' + why
+    assert part.text(), what + ' holds no words'
+    return part
 
 
 class _Tree(HTMLParser):
@@ -194,9 +236,8 @@ def problem_page(problem_id):
 
 
 def links_to(element, url):
-    """The links inside `element` whose href is `url`, ignoring a trailing slash."""
-    want = url.rstrip('/')
-    return [a for a in element.links() if a.attrs['href'].rstrip('/') == want]
+    """The links inside `element` whose href is `url`, letter for letter."""
+    return [a for a in element.links() if a.attrs['href'] == url]
 
 
 # Any host will do: it only gives urljoin an absolute address to work from.
@@ -223,6 +264,14 @@ def links_to_page(element, here, there):
         if to.scheme + '://' + to.netloc == _SITE and to.path in want:
             found.append(a)
     return found
+
+
+def first_link_to_page(element, here, there):
+    """Whether the first link in `element` (the element itself if it is the
+    link) leads to the address `there`, read from the page at `here`."""
+    anchors = ([element] if element.tag == 'a' else []) + [el for el in element.walk() if el.tag == 'a']
+    first = [a for a in anchors if 'href' in a.attrs][:1]
+    return bool(first) and bool(links_to_page(first[0], here, there))
 
 
 def links_to_problem(element, here, problem_id):

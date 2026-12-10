@@ -75,31 +75,92 @@ def lines():
 
 
 def author_words(author):
-    """The words section 3 of the contract gives for an author."""
+    """The words section 3 of the contract gives for an author. A missing model
+    reads "Model not recorded."; a missing tool or name reads "not recorded" in
+    its place; a missing note is left out, with its comma."""
     def given(value):
         return value if value else 'not recorded'
     kind = author['kind']
     if kind == 'ai-run':
         model = 'Model: ' + author['model'] + '.' if author.get('model') else 'Model not recorded.'
-        return 'AI run: ' + given(author.get('tool')) + ', ' + given(author.get('note')) + '. ' + model
+        note = ', ' + author['note'] if author.get('note') else ''
+        return 'AI run: ' + given(author.get('tool')) + note + '. ' + model
     if kind == 'person-in-field':
         return 'A person in the field: ' + given(author.get('name')) + '.'
     return 'A person with AI: ' + given(author.get('name')) + ', using ' + given(author.get('tool')) + '.'
 
 
-MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
-          'August', 'September', 'October', 'November', 'December']
+def same_name(name, words):
+    """Whether `name` stands in `words`, compared without regard to capitals, as
+    section 3 of the contract compares names."""
+    return name.casefold() in words.casefold()
 
 
 def shows_date(el, iso):
-    """True when the element shows the date: a <time> with that datetime, the
-    date as written in the record, or in British words such as 9 December 2026."""
-    if any(t.attrs.get('datetime') == iso for t in el.find_all(tag='time')):
-        return True
-    y, m, d = iso.split('-')
-    words = str(int(d)) + ' ' + MONTHS[int(m) - 1] + ' ' + y
-    text = el.text()
-    return iso in text or words in text
+    """True when the element shows the date as the contract gives it: a <time>
+    whose datetime is the date as 2026-12-09, shown, with words inside. The
+    words are the builder's to choose."""
+    return any(t.attrs.get('datetime') == iso and t.words() and hidden_by(t) is None
+               for t in ([el] if el.tag == 'time' else []) + el.find_all(tag='time'))
+
+
+# Shown and not hidden -----------------------------------------------------
+
+_LENGTH = re.compile(r'[+-]?(\d+\.?\d*|\.\d+)([a-z%]*)')
+
+
+def _zero(value):
+    m = _LENGTH.fullmatch(value.replace(' ', ''))
+    return bool(m) and float(m.group(1)) == 0
+
+
+def _style(el):
+    found = {}
+    for declaration in (el.attrs.get('style') or '').split(';'):
+        if ':' in declaration:
+            key, value = declaration.split(':', 1)
+            found[key.strip().lower()] = value.lower().replace('!important', '').strip()
+    return found
+
+
+def hidden_by(el):
+    """Why the element is hidden as section 3 of the contract gives it, or None.
+
+    Hidden: the element, or any element it sits inside up to the top of the
+    document, has a `hidden` attribute, aria-hidden="true", or a style that
+    hides it (display:none; visibility:hidden or collapse; opacity:0; a height,
+    width or max-height of 0 with overflow:hidden), or is a closed <details>,
+    a <template> or a <noscript>."""
+    while el is not None:
+        tag = '<' + el.tag + '>'
+        if 'hidden' in el.attrs:
+            return tag + ' has the hidden attribute'
+        if el.attrs.get('aria-hidden', '').strip().lower() == 'true':
+            return tag + ' has aria-hidden="true"'
+        style = _style(el)
+        if style.get('display') == 'none':
+            return tag + ' is styled display:none'
+        if style.get('visibility') in ('hidden', 'collapse'):
+            return tag + ' is styled visibility:' + style['visibility']
+        if 'opacity' in style and _zero(style['opacity']):
+            return tag + ' is styled opacity:0'
+        overflow = ' '.join(style.get(k, '') for k in ('overflow', 'overflow-x', 'overflow-y')).split()
+        if 'hidden' in overflow and any(_zero(style[k]) for k in ('height', 'width', 'max-height') if k in style):
+            return tag + ' is styled to a size of 0 with overflow hidden'
+        if el.tag == 'details' and 'open' not in el.attrs:
+            return tag + ' is a closed <details>'
+        if el.tag in ('template', 'noscript'):
+            return 'it is or sits inside ' + tag
+        el = el.parent
+    return None
+
+
+def shown(part, what):
+    """Assert that a part is shown to the reader: it holds words and is not hidden."""
+    why = hidden_by(part)
+    assert why is None, what + ' is hidden: ' + why + '.'
+    assert part.words(), what + ' holds no words.'
+    return part
 
 
 # Pages ------------------------------------------------------------------
@@ -118,6 +179,16 @@ class Element:
         out = []
         for c in self.children:
             out.append(c if isinstance(c, str) else c.text())
+        return re.sub(r'\s+', ' ', ' '.join(out)).strip()
+
+    def words(self):
+        """The words a reader sees inside, leaving out scripts, styles and templates."""
+        out = []
+        for c in self.children:
+            if isinstance(c, str):
+                out.append(c)
+            elif c.tag not in ('script', 'style', 'template'):
+                out.append(c.words())
         return re.sub(r'\s+', ' ', ' '.join(out)).strip()
 
     def walk(self):
@@ -142,6 +213,13 @@ class Element:
         """Every href in the element, its own included: a part may be the <a> itself."""
         anchors = ([self] if self.tag == 'a' else []) + self.find_all(tag='a')
         return [a.attrs.get('href', '') for a in anchors]
+
+    def first_link(self):
+        """The href of the first link in the element, in the order of the page,
+        the element itself first: a part may be the <a> itself. None if none."""
+        anchors = ([self] if self.tag == 'a' else []) + self.find_all(tag='a')
+        hrefs = [a.attrs['href'] for a in anchors if 'href' in a.attrs]
+        return hrefs[0] if hrefs else None
 
 
 class _Parser(HTMLParser):
@@ -185,7 +263,7 @@ class Page:
         found = self.parts(name, **attrs)
         assert len(found) == 1, ('Expected one ' + name + ' part with ' + repr(attrs) + ' on ' + self.address
                                  + ', found ' + str(len(found)) + '.')
-        return found[0]
+        return shown(found[0], 'The ' + name + ' part with ' + repr(attrs) + ' on ' + self.address)
 
     def goes_to(self, href, address):
         """True when a link on this page leads to the site address given."""
@@ -229,9 +307,12 @@ def method_ids_for_name(name):
 
 
 def assert_source(part, source_id, where, what):
-    """A `source` part inside `part` holds a link to the source and its where."""
+    """A shown `source` part inside `part` holds a link to the source, whose
+    address is the source record's `link` letter for letter, and its where."""
     src = record(source_id)
     sources = part.parts('source')
     ok = [s for s in sources if src['link'] in s.links() and where in s.text()]
-    assert ok, (what + ': no source part links to ' + src['link'] + ' with "' + where + '". Source parts found: '
-                + repr([(s.links(), s.text()) for s in sources]))
+    assert ok, (what + ': no source part links to ' + src['link'] + ', letter for letter, with "' + where
+                + '". Source parts found: ' + repr([(s.links(), s.text()) for s in sources]))
+    for s in ok:
+        shown(s, what + ', its source part for ' + source_id)
