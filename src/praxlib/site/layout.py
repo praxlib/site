@@ -359,16 +359,68 @@ def method_refusals(from_address):
 # its order: (data-refusal, the words after "praxlib does not", the run of
 # those words that is the link, where the link goes). Each reads "praxlib does
 # not", its words, then a full stop, with nothing added.
+#
+# Where each link goes is chosen so that a reader who follows it lands on what
+# praxlib gives in place of what it refuses (`not_target()`):
+#   explains: the page of a method with an outside explanation, which shows it
+#             as a link;
+#   judges, rates: the page of a method with a recorded use, which shows each
+#             use with what its source says came of it, its limits, its sources
+#             and what has checked it, in place of a verdict or a rating;
+#   ranks:    the rule that where sources disagree both are shown and praxlib
+#             picks neither;
+#   sells:    the page of a problem with two or more recorded methods, which
+#             lists every one of them in no ranked order;
+#   covers:   search, to see what is recorded.
+# The example is the first record by id that has what the link promises, so
+# that the choice ranks nothing and cannot be won by adding records. A method
+# or problem that has been merged into another is never the example. With no
+# record to show, or no site given, a link goes to search.
 NOT_REFUSALS = (
     ('explains', 'write explanations of methods. It links to them, and takes a link in place of one',
-     'It links to them', addresses.SEARCH),
+     'It links to them', 'method-explained'),
     ('judges', 'say whether a method suits a case, or whether a candidate is worth pursuing. It shows recorded uses, reasons and checks',
-     'It shows recorded uses, reasons and checks', addresses.SEARCH),
-    ('ranks', 'rank names, versions or fields', 'rank names, versions or fields', addresses.RULES),
-    ('rates', 'rate a method as good or bad', 'rate a method as good or bad', addresses.SEARCH),
-    ('sells', 'sell placement', 'sell placement', addresses.RULES),
-    ('covers', 'show all new work in a field, only what is recorded here', 'only what is recorded here', addresses.SEARCH),
+     'It shows recorded uses, reasons and checks', 'method-used'),
+    ('ranks', 'rank names, versions or fields', 'rank names, versions or fields', 'rule-same-method'),
+    ('rates', 'rate a method as good or bad', 'rate a method as good or bad', 'method-used'),
+    ('sells', 'sell placement', 'sell placement', 'problem-methods'),
+    ('covers', 'show all new work in a field, only what is recorded here', 'only what is recorded here', 'search'),
 )
+
+
+def _not_kind(kind):
+    for row in NOT_REFUSALS:
+        if row[0] == kind:
+            return row
+    raise ValueError('There is no refusal ' + repr(kind))
+
+
+def not_example(site, kind):
+    """The method or problem whose page the link of one refusal on /not/ leads
+    to as an example: the first by id, not merged into another, that has what
+    the link promises. None when the link goes to no record's page, no record
+    will do or no site is given."""
+    target = _not_kind(kind)[3]
+    if site is None:
+        return None
+    replaced = site.replaced()
+    if target == 'method-explained':
+        fits = (m for m in site.methods if site.method_lines(m, 'explained-in'))
+    elif target == 'method-used':
+        fits = (m for m in site.methods if site.method_lines(m, 'used-in'))
+    elif target == 'problem-methods':
+        fits = (p for p in site.problems if len(site.problem_methods(p)) >= 2)
+    else:
+        return None
+    return next((r for r in sorted(fits) if r not in replaced), None)
+
+
+def not_target(site, kind):
+    """The address the link of one refusal on /not/ goes to."""
+    if _not_kind(kind)[3] == 'rule-same-method':
+        return addresses.RULES + '#same-method'
+    example = not_example(site, kind)
+    return addresses.record(example) if example else addresses.SEARCH
 
 
 def refusal_sentence(kind):
@@ -379,18 +431,18 @@ def refusal_sentence(kind):
     raise ValueError('There is no refusal ' + repr(kind))
 
 
-def not_refusal(from_address, kind):
+def not_refusal(from_address, kind, site=None):
     """One `refusal` part of /not/: its sentence, with one link made of some of its words."""
-    for k, _, link_words, to in NOT_REFUSALS:
-        if k == kind:
-            sentence = refusal_sentence(kind)
-            at = sentence.index(link_words)
-            return ('<p' + attrs(data_part='refusal', data_refusal=kind) + '>' + esc(sentence[:at])
-                    + '<a href="' + esc(addresses.link(from_address, to)) + '">' + esc(link_words) + '</a>'
-                    + esc(sentence[at + len(link_words):]) + '</p>\n')
-    raise ValueError('There is no refusal ' + repr(kind))
+    link_words = _not_kind(kind)[2]
+    sentence = refusal_sentence(kind)
+    at = sentence.index(link_words)
+    path, hash_, fragment = not_target(site, kind).partition('#')
+    href = addresses.link(from_address, path) + hash_ + fragment
+    return ('<p' + attrs(data_part='refusal', data_refusal=kind) + '>' + esc(sentence[:at])
+            + '<a href="' + esc(href) + '">' + esc(link_words) + '</a>'
+            + esc(sentence[at + len(link_words):]) + '</p>\n')
 
 
-def not_refusals(from_address):
+def not_refusals(from_address, site=None):
     """Every refusal part of /not/, in the contract's order."""
-    return ''.join(not_refusal(from_address, k) for k, _, _, _ in NOT_REFUSALS)
+    return ''.join(not_refusal(from_address, k, site) for k, _, _, _ in NOT_REFUSALS)
