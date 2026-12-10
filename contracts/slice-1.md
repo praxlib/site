@@ -1,6 +1,6 @@
 # Slice 1 contract: Read
 
-Agreed by the owner on 9 December 2026, with his changes worked in. Section 8 lists the details added since, which he has not yet seen. Build to it. Do not change it.
+Agreed by the owner on 9 December 2026, with his changes worked in. Section 9 lists the details added since, which he has not yet seen. Build to it. Do not change it.
 
 Slice 1 covers the 44 needs that `requirements/needs.json` lists under slice 1, in five capabilities: Find, Method page, Problem page, Line page and What it refuses. It replaces the one-page working site with a page for each method, each problem and each line, plus search. It has no server.
 
@@ -187,25 +187,49 @@ None.
 
 ## 6. The order of work
 
-1. Shapes and records: the shapes of section 1, the checker's rules for them, the seed records moved to the new shape, the test set and the scale script. One builder, under the builder brief. It meets no need by itself; its done-when line is section 1.
+1. Shapes and records: the shapes of section 1, the checker's rules for them, the seed records moved to the new shape, the test set and the scale script. One builder, under the builder brief. It meets no need by itself, so its brief names section 1 where a brief names needs, and the tests it adds to `tests/` where a brief names checks.
 2. Checks: one check writer for each of the five capabilities.
 3. Pages: one builder for each of the five capabilities, after the owner has seen the drawings.
 
+## 7. Before the gate
+
 
 - The owner sees drawings of four page kinds at phone size before any page is built: search results, the method page, the problem page and the line page. They keep the look of the earlier screens, which are in `handover/legacy/screens` on the `handover` branch. Shapes, records and checks do not wait for the drawings.
-- The scale set is built and measured: build time, the size of the search files, and the number of files. The build plan names Cloudflare as the host and gives its caps as 20,000 files a site on the free plan and 100,000 on the paid plan, and a page for each version of each line adds to the count. The report says how many lines and versions fit under each cap. What to do about it is the owner's call at the gate.
+- The scale set is built and measured: build time, the size of the search files, and the number of files. The owner's build plan, a document kept outside this repository, names Cloudflare as the host and gives its caps as 20,000 files a site on the free plan and 100,000 on the paid plan, and a page for each version of each line adds to the count. The report says how many lines and versions fit under each cap. What to do about it is the owner's call at the gate.
 
-## 7. Rulings this rests on
+## 8. Rulings this rests on
 
 Agreed: 19 (no suggested starting point in a first version). Agreed for now: 9 (source words), 10 (checks), 11 (versions), 12 (ids and merges). Proposed, and built on without being stated as decided: 5 (reading asks nothing), 7 (the two kinds of report).
 
-## 8. Added since the owner agreed
+## 9. Added since the owner agreed
 
-These details were added to close gaps a review found. The owner has not yet seen them. None is his decision until he says so.
+The owner agreed the record shapes of section 1 as far as his changes A to D and answers 1, 2, 5 and 6 go, the eight addresses, that there is no server, the two rules in his words, the drawings and the scale measure. Everything else here was added to close gaps that reviews found. He has not yet seen it, and none of it is his decision until he says so. Builders build to it meanwhile. If he rejects an item, this contract is changed first and the build follows.
 
+Record shapes:
 - The author kind `person-with-ai`, and the `name` key on an author.
+- `replaced_by` and `made_up` being optional keys.
+- Which keys `was` holds.
+- `combined_with` staying as it is beside `used-with`.
 - The `made_up` mark, the `--made-up` options and the words "Made-up test records" on pages built from them.
-- How search decides an exact match, a short form, a slip of one letter and a nearby problem.
+- What the test set must hold, and the scale set having lines with several versions.
+
+Search:
+- That it runs in the reader's browser, on `names.json` and Pagefind.
+- How it decides an exact match, a short form, a slip of one letter and a nearby problem.
+- That a check of it uses a file server on the same machine and Playwright for Python.
+
+Pages:
+- Every `data-` name in section 3, by which a check finds a part of a page.
+- The link to the same-method rule on the method page, and the author and date beside each name.
+- What a version page shows, and its `replaced` part.
 - The `dates` part, which shows years because a source records a year and no fuller date.
-- The table of refusals, and the six needs added to section 5.
 - The wording of the author line for authors other than the seed lines' author.
+- The table of refusals, and that the `rates` refusal must not state reactions as decided.
+
+Readings of needs:
+- That a line's reports stand for "reported or voted down" in P1-N12. This leans on ruling 7, which is proposed.
+- The six needs added to section 5 as met in part.
+
+Process:
+- The order of work in section 6.
+- Naming Cloudflare and its paid-plan cap in section 7. The owner spoke of the cap of 20,000.
