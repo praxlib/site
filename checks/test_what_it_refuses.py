@@ -5,15 +5,15 @@ checks/records (once for the run, see _what_it_refuses.py) and reads the
 `refusal` parts that the slice 1 contract, section 3, places on /not/ and on
 each method page.
 
-On /not/, each refusal starts with its sentence from the contract's table, word
-for word: "praxlib does not " and the table's text, with a full stop. It may say
-more after it. A need tests the sentence of the refusal the table files it
-under, and that the refusal holds a working link. The `rates` refusal must not
-speak of reactions on lines at all in slice 1. On a method page, the `explains`
-and `judges` refusals need not hold a sentence: each shows some words and links
-to /not/.
+The words of each refusal part, on /not/ and on a method page alike, are its
+sentence from the contract's table and nothing else: "praxlib does not " and the
+table's text, with a full stop. Runs of white space fold to one space; nothing
+else is loosened. A refusal must be shown: it and every element around it up to
+<main> must not be hidden by markup, and hidden elements inside it give no words.
+A need tests the refusal the table files it under. On /not/ that refusal also
+holds a shown link that works; on a method page it links to /not/.
 """
-from _what_it_refuses import by_id, links_to_not, page, reaction_words, records, refusal_on_not
+from _what_it_refuses import by_id, check_refusal, links_to_not, page, records, refusal_on_not
 
 
 def _explained_in(method_id):
@@ -21,27 +21,25 @@ def _explained_in(method_id):
 
 
 def _method_refusal(method_id, kind):
-    """The one refusal of this kind on a method page, after checking it shows some words and links to /not/."""
+    """The one refusal of this kind on a method page, after checking it is shown, its words are its sentence, and it links to /not/."""
     address = '/m/' + method_id + '/'
     main = page(address)
     assert main.get('data-page') == 'method', address + ' should be <main data-page="method">.'
-    found = main.parts('refusal', data_refusal=kind)
-    assert len(found) == 1, address + ' should hold one refusal part with data-refusal="' + kind + '"; it holds ' + str(len(found)) + '.'
-    assert found[0].text(), 'The "' + kind + '" refusal on ' + address + ' shows no words.'
-    assert links_to_not(found[0], address), (
-        'The "' + kind + '" refusal on ' + address + ' should link to the /not/ page; its links: ' + repr(found[0].links()))
-    return main, found[0]
+    refusal = check_refusal(main, kind, address)
+    assert links_to_not(refusal, address), (
+        'The "' + kind + '" refusal on ' + address + ' should hold a shown link to the /not/ page; its shown links: ' + repr(refusal.links()))
+    return main, refusal
 
 
 def test_P1_N14_refuses_to_judge_whether_a_method_suits_a_case():
-    """/not/ holds the "judges" sentence and a working link; every method page has a "judges" refusal that links to /not/."""
+    """The "judges" refusal on /not/ and on every method page is its sentence, shown; on /not/ it holds a working link, on a method page a link to /not/."""
     refusal_on_not('judges')
     for method_id in by_id('methods'):
         _method_refusal(method_id, 'judges')
 
 
 def test_P1_N17_refuses_to_write_a_how_to_and_shows_outside_links():
-    """/not/ holds the "explains" sentence; the method page with two outside explanations has an "explains" refusal linking to /not/ and links to each."""
+    """The "explains" refusal on /not/ is its sentence with a working link; the method page with two outside explanations shows the same sentence, linking to /not/, and links to each explanation."""
     refusal_on_not('explains')
     sources = by_id('sources')
     explained = {}
@@ -64,7 +62,7 @@ def test_P1_N17_refuses_to_write_a_how_to_and_shows_outside_links():
 
 
 def test_P2_N06_every_method_page_refuses_to_explain_and_shows_its_outside_links():
-    """/not/ holds the "explains" sentence; every method page has an "explains" refusal linking to /not/, and shows exactly its recorded outside links, or a no-explanation part."""
+    """The "explains" refusal on /not/ and on every method page is its sentence, shown and linked; each method page shows exactly its recorded outside links, or a no-explanation part."""
     refusal_on_not('explains')
     for method_id in by_id('methods'):
         main, _ = _method_refusal(method_id, 'explains')
@@ -83,41 +81,39 @@ def test_P2_N06_every_method_page_refuses_to_explain_and_shows_its_outside_links
 
 
 def test_P2_N12_refuses_to_rank_names_versions_or_fields():
-    """/not/ holds the "ranks" sentence, "praxlib does not rank names, versions or fields.", and a working link."""
+    """The "ranks" refusal on /not/ is its sentence and nothing else, "praxlib does not rank names, versions or fields.", and a working link."""
     refusal_on_not('ranks')
 
 
 def test_P3_N15_refuses_to_judge_whether_a_candidate_is_worth_pursuing():
-    """/not/ holds the "judges" sentence, which says praxlib does not say whether a candidate is worth pursuing, and a working link."""
+    """The "judges" refusal on /not/ is its sentence and nothing else, which says praxlib does not say whether a candidate is worth pursuing, and a working link."""
     refusal_on_not('judges')
 
 
 def test_P4_N18_says_it_shows_only_what_is_recorded_here():
-    """/not/ holds the "covers" sentence, that praxlib does not show all new work in a field, only what is recorded here, and a working link."""
+    """The "covers" refusal on /not/ is its sentence and nothing else: that praxlib does not show all new work in a field, only what is recorded here, and a working link."""
     refusal_on_not('covers')
 
 
 def test_P7_N08_refuses_to_rate_methods_without_stating_reactions_as_decided():
-    """/not/ holds the "rates" sentence and a working link, and the refusal says nothing of reactions on lines."""
-    refusal = refusal_on_not('rates')
-    text = refusal.text()
-    # Reactions on lines rest on ruling 7, which is proposed, and wait for slice 4. In slice 1 the refusal does not speak of them.
-    found = reaction_words(text)
-    assert not found, (
-        'The "rates" refusal on /not/ speaks of reactions on lines (' + ', '.join(repr(w) for w in found) + '), '
-        'which rest on a proposed ruling and wait for slice 4; in slice 1 it says nothing of them. It reads: ' + text)
+    """The "rates" refusal on /not/ is "praxlib does not rate a method as good or bad." and nothing else, with a working link.
+
+    Reactions on lines rest on ruling 7, which is proposed, and wait for slice 4. Because the refusal's words
+    must be its sentence and nothing else, it cannot state them as decided.
+    """
+    refusal_on_not('rates')
 
 
 def test_P8_N18_refuses_to_write_an_explanation_for_a_reuser():
-    """/not/ holds the "explains" sentence, which says praxlib links to explanations, and a working link."""
+    """The "explains" refusal on /not/ is its sentence and nothing else, which says praxlib links to explanations, and a working link."""
     refusal_on_not('explains')
 
 
 def test_P9_N20_says_a_dead_explanation_is_replaced_by_a_link_not_written_here():
-    """/not/ holds the "explains" sentence, which says praxlib takes a link in place of an explanation, and a working link."""
+    """The "explains" refusal on /not/ is its sentence and nothing else, which says praxlib takes a link in place of an explanation, and a working link."""
     refusal_on_not('explains')
 
 
 def test_P10_N14_says_placement_is_not_for_sale():
-    """/not/ holds the "sells" sentence, "praxlib does not sell placement.", and a working link."""
+    """The "sells" refusal on /not/ is its sentence and nothing else, "praxlib does not sell placement.", and a working link."""
     refusal_on_not('sells')

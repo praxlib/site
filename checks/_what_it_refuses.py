@@ -80,6 +80,47 @@ BLOCK = {
 }
 
 
+# Elements that never show their words.
+UNSHOWN = {'script', 'style', 'template', 'noscript'}
+_STYLE_HIDES = re.compile(r'(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden)\s*(?:!\s*important\s*)?(?:;|$)', re.I)
+
+
+def hides_itself(e):
+    """Why this element is not shown, as markup alone says, or None. A stylesheet is not read."""
+    if e.tag in UNSHOWN:
+        return 'it is a <' + e.tag + '>'
+    if 'hidden' in e.attrs:
+        return 'it carries hidden'
+    if (e.attrs.get('aria-hidden') or '').strip().lower() == 'true':
+        return 'it carries aria-hidden="true"'
+    if _STYLE_HIDES.search(e.attrs.get('style') or ''):
+        return 'its style is ' + repr(e.attrs['style'])
+    return None
+
+
+def _closed_details_hides(details, child):
+    """Whether a <details> that is not open hides this child of it: all but its first <summary> are hidden."""
+    if details.tag != 'details' or 'open' in details.attrs:
+        return False
+    summaries = [c for c in details.children if isinstance(c, Element) and c.tag == 'summary']
+    return not (summaries and child is summaries[0])
+
+
+def hidden_between(e, top):
+    """Why e is not shown, looking at e and every element around it up to and including top, or None."""
+    node, below = e, None
+    while node is not None:
+        why = hides_itself(node)
+        if why:
+            return ('<' + node.tag + '> around it: ' + why) if node is not e else why
+        if below is not None and _closed_details_hides(node, below):
+            return 'it sits in a closed <details>'
+        if node is top:
+            return None
+        below, node = node, node.parent
+    return None
+
+
 class Element:
     def __init__(self, tag, attrs, parent=None):
         self.tag = tag
@@ -95,11 +136,13 @@ class Element:
         return re.sub(r'\s+', ' ', self._raw()).strip()
 
     def _raw(self):
+        """The words of the children that are shown, as markup alone says; hidden elements give none."""
         bits = []
         for c in self.children:
             if isinstance(c, str):
-                bits.append(c)
-            elif c.tag in ('script', 'style', 'template'):
+                if not _closed_details_hides(self, c):
+                    bits.append(c)
+            elif hides_itself(c) or _closed_details_hides(self, c):
                 continue
             elif c.tag in BLOCK:
                 bits.append(' ' + c._raw() + ' ')
@@ -132,7 +175,8 @@ class Element:
         return self.find_all(data_part=name, **attrs)
 
     def links(self):
-        return [a.get('href') for a in self.find_all('a') if a.get('href')]
+        """The addresses of the links in this element that are shown."""
+        return [a.get('href') for a in self.find_all('a') if a.get('href') and not hidden_between(a, self)]
 
 
 class _Parser(HTMLParser):
@@ -233,30 +277,27 @@ def sentence(kind):
     return 'praxlib does not ' + REFUSALS[kind] + '.'
 
 
-def holds_sentence(text, kind):
-    """Whether the refusal's words start with its sentence, exactly, and say more after it only past a space.
+def is_sentence(text, kind):
+    """Whether a refusal's words are its sentence and nothing else.
 
     `text` has its runs of white space folded to one space already. Nothing else is loosened: capitals,
     stops and commas must be as the table gives them.
     """
-    want = sentence(kind)
-    return text == want or text.startswith(want + ' ')
+    return text == sentence(kind)
 
 
-# Words about reactions on lines, which rest on proposed rulings and wait for slice 4: whole words and their plain forms.
-REACTION_WORDS = re.compile(
-    r"\b(?:(?:up|down)?vot(?:e|es|ed|ing|er|ers)"
-    r"|react(?:s|ed|ing|ion|ions)?"
-    r"|report(?:s|ed|ing|er|ers)?"
-    r"|flag(?:s|ged|ging)?"
-    r"|unclear"
-    r"|wrong(?:ly)?)\b",
-    re.I,
-)
-
-
-def reaction_words(text):
-    return [m.group(0) for m in REACTION_WORDS.finditer(text)]
+def check_refusal(main, kind, address):
+    """The one refusal part of this kind on a page, after checking it is shown and its words are its sentence."""
+    found = main.parts('refusal', data_refusal=kind)
+    assert len(found) == 1, address + ' should hold one refusal part with data-refusal="' + kind + '"; it holds ' + str(len(found)) + '.'
+    refusal = found[0]
+    why = hidden_between(refusal, main)
+    assert not why, 'The "' + kind + '" refusal on ' + address + ' is not shown: ' + why + '.'
+    text = refusal.text()
+    assert is_sentence(text, kind), (
+        'The words of the "' + kind + '" refusal on ' + address + " should be its sentence from the contract's table "
+        'and nothing else: ' + repr(sentence(kind)) + '. Its shown words: ' + repr(text))
+    return refusal
 
 
 # Reading records
@@ -276,19 +317,13 @@ def by_id(kind):
 # The refusals on /not/
 
 def refusal_on_not(kind):
-    """The one refusal part of this kind on /not/, after checking it holds its sentence and a working link."""
+    """The one refusal part of this kind on /not/, after checking it is shown, its words are its sentence, and it holds a working link."""
     main = page('/not/')
     assert main.get('data-page') == 'not', '/not/ should be <main data-page="not">; it is data-page="' + str(main.get('data-page')) + '".'
-    found = main.parts('refusal', data_refusal=kind)
-    assert len(found) == 1, '/not/ should hold one refusal part with data-refusal="' + kind + '"; it holds ' + str(len(found)) + '.'
-    refusal = found[0]
-    text = refusal.text()
-    assert holds_sentence(text, kind), (
-        'The "' + kind + '" refusal on /not/ should start with the sentence from the contract\'s table, word for word: '
-        + repr(sentence(kind)) + '. It reads: ' + repr(text))
+    refusal = check_refusal(main, kind, '/not/')
     assert useful_links(refusal, '/not/'), (
-        'The "' + kind + '" refusal on /not/ should point somewhere useful: a link to a page the build wrote, '
-        'or outside the site. Its links: ' + repr(refusal.links())
+        'The "' + kind + '" refusal on /not/ should point somewhere useful: a shown link to a page the build wrote, '
+        'or outside the site. Its shown links: ' + repr(refusal.links())
     )
     return refusal
 
