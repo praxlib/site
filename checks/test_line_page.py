@@ -8,7 +8,7 @@ finds, not only the first.
 """
 from _line_page import (
     LINK_CLAIMS, SOURCE_WORDS_RULE, assert_author, assert_shown, assert_checked, assert_reports, assert_sources,
-    assert_written, changed_lines, line_page, lines, links_to, norm, page, shows_date, site, statement,
+    assert_written, changed_lines, line_page, lines, links_to, norm, page, same_words, shows_date, site, statement,
     version_page, version_parts, version_state, wording,
 )
 
@@ -73,7 +73,7 @@ def test_P10_N16_changed_line_shows_each_earlier_wording_who_when_and_source():
             assert shows_date(part, v['date']), said + ': no <time> for ' + v['date']
             reasons = part.parts('reason')
             if v['reason']:
-                assert reasons and norm(v['reason']) in norm(reasons[0].text()), (
+                assert reasons and same_words(v['reason'], reasons[0].text()), (
                     said + ': the reason part should say "' + v['reason'] + '"; found ' + str([r.text() for r in reasons]))
                 assert_shown(reasons[:1], said, 'reason')
             else:
@@ -193,7 +193,7 @@ def test_P2_N19_reference_from_before_a_rewrite_shows_earlier_wording_date_and_r
             assert replaced, said + ': no replaced part on a version that is no longer the latest'
             assert_shown(replaced[:1], said, 'replaced')
             assert shows_date(replaced[0], after['date']), said + ': the replaced part has no <time> for ' + after['date']
-            assert norm(after['reason']) in norm(replaced[0].text()), said + ': the replaced part should give the reason "' + after['reason'] + '"'
+            assert same_words(after['reason'], replaced[0].text()), said + ': the replaced part should give the reason "' + after['reason'] + '"'
             assert links_to(replaced[0], said, where), said + ': the replaced part does not link to ' + where
         last = version_page(line, versions[-1]['n'])
         assert not last.parts('replaced'), last.address + ': the latest version has a replaced part'

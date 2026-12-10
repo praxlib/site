@@ -136,20 +136,18 @@ class Node:
                 yield from c.iter()
 
     def text(self):
+        """The words a reader is shown inside: anything hidden inside (see
+        hidden_by), scripts and styles are left out."""
         bits = []
+        closed = _closed(self)
         for c in self.children:
-            bits.append(c.text() if isinstance(c, Node) else c)
-        return ' '.join(' '.join(bits).split())
-
-    def words(self):
-        """The words a reader sees inside, leaving out scripts, styles and templates."""
-        bits = []
-        for c in self.children:
-            if isinstance(c, Node):
-                if c.tag not in ('script', 'style', 'template'):
-                    bits.append(c.words())
+            if not isinstance(c, Node):
+                if not closed:
+                    bits.append(c)
+            elif c.tag in ('script', 'style') or _hides(c) or (closed and c.tag != 'summary'):
+                continue
             else:
-                bits.append(c)
+                bits.append(c.text())
         return ' '.join(' '.join(bits).split())
 
     def inside(self, part):
@@ -228,11 +226,16 @@ def norm(text):
     return ' '.join(text.replace('’', "'").replace('‘', "'").split())
 
 
+def shown_anchors(node):
+    """Every shown <a> in `node`, its own included: a part may be the <a> itself."""
+    return [a for a in [node] + list(node.iter()) if a.tag == 'a' and hidden_by(a) is None]
+
+
 def hrefs(node, base):
-    """Every link below `node`, resolved against the page address `base`."""
+    """Every shown link in `node`, resolved against the page address `base`."""
     out = []
-    for a in node.iter():
-        if a.tag == 'a' and a.attrs.get('href'):
+    for a in shown_anchors(node):
+        if a.attrs.get('href'):
             out.append(urllib.parse.urljoin('https://praxlib.invalid' + base, a.attrs['href']))
     return out
 
@@ -252,8 +255,15 @@ def links_to(node, base, address):
 
 
 def links_out(node, url):
-    """Whether `node` holds a link whose address is `url`, letter for letter."""
-    return any(a.tag == 'a' and a.attrs.get('href') == url for a in [node] + list(node.iter()))
+    """Whether `node` holds a shown link whose address is `url`, letter for letter."""
+    return any(a.attrs.get('href') == url for a in shown_anchors(node))
+
+
+def same_words(wording, words):
+    """Whether a wording that comes from a record stands in `words`, compared
+    without regard to capitals as names are. Only the words the contract fixes
+    letter for letter, and link addresses, are compared exactly."""
+    return norm(wording).casefold() in norm(words).casefold()
 
 
 # ---------------------------------------------------------------- what a part must show
@@ -261,7 +271,7 @@ def links_out(node, url):
 def shows_date(node, iso):
     """Whether `node` holds a shown <time>, with words in it, whose datetime is the date `iso` as 2026-12-09.
     The words inside are the builder's to choose."""
-    return any(t.tag == 'time' and t.attrs.get('datetime') == iso and t.words() and hidden_by(t) is None
+    return any(t.tag == 'time' and t.attrs.get('datetime') == iso and holds_words(t.text()) and hidden_by(t) is None
                for t in [node] + list(node.iter()))
 
 
@@ -284,36 +294,57 @@ def _style(node):
     return found
 
 
+def _hides(node):
+    """Why this one node hides itself and everything inside it, or None: a
+    `hidden` attribute, aria-hidden="true", a style that hides it
+    (display:none; visibility:hidden or collapse; opacity:0; a height, width or
+    max-height of 0 with overflow:hidden), or being a <template> or a
+    <noscript>. A closed <details> is dealt with apart: it still shows its
+    <summary>."""
+    tag = '<' + node.tag + '>'
+    if 'hidden' in node.attrs:
+        return tag + ' has the hidden attribute'
+    if node.attrs.get('aria-hidden', '').strip().lower() == 'true':
+        return tag + ' has aria-hidden="true"'
+    style = _style(node)
+    if style.get('display') == 'none':
+        return tag + ' is styled display:none'
+    if style.get('visibility') in ('hidden', 'collapse'):
+        return tag + ' is styled visibility:' + style['visibility']
+    if 'opacity' in style and _zero(style['opacity']):
+        return tag + ' is styled opacity:0'
+    overflow = ' '.join(style.get(k, '') for k in ('overflow', 'overflow-x', 'overflow-y')).split()
+    if 'hidden' in overflow and any(_zero(style[k]) for k in ('height', 'width', 'max-height') if k in style):
+        return tag + ' is styled to a size of 0 with overflow hidden'
+    if node.tag in ('template', 'noscript'):
+        return 'it is or sits inside ' + tag
+    return None
+
+
+def _closed(node):
+    return node.tag == 'details' and 'open' not in node.attrs
+
+
 def hidden_by(node):
     """Why the node is hidden as section 3 of the contract gives it, or None.
 
     Hidden: the node, or any element it sits inside up to the top of the
-    document, has a `hidden` attribute, aria-hidden="true", or a style that
-    hides it (display:none; visibility:hidden or collapse; opacity:0; a height,
-    width or max-height of 0 with overflow:hidden), or is a closed <details>,
-    a <template> or a <noscript>."""
+    document, hides itself (see _hides), or it sits inside a closed <details>
+    other than in its <summary>, which a browser shows."""
+    child = None
     while node is not None:
-        tag = '<' + node.tag + '>'
-        if 'hidden' in node.attrs:
-            return tag + ' has the hidden attribute'
-        if node.attrs.get('aria-hidden', '').strip().lower() == 'true':
-            return tag + ' has aria-hidden="true"'
-        style = _style(node)
-        if style.get('display') == 'none':
-            return tag + ' is styled display:none'
-        if style.get('visibility') in ('hidden', 'collapse'):
-            return tag + ' is styled visibility:' + style['visibility']
-        if 'opacity' in style and _zero(style['opacity']):
-            return tag + ' is styled opacity:0'
-        overflow = ' '.join(style.get(k, '') for k in ('overflow', 'overflow-x', 'overflow-y')).split()
-        if 'hidden' in overflow and any(_zero(style[k]) for k in ('height', 'width', 'max-height') if k in style):
-            return tag + ' is styled to a size of 0 with overflow hidden'
-        if node.tag == 'details' and 'open' not in node.attrs:
-            return tag + ' is a closed <details>'
-        if node.tag in ('template', 'noscript'):
-            return 'it is or sits inside ' + tag
-        node = node.parent
+        why = _hides(node)
+        if why:
+            return why
+        if _closed(node) and child is not None and child.tag != 'summary':
+            return 'it sits inside a closed <details>, outside its <summary>'
+        child, node = node, node.parent
     return None
+
+
+def holds_words(words):
+    """At least one letter or digit."""
+    return re.search(r'[^\W_]', words) is not None
 
 
 def assert_shown(nodes, where, what):
@@ -321,7 +352,7 @@ def assert_shown(nodes, where, what):
     for n in nodes:
         why = hidden_by(n)
         assert why is None, where + ': the ' + what + ' part ' + n.describe() + ' is hidden: ' + why
-        assert n.words(), where + ': the ' + what + ' part ' + n.describe() + ' holds no words'
+        assert holds_words(n.text()), where + ': the ' + what + ' part ' + n.describe() + ' holds no words: no letter or digit is shown in it'
 
 
 def author_words(author):
@@ -368,7 +399,7 @@ def assert_sources(node, evidence, where, outside=()):
         if source.get('link'):
             assert any(links_out(s, source['link']) for s in mine), (
                 where + ': the source part for ' + e['source'] + ' holds no link to ' + source['link'] + ', letter for letter')
-        assert any(norm(e['where']) in norm(s.text()) for s in mine), (
+        assert any(same_words(e['where'], s.text()) for s in mine), (
             where + ': the source part for ' + e['source'] + ' does not show where in it: "' + e['where'] + '"; it reads '
             + str([s.text() for s in mine]))
 

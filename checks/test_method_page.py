@@ -46,7 +46,7 @@ def test_P1_N10_a_limit_on_a_use_is_shown_beside_it_with_its_source():
     line = mp.record('l-qxrkns')
     use = use_of(page, 'l-qxrkns')
     limits = use.parts('limit')
-    said = [l for l in limits if line['evidence'][0]['limits_plain'] in l.text()]
+    said = [l for l in limits if mp.same_words(line['evidence'][0]['limits_plain'], l.text())]
     assert said, (
         'The use l-qxrkns should hold a limit part saying "' + line['evidence'][0]['limits_plain']
         + '". Limit parts found: ' + repr([l.text() for l in limits]))
@@ -137,7 +137,7 @@ def test_P2_N10_a_limit_in_one_field_is_shown_to_a_reader_who_comes_by_another_f
     page = mp.method_page(M)
     use = use_of(page, 'l-qxrkns')
     ev = limited['evidence'][0]
-    said = [l for l in use.parts('limit') if ev['limits_plain'] in l.text()]
+    said = [l for l in use.parts('limit') if mp.same_words(ev['limits_plain'], l.text())]
     assert said, 'The warning on l-qxrkns is not shown.'
     mp.shown(said[0], 'The limit part of l-qxrkns')
     assert mp.same_name(field_label(limited['field']), use.text()), 'The warning on l-qxrkns does not show its field.'

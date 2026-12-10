@@ -65,7 +65,7 @@ def test_P1_N03_same_problem_shown_from_either_side_with_its_source():
             shown = part.parts('source')
             for ev in line['evidence']:
                 source = sources[ev['source']]
-                holding = [s for s in shown if pp.links_to(s, source['link']) and ev['where'] in s.text()]
+                holding = [s for s in shown if pp.links_to(s, source['link']) and pp.same_words(ev['where'], s.text())]
                 assert holding, ('The same-problem part on p/' + here + '/ has no source part holding a link to '
                                  + source['link'] + ', letter for letter, and the place "' + ev['where'] + '"')
                 pp.assert_shown(holding[0], 'The source part for ' + ev['source'] + ' in the same-problem part on p/' + here + '/')
