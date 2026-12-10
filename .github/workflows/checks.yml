@@ -13,7 +13,8 @@ permissions:
 
 jobs:
   checks:
-    runs-on: ubuntu-latest
+    # A named Ubuntu, not "ubuntu-latest", which had begun to hand out Ubuntu 26.04. On one build of that, the browser used to open the built page at phone size could not be installed.
+    runs-on: ubuntu-24.04
     steps:
       - name: Get the code
         uses: actions/checkout@v4
