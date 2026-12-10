@@ -1,0 +1,46 @@
+{
+  "id": "l-xw2rrb",
+  "slug": "made-up-tide-smoothing-name-harbour",
+  "claim": "name",
+  "method": "m-2npvex",
+  "field": "f-7rxe36",
+  "name": "tide smoothing",
+  "evidence": [
+    {
+      "source": "s-yn6vkf",
+      "where": "Section 1",
+      "quote": null,
+      "support": "stated",
+      "runs": [],
+      "quote_found": null,
+      "reviewed_by": null,
+      "name_as_written": "tide smoothing"
+    }
+  ],
+  "author": {
+    "kind": "person-in-field",
+    "tool": null,
+    "model": null,
+    "note": null,
+    "name": "A made-up harbour pilot"
+  },
+  "written": "2026-12-09",
+  "entered": "2026-12-09",
+  "versions": [
+    {
+      "n": 1,
+      "date": "2026-12-09",
+      "author": {
+        "kind": "person-in-field",
+        "tool": null,
+        "model": null,
+        "note": null,
+        "name": "A made-up harbour pilot"
+      },
+      "reason": null
+    }
+  ],
+  "checks": [],
+  "reports": [],
+  "made_up": true
+}

@@ -1,0 +1,47 @@
+{
+  "id": "l-gq2nz2",
+  "slug": "made-up-bells-m3",
+  "claim": "used-in",
+  "method": "m-hrks7k",
+  "field": "f-sxb46g",
+  "problem": "p-vjmpqb",
+  "evidence": [
+    {
+      "source": "s-dd5swv",
+      "where": "Section 1",
+      "quote": null,
+      "support": "stated",
+      "runs": [],
+      "quote_found": null,
+      "reviewed_by": null,
+      "outcome": "not-stated",
+      "uptake": "not-stated"
+    }
+  ],
+  "author": {
+    "kind": "ai-run",
+    "tool": "Claude",
+    "model": null,
+    "note": "made up for a test",
+    "name": null
+  },
+  "written": "2026-12-09",
+  "entered": "2026-12-09",
+  "versions": [
+    {
+      "n": 1,
+      "date": "2026-12-09",
+      "author": {
+        "kind": "ai-run",
+        "tool": "Claude",
+        "model": null,
+        "note": "made up for a test",
+        "name": null
+      },
+      "reason": null
+    }
+  ],
+  "checks": [],
+  "reports": [],
+  "made_up": true
+}

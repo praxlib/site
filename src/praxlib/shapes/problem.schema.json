@@ -62,6 +62,22 @@
     },
     "placed_by": {
       "type": "array"
+    },
+    "replaced_by": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^p-[23456789abcdefghjkmnpqrstvwxyz]{6}$"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The id of the record this one was merged into. Reserved: nothing sets it yet."
+    },
+    "made_up": {
+      "type": "boolean",
+      "description": "true marks a record made up for a test."
     }
   }
 }

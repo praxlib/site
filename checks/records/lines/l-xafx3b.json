@@ -1,0 +1,79 @@
+{
+  "id": "l-xafx3b",
+  "slug": "made-up-running-average-used-harbour",
+  "claim": "used-in",
+  "method": "m-ep3ztv",
+  "field": "f-7rxe36",
+  "problem": "p-kzjm2k",
+  "evidence": [
+    {
+      "source": "s-fdh6a5",
+      "where": "Section 5",
+      "quote": null,
+      "support": "stated",
+      "runs": [],
+      "quote_found": null,
+      "reviewed_by": null,
+      "outcome": "works",
+      "uptake": "common"
+    }
+  ],
+  "author": {
+    "kind": "ai-run",
+    "tool": "Claude",
+    "model": null,
+    "note": "made up for a test",
+    "name": null
+  },
+  "written": "2026-12-01",
+  "entered": "2026-12-01",
+  "versions": [
+    {
+      "n": 1,
+      "date": "2026-12-01",
+      "author": {
+        "kind": "ai-run",
+        "tool": "Claude",
+        "model": null,
+        "note": "made up for a test",
+        "name": null
+      },
+      "reason": null,
+      "was": {
+        "claim": "used-in",
+        "method": "m-ep3ztv",
+        "field": "f-7rxe36",
+        "problem": "p-kzjm2k",
+        "evidence": [
+          {
+            "source": "s-yn6vkf",
+            "where": "Section 9",
+            "quote": null,
+            "support": "stated",
+            "runs": [],
+            "quote_found": null,
+            "reviewed_by": null,
+            "outcome": "works",
+            "uptake": "some"
+          }
+        ],
+        "made_up": true
+      }
+    },
+    {
+      "n": 2,
+      "date": "2026-12-09",
+      "author": {
+        "kind": "ai-run",
+        "tool": "Claude",
+        "model": null,
+        "note": "made up for a test",
+        "name": null
+      },
+      "reason": "The first source did not say this. A later source does."
+    }
+  ],
+  "checks": [],
+  "reports": [],
+  "made_up": true
+}

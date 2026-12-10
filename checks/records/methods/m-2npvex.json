@@ -1,0 +1,13 @@
+{
+  "id": "m-2npvex",
+  "slug": "made-up-tide-smoothing",
+  "symbol": "M1",
+  "level": "method",
+  "prefLabel": "tide smoothing",
+  "definition": "A method made up for a test.",
+  "steps": [],
+  "carried_out_by": "calculation",
+  "exactMatch": [],
+  "replaced_by": null,
+  "made_up": true
+}

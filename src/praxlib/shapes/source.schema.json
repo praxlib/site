@@ -45,6 +45,10 @@
     "link": {
       "type": "string",
       "pattern": "^https?://"
+    },
+    "made_up": {
+      "type": "boolean",
+      "description": "true marks a record made up for a test."
     }
   }
 }

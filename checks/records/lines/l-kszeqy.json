@@ -1,0 +1,46 @@
+{
+  "id": "l-kszeqy",
+  "slug": "made-up-tide-smoothing-explained-orchard",
+  "claim": "explained-in",
+  "method": "m-2npvex",
+  "source": "s-ds75cf",
+  "name": "ripple averaging",
+  "field": "f-yfhng4",
+  "evidence": [
+    {
+      "source": "s-ds75cf",
+      "where": "Title",
+      "quote": null,
+      "support": "stated",
+      "runs": [],
+      "quote_found": null,
+      "reviewed_by": null
+    }
+  ],
+  "author": {
+    "kind": "ai-run",
+    "tool": "Claude",
+    "model": null,
+    "note": "made up for a test",
+    "name": null
+  },
+  "written": "2026-12-09",
+  "entered": "2026-12-09",
+  "versions": [
+    {
+      "n": 1,
+      "date": "2026-12-09",
+      "author": {
+        "kind": "ai-run",
+        "tool": "Claude",
+        "model": null,
+        "note": "made up for a test",
+        "name": null
+      },
+      "reason": null
+    }
+  ],
+  "checks": [],
+  "reports": [],
+  "made_up": true
+}

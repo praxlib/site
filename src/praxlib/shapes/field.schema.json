@@ -28,6 +28,10 @@
       "type": "string",
       "pattern": "^f-[23456789abcdefghjkmnpqrstvwxyz]{6}$",
       "description": "The wider field this one sits in."
+    },
+    "made_up": {
+      "type": "boolean",
+      "description": "true marks a record made up for a test."
     }
   }
 }

@@ -1,0 +1,84 @@
+{
+  "id": "l-rcezff",
+  "slug": "made-up-bell-counting-used-bell",
+  "claim": "used-in",
+  "method": "m-7hc4jb",
+  "field": "f-sxb46g",
+  "problem": "p-hwn3hk",
+  "evidence": [
+    {
+      "source": "s-dd5swv",
+      "where": "Section 1",
+      "quote": null,
+      "support": "stated",
+      "runs": [],
+      "quote_found": null,
+      "reviewed_by": null,
+      "outcome": "works",
+      "uptake": "common"
+    }
+  ],
+  "author": {
+    "kind": "ai-run",
+    "tool": "Claude",
+    "model": null,
+    "note": "made up for a test",
+    "name": null
+  },
+  "written": "2026-12-09",
+  "entered": "2026-12-09",
+  "versions": [
+    {
+      "n": 1,
+      "date": "2026-12-09",
+      "author": {
+        "kind": "ai-run",
+        "tool": "Claude",
+        "model": null,
+        "note": "made up for a test",
+        "name": null
+      },
+      "reason": null
+    }
+  ],
+  "checks": [
+    {
+      "kind": "ai-runs-agree",
+      "date": "2026-12-09",
+      "by": null,
+      "note": "Made up for a test."
+    },
+    {
+      "kind": "source-words-found",
+      "date": "2026-12-09",
+      "by": null,
+      "note": "Made up for a test."
+    },
+    {
+      "kind": "person-in-field",
+      "date": "2026-12-09",
+      "by": {
+        "kind": "person-in-field",
+        "tool": null,
+        "model": null,
+        "note": null,
+        "name": "A made-up harbour pilot"
+      },
+      "note": "Made up for a test."
+    },
+    {
+      "kind": "kept-after-challenge",
+      "date": "2026-12-09",
+      "by": {
+        "kind": "person-with-ai",
+        "tool": "A made-up AI tool",
+        "model": null,
+        "note": null,
+        "name": "A made-up orchard keeper"
+      },
+      "note": "Made up for a test."
+    }
+  ],
+  "reports": [],
+  "made_up": true
+}

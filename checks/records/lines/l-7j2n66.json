@@ -1,0 +1,53 @@
+{
+  "id": "l-7j2n66",
+  "slug": "made-up-smoothing-used-orchard",
+  "claim": "used-in",
+  "method": "m-926mda",
+  "field": "f-yfhng4",
+  "problem": "p-df98tf",
+  "evidence": [
+    {
+      "source": "s-fdh6a5",
+      "where": "Section 1",
+      "quote": null,
+      "support": "stated",
+      "runs": [],
+      "quote_found": null,
+      "reviewed_by": null,
+      "outcome": "falls-short",
+      "uptake": "one-off"
+    }
+  ],
+  "author": {
+    "kind": "ai-run",
+    "tool": "Claude",
+    "model": null,
+    "note": "made up for a test",
+    "name": null
+  },
+  "written": "2026-12-09",
+  "entered": "2026-12-09",
+  "versions": [
+    {
+      "n": 1,
+      "date": "2026-12-09",
+      "author": {
+        "kind": "ai-run",
+        "tool": "Claude",
+        "model": null,
+        "note": "made up for a test",
+        "name": null
+      },
+      "reason": null
+    }
+  ],
+  "checks": [],
+  "reports": [
+    {
+      "kind": "unclear",
+      "date": "2026-12-09",
+      "reason": "Made up for a test: which harvest is meant is not clear."
+    }
+  ],
+  "made_up": true
+}

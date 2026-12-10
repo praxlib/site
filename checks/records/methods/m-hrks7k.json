@@ -1,0 +1,13 @@
+{
+  "id": "m-hrks7k",
+  "slug": "made-up-quick-bell-sorting",
+  "symbol": "M3",
+  "level": "method",
+  "prefLabel": "quick bell sorting",
+  "definition": "A method made up for a test.",
+  "steps": [],
+  "carried_out_by": "calculation",
+  "exactMatch": [],
+  "replaced_by": null,
+  "made_up": true
+}
