@@ -1,0 +1,364 @@
+"""Helpers for the line page checks, in checks/test_line_page.py.
+
+The site is built once for the test run, from checks/records/, with the command
+section 2 of contracts/slice-1.md names:
+
+    praxlib build <records folder> <out folder> --made-up
+
+run as `python -m praxlib.cli build ...` into a temporary folder. While that
+command does not exist, every check that asks for the site fails and says so.
+
+Pages are read with Python's own html.parser. A part of a page is found only
+the way section 3 of the contract gives: <main data-page data-id>, and elements
+with data-part and the attributes listed for each part.
+"""
+import atexit
+import datetime
+import glob
+import html.parser
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import urllib.parse
+
+import pytest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RECORDS = os.path.join(ROOT, 'checks', 'records')
+
+# The owner's rule in place of the source's words, from section 3 of the contract.
+SOURCE_WORDS_RULE = ("praxlib does not show a source's own words yet. Whether it can is waiting on advice "
+                     "about reusing other people's text. Until then every line names its source and the "
+                     "place in it, so you can check it there.")
+NOTHING_CHECKED = 'Nothing has checked this line yet.'
+
+# The keys of a version's `was` that are not its wording: what it rested on and the test mark.
+NOT_WORDING = {'evidence', 'made_up'}
+
+_built = {}
+
+
+# ---------------------------------------------------------------- the build
+
+def site():
+    """Build the site once for the run and return the out folder, or fail the check saying why."""
+    if 'out' in _built:
+        return _built['out']
+    if 'fault' in _built:
+        pytest.fail(_built['fault'], pytrace=False)
+    out = tempfile.mkdtemp(prefix='praxlib-line-page-')
+    atexit.register(shutil.rmtree, out, True)
+    command = [sys.executable, '-m', 'praxlib.cli', 'build', RECORDS, out, '--made-up']
+    env = dict(os.environ)
+    env['PYTHONPATH'] = os.path.join(ROOT, 'src') + (os.pathsep + env['PYTHONPATH'] if env.get('PYTHONPATH') else '')
+    try:
+        run = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True, timeout=900)
+    except subprocess.TimeoutExpired:
+        _built['fault'] = 'The build did not finish in 15 minutes: ' + ' '.join(command[1:])
+        pytest.fail(_built['fault'], pytrace=False)
+    said = (run.stdout + run.stderr).strip()
+    if run.returncode != 0:
+        if 'praxlib build' not in said and ('praxlib check' in said or 'No module named' in said):
+            why = 'The build command does not exist yet: `praxlib build` is not a praxlib command.'
+        else:
+            why = 'The build failed.'
+        last = said.splitlines()[-3:] or ['no output']
+        _built['fault'] = (why + ' `python -m praxlib.cli build checks/records <out> --made-up` ended with '
+                           + str(run.returncode) + '. It said: ' + ' | '.join(last))
+        pytest.fail(_built['fault'], pytrace=False)
+    if not os.path.exists(os.path.join(out, 'index.html')):
+        _built['fault'] = 'The build ended with 0 but wrote no index.html into the out folder.'
+        pytest.fail(_built['fault'], pytrace=False)
+    _built['out'] = out
+    return out
+
+
+# ---------------------------------------------------------------- the records
+
+def _load(kind):
+    found = {}
+    for path in sorted(glob.glob(os.path.join(RECORDS, kind, '*.json'))):
+        with open(path, encoding='utf-8') as f:
+            record = json.load(f)
+        found[record['id']] = record
+    return found
+
+
+LINES = _load('lines')
+SOURCES = _load('sources')
+
+LINK_CLAIMS = ('broader', 'built-on', 'variant-of', 'agrees-with')
+
+
+def lines(*claims):
+    """The test set's lines, in id order, of the given claims or all."""
+    return [l for l in LINES.values() if not claims or l['claim'] in claims]
+
+
+def changed_lines():
+    return [l for l in LINES.values() if len(l['versions']) > 1]
+
+
+def version_state(line, n):
+    """The line as it stood at version n: the version's `was`, or the line itself for the last."""
+    v = line['versions'][n - 1]
+    return v['was'] if n < len(line['versions']) else line
+
+
+# A `was` holds every key of the line except these (section 1 of the contract).
+NOT_IN_WAS = {'id', 'slug', 'author', 'written', 'entered', 'versions', 'checks', 'reports'}
+
+
+def wording(state):
+    """What a line says at one version, leaving out what it rested on: two versions that differ here say different things."""
+    return {k: v for k, v in state.items() if k not in NOT_IN_WAS and k not in NOT_WORDING}
+
+
+# ---------------------------------------------------------------- reading a page
+
+VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
+
+
+class Node:
+    def __init__(self, tag, attrs, parent):
+        self.tag = tag
+        self.attrs = {k: (v if v is not None else '') for k, v in attrs}
+        self.parent = parent
+        self.children = []
+
+    def iter(self):
+        for c in self.children:
+            if isinstance(c, Node):
+                yield c
+                yield from c.iter()
+
+    def text(self):
+        bits = []
+        for c in self.children:
+            bits.append(c.text() if isinstance(c, Node) else c)
+        return ' '.join(' '.join(bits).split())
+
+    def inside(self, part):
+        """Whether this node sits inside an element whose data-part is `part`."""
+        p = self.parent
+        while p is not None:
+            if p.attrs.get('data-part') == part:
+                return True
+            p = p.parent
+        return False
+
+    def parts(self, name, outside=()):
+        """The parts called `name` below this node, leaving out any inside a part named in `outside`."""
+        return [n for n in self.iter()
+                if n.attrs.get('data-part') == name and not any(n.inside(o) for o in outside)]
+
+    def describe(self):
+        return '<' + self.tag + ''.join(' %s="%s"' % kv for kv in self.attrs.items()) + '>'
+
+
+class _Parser(html.parser.HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.root = Node('#document', [], None)
+        self.at = self.root
+
+    def handle_starttag(self, tag, attrs):
+        node = Node(tag, attrs, self.at)
+        self.at.children.append(node)
+        if tag not in VOID:
+            self.at = node
+
+    def handle_startendtag(self, tag, attrs):
+        self.at.children.append(Node(tag, attrs, self.at))
+
+    def handle_endtag(self, tag):
+        p = self.at
+        while p is not None and p.tag != tag:
+            p = p.parent
+        if p is not None and p.parent is not None:
+            self.at = p.parent
+
+    def handle_data(self, data):
+        self.at.children.append(data)
+
+
+def page(address):
+    """Parse the built page at an address such as /l/l-abc234/ and return its <main>."""
+    path = os.path.join(site(), *[p for p in address.strip('/').split('/') if p], 'index.html')
+    assert os.path.exists(path), 'The build wrote no page for ' + address + ' (looked for ' + path + ')'
+    with open(path, encoding='utf-8') as f:
+        parser = _Parser()
+        parser.feed(f.read())
+        parser.close()
+    mains = [n for n in parser.root.iter() if n.tag == 'main' and 'data-page' in n.attrs]
+    assert len(mains) == 1, address + ' should have one <main data-page data-id>; it has ' + str(len(mains))
+    main = mains[0]
+    main.address = address
+    return main
+
+
+def line_page(line):
+    main = page('/l/' + line['id'] + '/')
+    assert main.attrs.get('data-page') == 'line', main.address + ': data-page should be "line", not ' + repr(main.attrs.get('data-page'))
+    assert main.attrs.get('data-id') == line['id'], main.address + ': data-id should be ' + line['id'] + ', not ' + repr(main.attrs.get('data-id'))
+    return main
+
+
+def version_page(line, n):
+    main = page('/l/' + line['id'] + '/v/' + str(n) + '/')
+    assert main.attrs.get('data-page') == 'version', main.address + ': data-page should be "version", not ' + repr(main.attrs.get('data-page'))
+    return main
+
+
+def norm(text):
+    return ' '.join(text.replace('’', "'").replace('‘', "'").split())
+
+
+def hrefs(node, base):
+    """Every link below `node`, resolved against the page address `base`."""
+    out = []
+    for a in node.iter():
+        if a.tag == 'a' and a.attrs.get('href'):
+            out.append(urllib.parse.urljoin('https://praxlib.invalid' + base, a.attrs['href']))
+    return out
+
+
+def links_to(node, base, address):
+    """Whether `node` holds a link to a site address such as /l/l-abc234/."""
+    for url in hrefs(node, base):
+        parts = urllib.parse.urlsplit(url)
+        if parts.netloc != 'praxlib.invalid':
+            continue
+        path = re.sub(r'index\.html$', '', parts.path)
+        if not path.endswith('/'):
+            path += '/'
+        if path == address:
+            return True
+    return False
+
+
+def links_out(node, base, url):
+    want = url.rstrip('/')
+    return any(u.rstrip('/') == want for u in hrefs(node, base))
+
+
+# ---------------------------------------------------------------- what a part must show
+
+MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
+          'September', 'October', 'November', 'December']
+
+
+def shows_date(node, iso):
+    """Whether `node` holds a <time> for the date `iso`, by its datetime or its words."""
+    d = datetime.date.fromisoformat(iso)
+    spoken = (iso, '%d %s %d' % (d.day, MONTHS[d.month - 1], d.year))
+    for t in node.iter():
+        if t.tag != 'time':
+            continue
+        if t.attrs.get('datetime', '').startswith(iso) or any(s in t.text() for s in spoken):
+            return True
+    return False
+
+
+def author_words(author):
+    """The words section 3 of the contract gives for an author."""
+    def given(v):
+        return v if v else 'not recorded'
+    if author['kind'] == 'ai-run':
+        model = 'Model: ' + author['model'] + '.' if author['model'] else 'Model not recorded.'
+        note = (', ' + author['note']) if author['note'] else ''
+        return 'AI run: ' + given(author['tool']) + note + '. ' + model
+    if author['kind'] == 'person-in-field':
+        return 'A person in the field: ' + given(author['name']) + '.'
+    return 'A person with AI: ' + given(author['name']) + ', using ' + given(author['tool']) + '.'
+
+
+def assert_author(node, author, where, outside=()):
+    found = node.parts('author', outside)
+    assert found, where + ': no author part'
+    assert any(a.attrs.get('data-kind') == author['kind'] for a in found), (
+        where + ': no author part with data-kind="' + author['kind'] + '"; found ' + str([a.describe() for a in found]))
+    words = author_words(author)
+    assert any(words in norm(a.text()) for a in found), (
+        where + ': the author should read "' + words + '"; it reads ' + str([a.text() for a in found]))
+
+
+def assert_written(node, line, where):
+    found = node.parts('written', ('version', 'replaced'))
+    assert found, where + ': no written part'
+    assert any(shows_date(w, line['written']) for w in found), (
+        where + ': the written part has no <time> for ' + line['written'] + '; it reads ' + str([w.text() for w in found]))
+
+
+def assert_sources(node, evidence, where, outside=()):
+    """Each source of `evidence` is a source part with its id, a link to it and the place in it."""
+    found = node.parts('source', outside)
+    assert found, where + ': no source part'
+    for e in evidence:
+        source = SOURCES[e['source']]
+        mine = [s for s in found if s.attrs.get('data-source') == e['source']]
+        assert mine, where + ': no source part with data-source="' + e['source'] + '"; found ' + str([s.describe() for s in found])
+        if source.get('link'):
+            assert any(links_out(s, node_address(node), source['link']) for s in mine), (
+                where + ': the source part for ' + e['source'] + ' holds no link to ' + source['link'])
+        assert any(norm(e['where']) in norm(s.text()) for s in mine), (
+            where + ': the source part for ' + e['source'] + ' does not show where in it: "' + e['where'] + '"; it reads '
+            + str([s.text() for s in mine]))
+
+
+def node_address(node):
+    while node.parent is not None and not hasattr(node, 'address'):
+        node = node.parent
+    return getattr(node, 'address', '/')
+
+
+def assert_reports(node, line, where):
+    holders = node.parts('reports', ('version', 'replaced'))
+    assert holders, where + ': no reports part'
+    reports = holders[0].parts('report')
+    if line['reports']:
+        assert sorted(r.attrs.get('data-kind') for r in reports) == sorted(r['kind'] for r in line['reports']), (
+            where + ': the reports part should hold a report for each of ' + str([r['kind'] for r in line['reports']])
+            + '; it holds ' + str([r.describe() for r in reports]))
+        assert all(r.text() for r in reports), where + ': a report part shows nothing'
+    else:
+        assert not reports, where + ': the line has no reports, but the page shows ' + str([r.describe() for r in reports])
+        none = holders[0].parts('none')
+        assert none and none[0].text(), where + ': a line with no reports should hold a none part with words, saying reporting is not open yet'
+
+
+def assert_checked(node, line, where):
+    holders = node.parts('checked', ('version', 'replaced'))
+    assert holders, where + ': no checked part'
+    checks = holders[0].parts('check')
+    if line['checks']:
+        assert sorted(c.attrs.get('data-kind') for c in checks) == sorted(c['kind'] for c in line['checks']), (
+            where + ': the checked part should hold a check for each of ' + str([c['kind'] for c in line['checks']])
+            + '; it holds ' + str([c.describe() for c in checks]))
+    else:
+        assert not checks, where + ': nothing has checked the line, but the page shows ' + str([c.describe() for c in checks])
+        none = holders[0].parts('none')
+        assert none, where + ': a line with no checks should hold a none part in its checked part'
+        assert NOTHING_CHECKED in norm(holders[0].text()), (
+            where + ': a line\'s own page should say "' + NOTHING_CHECKED + '"; it reads ' + repr(holders[0].text()))
+
+
+def statement(node, where):
+    found = node.parts('statement', ('version', 'replaced'))
+    assert len(found) == 1 and found[0].text(), where + ': there should be one statement part with words; found ' + str(len(found))
+    return norm(found[0].text())
+
+
+def version_parts(node, line, where):
+    """The version parts of a line or version page, by number. Each version must be there once."""
+    found = {}
+    for v in node.parts('version'):
+        found.setdefault(v.attrs.get('data-n'), []).append(v)
+    want = [str(v['n']) for v in line['versions']]
+    assert sorted(found) == sorted(want) and all(len(found[n]) == 1 for n in want), (
+        where + ': there should be one version part for each of ' + str(want) + '; found ' + str({k: len(v) for k, v in found.items()}))
+    return {int(n): found[n][0] for n in want}
