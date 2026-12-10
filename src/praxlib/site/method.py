@@ -13,24 +13,6 @@ from . import addresses, layout, rules
 
 KIND = 'method'
 
-# The words for each outcome a source records for a use
-OUTCOME_WORDS = {
-    'works': 'works',
-    'works-within-limits': 'works within limits',
-    'falls-short': 'falls short',
-    'not-stated': 'the source does not say how well it works',
-}
-
-# The same, said of one source among several
-OUTCOME_SAYS = {
-    'works': 'says it works',
-    'works-within-limits': 'says it works within limits',
-    'falls-short': 'says it falls short',
-    'not-stated': 'does not say how well it works',
-}
-
-ORDINALS = ('first', 'second', 'third', 'fourth', 'fifth', 'sixth')
-
 # The heading over each group of links: (kind, this method is the line's `method`)
 LINK_HEADINGS = (
     (('broader', True), 'A special case of'),
@@ -43,12 +25,16 @@ LINK_HEADINGS = (
     (('agrees-with', False), 'Gives the same result'),
 )
 
+# Whether anyone is recorded getting the narrower method's answer by way of the
+# broader one. "Not looked for yet" and "looked for, and none found" stay apart.
 DONE_THIS_WAY = {
-    'yes': 'yes',
-    'no': 'no',
-    'none-found': 'looked for, and none found',
-    'not-looked': 'not looked for yet',
+    'yes': 'Someone is recorded working out {narrow} by way of {broad}.',
+    'no': 'The source says {narrow} is not worked out by way of {broad}.',
+    'none-found': 'Does anyone work out {narrow} by way of {broad}? Looked for, and none found.',
+    'not-looked': 'Does anyone work out {narrow} by way of {broad}? Not looked for yet.',
 }
+
+EMPTY_SPOT = 'An empty spot is not a finding: it may only mean that nobody has looked.'
 
 
 def files(site):
@@ -69,7 +55,7 @@ def body(site, address, method_id):
     # "Not checked yet" only where no line on the page has a check (contract, "Words on pages")
     short = not any(l['checks'] for l in shown)
     return (layout.replaced_notice(site, address, method_id)
-            + _top(site, method_id, uses)
+            + _top(site, method_id, uses, shown)
             + _names(site, address, method_id, names, short)
             + _uses(site, address, uses, short)
             + _links(site, address, method_id, links, short)
@@ -78,10 +64,10 @@ def body(site, address, method_id):
 
 # -- the parts ------------------------------------------------------------------
 
-def _top(site, method_id, uses):
+def _top(site, method_id, uses, shown):
     fields = {l.get('field') for l in uses if l.get('field')}
     if not uses:
-        summary = 'No use of it is recorded yet.'
+        summary = 'No use of it is recorded yet. ' + EMPTY_SPOT
     else:
         summary = 'Recorded as used in ' + _count(len(fields), 'field') + '.'
     return ('<section style="gap:14px">\n'
@@ -92,7 +78,8 @@ def _top(site, method_id, uses):
             + '<span class="small muted">' + layout.esc(summary) + '</span>\n'
             '</div>\n</div>\n'
             '<p class="ai">Each statement on this page is a line: one statement about the method, with the source '
-            'it rests on, who wrote it and when. Each line links to its own page, which keeps its earlier wordings.</p>\n'
+            'it rests on, who wrote it and when. Each line links to its own page, which keeps its earlier wordings.'
+            + layout.esc(_who_wrote(shown)) + '</p>\n'
             '</section>\n')
 
 
@@ -111,6 +98,7 @@ def _names(site, address, method_id, names, short):
         out.append('<div class="item"' + layout.attrs(data_part='name', data_line=l['id'], data_field=l.get('field') or '') + '>\n'
                    '<span class="f">' + layout.esc(site.line_name(l)) + '</span>\n'
                    '<span class="chip">' + layout.esc(_field_words(site, l.get('field'))) + '</span>\n'
+                   + _same_as_words(site, method_id, l)
                    + _sources(site, l)
                    + '<dl class="kv small">\n'
                    '<dt>Written by</dt>' + layout.author(l['author'], tag='dd') + '\n'
@@ -126,7 +114,7 @@ def _names(site, address, method_id, names, short):
 def _uses(site, address, uses, short):
     out = ['<section>\n<h2>Where it is used</h2>\n']
     if not uses:
-        out.append('<p class="small">No use of this method is recorded yet.</p>\n')
+        out.append('<p class="small">No use of this method is recorded yet. ' + EMPTY_SPOT + '</p>\n')
     out.append('<div style="display:flex;flex-direction:column">\n')
     for l in uses:
         out.append('<div class="item"' + layout.attrs(data_part='use', data_line=l['id'], data_field=l.get('field') or '',
@@ -145,21 +133,8 @@ def _uses(site, address, uses, short):
 
 
 def _outcome(site, line):
-    evidence = line.get('evidence') or []
-    said = [e.get('outcome') for e in evidence]
-    if not any(said):
-        words = 'the line records none.'
-    elif len(set(said)) == 1 and said[0] == 'not-stated' and len(said) > 1:
-        words = 'the sources do not say how well it works.'
-    elif len(set(said)) == 1:
-        words = OUTCOME_WORDS[said[0]] + '.'
-    else:
-        parts = []
-        for n, o in enumerate(said):
-            which = 'the ' + (ORDINALS[n] if n < len(ORDINALS) else 'next') + ' source '
-            parts.append(which + (OUTCOME_SAYS[o] if o else 'is recorded with no outcome'))
-        words = '; '.join(parts) + '.'
-    return '<span class="small" data-part="outcome"><strong>Outcome:</strong> ' + layout.esc(words) + '</span>\n'
+    return ('<span class="small" data-part="outcome"><strong>Outcome:</strong> '
+            + layout.esc(layout.outcome_words(site, line)) + '</span>\n')
 
 
 def _limits(line):
@@ -213,8 +188,7 @@ def _link_words(site, k):
         else:
             said.append('This holds only under conditions the line does not record.')
     if kind == 'broader' and l.get('done_this_way') in DONE_THIS_WAY:
-        said.append('Whether anyone is recorded working out ' + site.label(l['method']) + ' as a case of '
-                    + site.label(l['broader']) + ': ' + DONE_THIS_WAY[l['done_this_way']] + '.')
+        said.append(DONE_THIS_WAY[l['done_this_way']].format(narrow=site.label(l['method']), broad=site.label(l['broader'])))
     return ' '.join(said) or 'The line records nothing more about this link.'
 
 
@@ -222,7 +196,7 @@ def _explained(site, address, explained, short):
     out = ['<section>\n<h2>Explained elsewhere</h2>\n']
     for l in explained:
         s = site.source(l['source'])
-        title = s['authors'] + ' (' + str(s['year']) + '). ' + s['title']
+        title = layout.source_title(site, l['source'])
         if l.get('name') and l.get('field'):
             calls = 'Calls it “' + l['name'] + '”, the name used in ' + site.label(l['field']) + '.'
         elif l.get('name'):
@@ -246,6 +220,36 @@ def _explained(site, address, explained, short):
     out.append(layout.method_refusals(address))
     out.append('</section>\n')
     return ''.join(out)
+
+
+def _who_wrote(shown):
+    """What is true of who wrote the lines on the page, and whether any has been
+    checked, worked out from the lines themselves."""
+    if not shown:
+        return ''
+    kinds = {l['author']['kind'] for l in shown}
+    checked = sum(1 for l in shown if l['checks'])
+    if kinds == {'ai-run'}:
+        who = ' Every line on this page was written by an AI run.'
+    elif 'ai-run' in kinds:
+        who = ' Some lines on this page were written by an AI run, and some by people.'
+    else:
+        who = ' Every line on this page was written by a person.'
+    if checked == 0:
+        state = ' Nothing has checked any of them yet.'
+    elif checked == len(shown):
+        state = ' Each of them has been checked; each says how.'
+    else:
+        state = ' Some of them have been checked and some not; each says which.'
+    return who + state
+
+
+def _same_as_words(site, method_id, line):
+    """On a same-as line, a few words saying what it records."""
+    if line['claim'] != 'same-as':
+        return ''
+    return ('<span class="small">This line records “' + layout.esc(line.get('other')) + '” and “'
+            + layout.esc(site.label(method_id)) + '” as two names of the same method.</span>\n')
 
 
 # -- small pieces ---------------------------------------------------------------
