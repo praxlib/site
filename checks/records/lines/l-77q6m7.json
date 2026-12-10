@@ -1,0 +1,114 @@
+{
+  "id": "l-77q6m7",
+  "slug": "made-up-running-average-used-with-tide-smoothing",
+  "claim": "used-with",
+  "method": "m-ep3ztv",
+  "with": [
+    "m-2npvex"
+  ],
+  "problem": "p-kzjm2k",
+  "field": "f-7rxe36",
+  "evidence": [
+    {
+      "source": "s-yn6vkf",
+      "where": "Section 7",
+      "quote": null,
+      "support": "stated",
+      "runs": [],
+      "quote_found": null,
+      "reviewed_by": null
+    }
+  ],
+  "author": {
+    "kind": "ai-run",
+    "tool": "Claude",
+    "model": null,
+    "note": "made up for a test",
+    "name": null
+  },
+  "written": "2026-11-10",
+  "entered": "2026-11-10",
+  "versions": [
+    {
+      "n": 1,
+      "date": "2026-11-10",
+      "author": {
+        "kind": "ai-run",
+        "tool": "Claude",
+        "model": null,
+        "note": "made up for a test",
+        "name": null
+      },
+      "reason": null,
+      "was": {
+        "claim": "used-with",
+        "method": "m-ep3ztv",
+        "with": [
+          "m-926mda"
+        ],
+        "problem": "p-jymb29",
+        "field": "f-7rxe36",
+        "evidence": [
+          {
+            "source": "s-dd5swv",
+            "where": "Section 2",
+            "quote": null,
+            "support": "stated",
+            "runs": [],
+            "quote_found": null,
+            "reviewed_by": null
+          }
+        ],
+        "made_up": true
+      }
+    },
+    {
+      "n": 2,
+      "date": "2026-11-20",
+      "author": {
+        "kind": "person-with-ai",
+        "tool": "A made-up AI tool",
+        "model": null,
+        "note": null,
+        "name": "A made-up harbour clerk"
+      },
+      "reason": "Made up for a test: the first wording named the wrong partner method.",
+      "was": {
+        "claim": "used-with",
+        "method": "m-ep3ztv",
+        "with": [
+          "m-2npvex"
+        ],
+        "problem": "p-jymb29",
+        "field": "f-7rxe36",
+        "evidence": [
+          {
+            "source": "s-fdh6a5",
+            "where": "Section 6",
+            "quote": null,
+            "support": "stated",
+            "runs": [],
+            "quote_found": null,
+            "reviewed_by": null
+          }
+        ],
+        "made_up": true
+      }
+    },
+    {
+      "n": 3,
+      "date": "2026-12-05",
+      "author": {
+        "kind": "person-in-field",
+        "tool": null,
+        "model": null,
+        "note": null,
+        "name": "A made-up tide watcher"
+      },
+      "reason": "Made up for a test: the source names a broader problem, at another place."
+    }
+  ],
+  "checks": [],
+  "reports": [],
+  "made_up": true
+}

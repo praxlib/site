@@ -11,7 +11,7 @@ A check carries a need's id in its name. The check for P1-N01 is a test
 function in checks/ whose name starts test_P1_N01. A need passes when every
 check that carries its id passes.
 
-The command ends with 0 only when every must-have passes.
+The command ends with 0 only when every must-have passes, with 1 when one does not, and with 2 when the checks could not all be run.
 """
 import json
 import os
@@ -96,8 +96,19 @@ def main(argv):
     musts = sum(tally.values())
     print()
     print('Must-haves: ' + str(musts) + '. ' + '. '.join(k.capitalize() + ': ' + str(v) for k, v in sorted(tally.items())) + '.')
+    if trouble:
+        # 2 says the report itself is not to be trusted, which is worse than a check that fails
+        return 2
     return 0 if tally.get('pass', 0) == musts else 1
 
 
 if __name__ == '__main__':
-    sys.exit(main(sys.argv[1:]))
+    try:
+        code = main(sys.argv[1:])
+    except Exception:
+        # a fault in this script must not read as "a must-have fails", which ends with 1
+        import traceback
+        traceback.print_exc()
+        print('THE GATE REPORT COULD NOT BE MADE.')
+        code = 2
+    sys.exit(code)
