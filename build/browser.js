@@ -1,19 +1,21 @@
 // Drive the catalogue site in a real browser at phone size.
 //   node browser.js open <page>            e.g. open home | open m-sum-product
+// Run `npm install` and `npx playwright install chromium` in this folder first.
 //   node browser.js search "<words>"       types the words into the search box on the start page and submits
 // Prints what a visitor would see as text, then every link on the page, and saves a picture of the page.
 const path = require('path');
 const fs = require('fs');
-const { chromium } = require('/opt/npm-tools/node_modules/playwright');
-const SITE = 'file://' + path.resolve(__dirname, '../site/index.html');
+const { chromium } = require('playwright');
+// the built page: out/index.html, or the file named in PRAXLIB_PAGE
+const SITE = require('url').pathToFileURL(path.resolve(process.env.PRAXLIB_PAGE || path.join(__dirname, '../out/index.html'))).href;
 const FONT = path.resolve(__dirname, 'node_modules/@fontsource/atkinson-hyperlegible-next/files');
-const SHOTS = path.resolve(__dirname, '../shots');
+const SHOTS = path.resolve(__dirname, '../out/shots');
 
 (async () => {
   const [cmd, arg] = process.argv.slice(2);
   if (!cmd || !arg) { console.log('usage: node browser.js open <page> | search "<words>"'); process.exit(1); }
   fs.mkdirSync(SHOTS, { recursive: true });
-  const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+  const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
   const errors = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
@@ -60,4 +62,6 @@ const SHOTS = path.resolve(__dirname, '../shots');
   console.log('\n----- LINKS YOU COULD TAP -----\n' + info.links.join('\n'));
   if (errors.length) console.log('\n----- PAGE ERRORS -----\n' + errors.join('\n'));
   await browser.close();
+  // a page that reports an error has failed
+  if (errors.length) process.exit(1);
 })().catch(e => { console.error('BROWSER FAILED: ' + e.message); process.exit(1); });
