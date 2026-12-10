@@ -244,24 +244,26 @@ def resolve(href, from_address):
     return 'page', path
 
 
-def useful_links(element, from_address):
-    """The links in an element that go to a page the build wrote, other than the page it is on, or outside the site."""
-    good = []
-    here = urlsplit(from_address).path.rstrip('/')
-    for href in element.links():
-        kind, where = resolve(href, from_address)
-        if kind == 'outside':
-            good.append(href)
-        elif kind == 'page' and where.rstrip('/') != here:
-            name = file_for(where if where.endswith('/') or '.' in where.rsplit('/', 1)[-1] else where + '/')
-            if os.path.isfile(name):
-                good.append(href)
-    return good
+def _page_path(where):
+    """A page address with any index.html dropped and no / at the end, so /not, /not/ and /not/index.html are one."""
+    if where.endswith('/index.html'):
+        where = where[:-len('index.html')]
+    return where.rstrip('/') or '/'
 
 
-# The refusals, as the contract's table gives them (section 3, "What it refuses")
+def is_useful(href, from_address):
+    """Whether a link goes to a page the build wrote, other than the page it is on, or outside the site."""
+    kind, where = resolve(href, from_address)
+    if kind == 'outside':
+        return True
+    if kind != 'page' or _page_path(where) == _page_path(urlsplit(from_address).path):
+        return False
+    return os.path.isfile(file_for(_page_path(where) + '/' if '.' not in where.rsplit('/', 1)[-1] else where))
 
-# What praxlib does not do, for each data-refusal, word for word from the table.
+
+# The refusals, as the contract fixes them (section 3)
+
+# On /not/: what praxlib does not do, for each data-refusal, word for word from the table in "What it refuses".
 REFUSALS = {
     'explains': 'write explanations of methods. It links to them, and takes a link in place of one',
     'judges': 'say whether a method suits a case, or whether a candidate is worth pursuing. It shows recorded uses, reasons and checks',
@@ -271,33 +273,48 @@ REFUSALS = {
     'covers': 'show all new work in a field, only what is recorded here',
 }
 
+# On a method page: the words of the two refusals, as the owner saw them in the drawings, word for word from the
+# method page's table.
+METHOD_REFUSALS = {
+    'explains': 'praxlib does not explain how a method works. It links to places that do.',
+    'judges': 'praxlib does not say whether a method will work for your problem.',
+}
+
 
 def sentence(kind):
-    """The sentence a refusal of this kind on /not/ holds: "praxlib does not " and the table's text, with a full stop."""
+    """The words of a refusal of this kind on /not/: "praxlib does not ", the table's text, and a full stop."""
     return 'praxlib does not ' + REFUSALS[kind] + '.'
 
 
-def is_sentence(text, kind):
-    """Whether a refusal's words are its sentence and nothing else.
+def check_refusal(main, kind, address, want):
+    """The one refusal part of this kind on a page, after checking it is shown and its words are `want` and nothing else.
 
-    `text` has its runs of white space folded to one space already. Nothing else is loosened: capitals,
-    stops and commas must be as the table gives them.
+    Its words are read with every run of white space folded to one space. Nothing else is loosened: capitals,
+    stops and commas must be as the contract gives them.
     """
-    return text == sentence(kind)
-
-
-def check_refusal(main, kind, address):
-    """The one refusal part of this kind on a page, after checking it is shown and its words are its sentence."""
     found = main.parts('refusal', data_refusal=kind)
     assert len(found) == 1, address + ' should hold one refusal part with data-refusal="' + kind + '"; it holds ' + str(len(found)) + '.'
     refusal = found[0]
     why = hidden_between(refusal, main)
     assert not why, 'The "' + kind + '" refusal on ' + address + ' is not shown: ' + why + '.'
     text = refusal.text()
-    assert is_sentence(text, kind), (
-        'The words of the "' + kind + '" refusal on ' + address + " should be its sentence from the contract's table "
-        'and nothing else: ' + repr(sentence(kind)) + '. Its shown words: ' + repr(text))
+    assert text == want, (
+        'The words of the "' + kind + '" refusal on ' + address + " should be exactly the contract's words, "
+        'with nothing added: ' + repr(want) + '. Its shown words: ' + repr(text))
     return refusal
+
+
+def _is_run_of_words(part, whole):
+    """Whether `part` is one or more whole words of `whole`, in a row; a stop or comma after the last may be left out."""
+    if not part:
+        return False
+    start = whole.find(part)
+    while start != -1:
+        end = start + len(part)
+        if (start == 0 or whole[start - 1] == ' ') and (end == len(whole) or whole[end] in ' .,'):
+            return True
+        start = whole.find(part, start + 1)
+    return False
 
 
 # Reading records
@@ -314,26 +331,45 @@ def by_id(kind):
     return {r['id']: r for r in records(kind)}
 
 
-# The refusals on /not/
+# The refusals on /not/ and on a method page
 
 def refusal_on_not(kind):
-    """The one refusal part of this kind on /not/, after checking it is shown, its words are its sentence, and it holds a working link."""
+    """The one refusal part of this kind on /not/, after checking it is shown, its words are its sentence, and it has
+    one link, made of some or all of those words, that goes to a page the build wrote other than /not/, or outside."""
     main = page('/not/')
     assert main.get('data-page') == 'not', '/not/ should be <main data-page="not">; it is data-page="' + str(main.get('data-page')) + '".'
-    refusal = check_refusal(main, kind, '/not/')
-    assert useful_links(refusal, '/not/'), (
-        'The "' + kind + '" refusal on /not/ should point somewhere useful: a shown link to a page the build wrote, '
-        'or outside the site. Its shown links: ' + repr(refusal.links())
-    )
+    want = sentence(kind)
+    refusal = check_refusal(main, kind, '/not/', want)
+    anchors = [a for a in refusal.find_all('a') if a.get('href') and not hidden_between(a, refusal)]
+    assert len(anchors) == 1, (
+        'The "' + kind + '" refusal on /not/ should have one link; it has ' + str(len(anchors)) + ': ' + repr([a.get('href') for a in anchors]))
+    link = anchors[0]
+    assert _is_run_of_words(link.text(), want), (
+        'The link in the "' + kind + '" refusal on /not/ should be made of some or all of its words; its words are ' + repr(link.text()) + '.')
+    assert is_useful(link.get('href'), '/not/'), (
+        'The link in the "' + kind + '" refusal on /not/ should lead to a page the build wrote, other than /not/ itself, '
+        'or outside the site; it leads to ' + repr(link.get('href')) + '.')
     return refusal
 
 
+def method_refusal(method_id, kind):
+    """The one refusal of this kind on a method page, after checking it is shown, its words are the drawings' words,
+    and the page holds a shown link to /not/."""
+    address = '/m/' + method_id + '/'
+    main = page(address)
+    assert main.get('data-page') == 'method', address + ' should be <main data-page="method">.'
+    refusal = check_refusal(main, kind, address, METHOD_REFUSALS[kind])
+    assert links_to_not(main, address), (
+        address + ' should hold a shown link to the /not/ page beside its refusals; its shown links: ' + repr(main.links()))
+    return main, refusal
+
+
 def links_to_not(element, from_address):
-    """Whether the element holds a link to the /not/ page, and the build wrote that page."""
+    """Whether the element holds a shown link to the /not/ page, and the build wrote that page."""
     if not os.path.isfile(file_for('/not/')):
         return False
     for href in element.links():
         kind, where = resolve(href, from_address)
-        if kind == 'page' and where in ('/not', '/not/', '/not/index.html'):
+        if kind == 'page' and _page_path(where) == '/not':
             return True
     return False

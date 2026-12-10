@@ -5,41 +5,33 @@ checks/records (once for the run, see _what_it_refuses.py) and reads the
 `refusal` parts that the slice 1 contract, section 3, places on /not/ and on
 each method page.
 
-The words of each refusal part, on /not/ and on a method page alike, are its
-sentence from the contract's table and nothing else: "praxlib does not " and the
-table's text, with a full stop. Runs of white space fold to one space; nothing
-else is loosened. A refusal must be shown: it and every element around it up to
-<main> must not be hidden by markup, and hidden elements inside it give no words.
-A need tests the refusal the table files it under. On /not/ that refusal also
-holds a shown link that works; on a method page it links to /not/.
+The words of each refusal part are fixed by the contract, with nothing added.
+On /not/ they are its sentence from the table: "praxlib does not ", the table's
+text, and a full stop; and the part has one link, made of some or all of those
+words, to a page the build wrote other than /not/, or outside the site. On a
+method page, the `explains` and `judges` parts hold the words the owner saw in
+the drawings, and the page holds a link to /not/. Runs of white space fold to
+one space; nothing else is loosened. A refusal must be shown: it and every
+element around it up to <main> must not be hidden by markup, and hidden
+elements inside it give no words and no links. A need tests the refusal the
+table files it under.
 """
-from _what_it_refuses import by_id, check_refusal, links_to_not, page, records, refusal_on_not
+from _what_it_refuses import by_id, method_refusal, records, refusal_on_not
 
 
 def _explained_in(method_id):
     return [l for l in records('lines') if l['claim'] == 'explained-in' and l['method'] == method_id]
 
 
-def _method_refusal(method_id, kind):
-    """The one refusal of this kind on a method page, after checking it is shown, its words are its sentence, and it links to /not/."""
-    address = '/m/' + method_id + '/'
-    main = page(address)
-    assert main.get('data-page') == 'method', address + ' should be <main data-page="method">.'
-    refusal = check_refusal(main, kind, address)
-    assert links_to_not(refusal, address), (
-        'The "' + kind + '" refusal on ' + address + ' should hold a shown link to the /not/ page; its shown links: ' + repr(refusal.links()))
-    return main, refusal
-
-
 def test_P1_N14_refuses_to_judge_whether_a_method_suits_a_case():
-    """The "judges" refusal on /not/ and on every method page is its sentence, shown; on /not/ it holds a working link, on a method page a link to /not/."""
+    """The "judges" refusal on /not/ is its sentence with one working link; on every method page it reads "praxlib does not say whether a method will work for your problem.", and the page links to /not/."""
     refusal_on_not('judges')
     for method_id in by_id('methods'):
-        _method_refusal(method_id, 'judges')
+        method_refusal(method_id, 'judges')
 
 
 def test_P1_N17_refuses_to_write_a_how_to_and_shows_outside_links():
-    """The "explains" refusal on /not/ is its sentence with a working link; the method page with two outside explanations shows the same sentence, linking to /not/, and links to each explanation."""
+    """The "explains" refusal on /not/ is its sentence with one working link; the method page with two outside explanations shows its "explains" refusal and a link to /not/, and links to each explanation."""
     refusal_on_not('explains')
     sources = by_id('sources')
     explained = {}
@@ -48,7 +40,7 @@ def test_P1_N17_refuses_to_write_a_how_to_and_shows_outside_links():
             explained.setdefault(line['method'], []).append(line)
     method_id, lines = max(explained.items(), key=lambda kv: len(kv[1]))
     assert len(lines) >= 2, 'The test set should hold a method with two outside explanations.'
-    main, _ = _method_refusal(method_id, 'explains')
+    main, _ = method_refusal(method_id, 'explains')
     address = '/m/' + method_id + '/'
     for line in lines:
         found = main.parts('explanation', data_line=line['id'])
@@ -62,10 +54,10 @@ def test_P1_N17_refuses_to_write_a_how_to_and_shows_outside_links():
 
 
 def test_P2_N06_every_method_page_refuses_to_explain_and_shows_its_outside_links():
-    """The "explains" refusal on /not/ and on every method page is its sentence, shown and linked; each method page shows exactly its recorded outside links, or a no-explanation part."""
+    """The "explains" refusal on /not/ is its sentence with one working link; every method page shows "praxlib does not explain how a method works. It links to places that do." and a link to /not/, and exactly its recorded outside links, or a no-explanation part."""
     refusal_on_not('explains')
     for method_id in by_id('methods'):
-        main, _ = _method_refusal(method_id, 'explains')
+        main, _ = method_refusal(method_id, 'explains')
         address = '/m/' + method_id + '/'
         want = sorted(l['id'] for l in _explained_in(method_id))
         shown = sorted(p.get('data-line') for p in main.parts('explanation'))
@@ -81,22 +73,22 @@ def test_P2_N06_every_method_page_refuses_to_explain_and_shows_its_outside_links
 
 
 def test_P2_N12_refuses_to_rank_names_versions_or_fields():
-    """The "ranks" refusal on /not/ is its sentence and nothing else, "praxlib does not rank names, versions or fields.", and a working link."""
+    """The "ranks" refusal on /not/ is its sentence and nothing else, "praxlib does not rank names, versions or fields.", and one working link made of its words."""
     refusal_on_not('ranks')
 
 
 def test_P3_N15_refuses_to_judge_whether_a_candidate_is_worth_pursuing():
-    """The "judges" refusal on /not/ is its sentence and nothing else, which says praxlib does not say whether a candidate is worth pursuing, and a working link."""
+    """The "judges" refusal on /not/ is its sentence and nothing else, which says praxlib does not say whether a candidate is worth pursuing, and one working link made of its words."""
     refusal_on_not('judges')
 
 
 def test_P4_N18_says_it_shows_only_what_is_recorded_here():
-    """The "covers" refusal on /not/ is its sentence and nothing else: that praxlib does not show all new work in a field, only what is recorded here, and a working link."""
+    """The "covers" refusal on /not/ is its sentence and nothing else: that praxlib does not show all new work in a field, only what is recorded here, and one working link made of its words."""
     refusal_on_not('covers')
 
 
 def test_P7_N08_refuses_to_rate_methods_without_stating_reactions_as_decided():
-    """The "rates" refusal on /not/ is "praxlib does not rate a method as good or bad." and nothing else, with a working link.
+    """The "rates" refusal on /not/ is "praxlib does not rate a method as good or bad." and nothing else, with one working link made of its words.
 
     Reactions on lines rest on ruling 7, which is proposed, and wait for slice 4. Because the refusal's words
     must be its sentence and nothing else, it cannot state them as decided.
@@ -105,15 +97,15 @@ def test_P7_N08_refuses_to_rate_methods_without_stating_reactions_as_decided():
 
 
 def test_P8_N18_refuses_to_write_an_explanation_for_a_reuser():
-    """The "explains" refusal on /not/ is its sentence and nothing else, which says praxlib links to explanations, and a working link."""
+    """The "explains" refusal on /not/ is its sentence and nothing else, which says praxlib links to explanations, and one working link made of its words."""
     refusal_on_not('explains')
 
 
 def test_P9_N20_says_a_dead_explanation_is_replaced_by_a_link_not_written_here():
-    """The "explains" refusal on /not/ is its sentence and nothing else, which says praxlib takes a link in place of an explanation, and a working link."""
+    """The "explains" refusal on /not/ is its sentence and nothing else, which says praxlib takes a link in place of an explanation, and one working link made of its words."""
     refusal_on_not('explains')
 
 
 def test_P10_N14_says_placement_is_not_for_sale():
-    """The "sells" refusal on /not/ is its sentence and nothing else, "praxlib does not sell placement.", and a working link."""
+    """The "sells" refusal on /not/ is its sentence and nothing else, "praxlib does not sell placement.", and one working link made of its words."""
     refusal_on_not('sells')
