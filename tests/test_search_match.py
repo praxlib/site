@@ -364,10 +364,80 @@ def test_when_more_pages_were_found_than_read_it_says_so():
 def test_when_the_page_search_cannot_run_it_says_only_names_were_searched():
     v = view('zebra migration', PAGES, failed=True)
     assert 'Nothing near' not in v['none']['strong']
-    assert 'only names were searched' in v['none']['says']
+    assert v['pagesSearch']['state'] == 'failed' and 'only names were searched' in v['pagesSearch']['says']
     v = view('smoothing', PAGES, failed=True)
-    assert v['found'] and not v['onPages'] and 'only names were searched' in v['failed']
-    assert view('smoothing', PAGES)['failed'] is None
+    assert v['found'] and not v['onPages'] and 'only names were searched' in v['pagesSearch']['says']
+    assert view('smoothing', PAGES)['pagesSearch'] is None
+
+
+# -- how the search of the words on pages stands: searching, arrived, failed --------------------
+
+def test_while_the_page_search_is_still_going_it_says_so_and_nothing_claims_nothing_was_found():
+    for typed in ('zebra migration', 'smoothing', 'the weather'):
+        v = view(typed, PAGES, state='searching')
+        assert v['finished'] is False
+        assert v['none'] is None, typed + ': the none part shows while the search is unfinished'
+        assert v['onPages'] is None
+        assert v['pagesSearch']['state'] == 'searching'
+        assert v['pagesSearch']['says'].startswith('Still searching the words on pages for')
+        assert 'retry' not in v['pagesSearch']
+    # results found by name are there at once
+    assert view('smoothing', PAGES, state='searching')['found']
+
+
+def test_when_the_page_search_arrives_its_results_replace_the_searching_words():
+    v = view('the weather', PAGES, state='done')
+    assert v['finished'] is True and v['pagesSearch'] is None
+    assert [r['id'] for r in v['onPages']['results']] == ['p-3', 'm-2']
+    v = view('zebra migration', PAGES, state='done')
+    assert v['none']['strong'].startswith('Nothing near') and v['pagesSearch'] is None
+
+
+def test_when_the_page_search_fails_after_its_tries_it_says_so_and_offers_to_try_again():
+    v = view('zebra migration', PAGES, state='failed')
+    assert v['finished'] is True
+    assert v['pagesSearch'] == {'state': 'failed', 'heading': 'The words on pages', 'retry': 'Try again',
+                                'says': 'The words on pages could not be searched, so only names were searched.'}
+    assert v['none']['strong'] == 'Nothing was found by name for “zebra migration”.'
+    assert 'does not mean no method exists' in v['none']['says']
+
+
+def test_when_no_word_is_searched_on_pages_there_is_nothing_to_wait_for():
+    v = view('min sum', PAGES, state='searching')
+    assert v['finished'] is True and v['pagesSearch'] is None
+    assert v['none'] and 'Neither word was searched for' in v['none']['says']
+
+
+RETRY = """
+import {withRetries, RETRY_WAITS} from %s;
+const waited = [];
+const sleep = ms => { waited.push(ms); return Promise.resolve(); };
+const failing = n => { let i = 0; return async () => { if (i++ < n) throw new Error('piece ' + i + ' did not load'); return 'answer'; }; };
+const out = {waits: RETRY_WAITS};
+for (const n of [0, 1, 3, RETRY_WAITS.length, RETRY_WAITS.length + 1]) {
+  waited.length = 0;
+  const got = await withRetries(failing(n), sleep);
+  out[n] = {got, waited: [...waited]};
+}
+process.stdout.write(JSON.stringify(out));
+"""
+
+
+def test_a_piece_that_fails_to_load_is_tried_again_after_short_growing_waits():
+    done = subprocess.run([NODE, '--input-type=module', '-e', RETRY % json.dumps(MATCH.as_uri())],
+                          capture_output=True, text=True, encoding='utf-8')
+    assert done.returncode == 0, done.stderr
+    out = json.loads(done.stdout)
+    waits = out['waits']
+    assert len(waits) >= 2 and waits == sorted(waits) and waits[0] < waits[-1] and sum(waits) <= 15000
+    assert out['0'] == {'got': {'ok': True, 'value': 'answer', 'tries': 1}, 'waited': []}
+    assert out['1'] == {'got': {'ok': True, 'value': 'answer', 'tries': 2}, 'waited': waits[:1]}
+    assert out['3']['got']['ok'] is True and out['3']['waited'] == waits[:3]
+    n = str(len(waits))
+    assert out[n]['got']['ok'] is True and out[n]['waited'] == waits
+    failed = out[str(len(waits) + 1)]
+    assert failed['got']['ok'] is False and failed['got']['tries'] == len(waits) + 1 and failed['waited'] == waits
+    assert 'did not load' in failed['got']['error']
 
 
 def test_a_page_found_by_name_or_nearby_is_not_listed_again_under_page_words():

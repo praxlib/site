@@ -5,7 +5,7 @@
 // the deciding is in match.mjs, so that tests can run it; this file only
 // fetches and draws. It sends nothing anywhere: every file it reads is part
 // of the site.
-import {meaningful, quoted, view} from './match.mjs';
+import {meaningful, quoted, view, withRetries} from './match.mjs';
 
 const config = JSON.parse(document.getElementById('search-config').textContent);
 const here = document.querySelector('main[data-page="search"]');
@@ -14,7 +14,6 @@ const box = document.getElementById('q');
 
 const CHIP = {method: 'Method', problem: 'Problem'};
 const PAGEFIND_RESULTS = 50;
-const PAGEFIND_WAIT_MS = 8000;
 
 function el(tag, attrs = {}, ...kids) {
   const e = document.createElement(tag);
@@ -44,13 +43,40 @@ function list(records, results, chip = true) {
   return el('div', {class: 'list'}, ...results.map(r => result(records, r, chip)));
 }
 
-// The pages Pagefind finds for the meaningful words typed, as [{kind, id, content}].
-async function wordsOnPages(typed) {
-  const want = meaningful(typed);
-  if (!want.length) return {pages: []};
+const sleep = ms => new Promise(done => setTimeout(done, ms));
+
+let pagefind = null;
+
+// Pagefind logs a piece of its index that fails to load and carries on, giving
+// fewer results or none. So every fetch of a file in its folder is watched,
+// and a try in which any of them failed counts as a failed try.
+const pagefindFolder = new URL(config.pagefindFolder, location.href).pathname;
+let piecesFailed = 0;
+const fetchFirst = window.fetch.bind(window);
+window.fetch = async (input, init) => {
+  const url = new URL(typeof input === 'string' ? input : input.url, location.href);
+  const watched = url.pathname.startsWith(pagefindFolder);
   try {
-    const pagefind = await import(config.pagefind);
-    await pagefind.options({bundlePath: new URL(config.pagefindFolder, location.href).href});
+    const r = await fetchFirst(input, init);
+    if (watched && !r.ok) piecesFailed++;
+    return r;
+  } catch (e) {
+    if (watched) piecesFailed++;
+    throw e;
+  }
+};
+
+// One try at the pages Pagefind finds for the meaningful words typed, as
+// {pages: [{kind, id, content}], more}. It throws when any piece Pagefind
+// needs could not be fetched, even where Pagefind itself carried on; Pagefind
+// is then unloaded, so that the next try fetches every piece afresh.
+async function wordsOnPages(want) {
+  const failedBefore = piecesFailed;
+  try {
+    if (!pagefind) pagefind = await import(config.pagefind);
+    // noWorker keeps Pagefind's fetches on this page, where they are watched
+    // (Pagefind 1.6.0, pinned in build/package.json, reads it when it starts).
+    await pagefind.options({bundlePath: new URL(config.pagefindFolder, location.href).href, noWorker: true});
     const found = await pagefind.search(want.join(' '));
     const data = await Promise.all(found.results.slice(0, PAGEFIND_RESULTS).map(r => r.data()));
     const pages = [];
@@ -64,14 +90,12 @@ async function wordsOnPages(typed) {
         if (id && !id.includes('/')) pages.push({kind, id, content: d.content || ''});
       }
     }
+    if (piecesFailed > failedBefore) throw new Error('A piece of the index of the words on pages did not load');
     return {pages, more: found.results.length > PAGEFIND_RESULTS};
   } catch (e) {
-    return {pages: [], failed: true};
+    try { if (pagefind) await pagefind.destroy(); } catch (ignored) { /* the next try loads it again */ }
+    throw e;
   }
-}
-
-function withTimeout(promise, ms) {
-  return Promise.race([promise, new Promise(done => setTimeout(() => done({pages: [], failed: true}), ms))]);
 }
 
 async function load(url) {
@@ -80,40 +104,74 @@ async function load(url) {
   return r.json();
 }
 
+// Put on the page what match.mjs decides. The results found by name are drawn
+// once; each time the search of the words on pages moves on, only what follows
+// them is replaced, so that a screen reader hears what changed.
+function drawLater(records, v, typed, slots) {
+  const parts = [];
+  if (v.onPages) {
+    parts.push(el('section', {}, el('h2', {}, v.onPages.heading), el('p', {class: 'small muted'}, v.onPages.says),
+      list(records, v.onPages.results)));
+  }
+  if (v.pagesSearch) {
+    const box = el('section', {class: 'note' + (v.pagesSearch.state === 'searching' ? ' plain' : ''), 'data-search-state': v.pagesSearch.state},
+      el('h2', {}, v.pagesSearch.heading), el('p', {class: 'small'}, v.pagesSearch.says));
+    if (v.pagesSearch.retry) {
+      const again = el('button', {class: 'btn', type: 'button'}, v.pagesSearch.retry);
+      again.addEventListener('click', () => searchPages(typed, slots));
+      box.append(again);
+    }
+    parts.push(box);
+  }
+  if (v.none) parts.push(el('div', {class: 'note', 'data-part': 'none'}, el('strong', {}, v.none.strong), el('span', {}, v.none.says)));
+  if (v.note) parts.push(el('p', {class: 'ai'}, v.note));
+  slots.later.forEach(n => n.remove());
+  slots.later = parts;
+  out.append(...parts);
+  if (v.finished) here.dataset.searched = typed;
+  else delete here.dataset.searched;
+}
+
+// Search the words on pages, trying again a few times when a piece fails to
+// load, and draw each state: still searching, then the answer or the failure.
+async function searchPages(typed, slots) {
+  const {names, records} = slots;
+  drawLater(records, view(typed, names, records, [], {state: 'searching'}), typed, slots);
+  const got = await withRetries(() => wordsOnPages(meaningful(typed)), sleep);
+  const v = got.ok ? view(typed, names, records, got.value.pages, {state: 'done', more: !!got.value.more})
+                   : view(typed, names, records, [], {state: 'failed'});
+  drawLater(records, v, typed, slots);
+}
+
 async function run() {
   const typed = (new URLSearchParams(location.search).get('q') || '').trim();
   box.value = typed;
   if (!typed) return;
   out.hidden = false;
-  out.replaceChildren(el('p', {class: 'small muted', role: 'status'}, 'Searching for ' + quoted(typed) + '…'));
+  const status = el('p', {class: 'small muted', role: 'status'}, 'Searching for ' + quoted(typed) + '…');
+  out.replaceChildren(status);
 
-  let names, records;
-  try {
-    [names, records] = await Promise.all([load(config.names), load(config.records)]);
-  } catch (e) {
+  const loaded = await withRetries(() => Promise.all([load(config.names), load(config.records)]), sleep);
+  if (!loaded.ok) {
     out.replaceChildren(el('div', {class: 'note', role: 'alert'},
       el('strong', {}, 'Search could not start.'),
       el('span', {}, 'The list of names could not be read. Try again in a moment.')));
     return;
   }
-  const onPages = await withTimeout(wordsOnPages(typed), PAGEFIND_WAIT_MS);
-  const v = view(typed, names, records, onPages.pages, {more: !!onPages.more, failed: !!onPages.failed});
-  const parts = [];
+  const [names, records] = loaded.value;
+  // The results found by name, drawn at once.
+  const v = view(typed, names, records, [], {state: 'searching'});
+  const first = [];
   for (const c of v.clashes) {
-    parts.push(el('section', {class: 'note', 'data-part': 'clash'},
+    first.push(el('section', {class: 'note', 'data-part': 'clash'},
       el('h2', {}, c.heading), el('p', {class: 'small'}, c.says), list(records, c.results)));
   }
-  if (v.found) parts.push(el('section', {}, el('h2', {}, v.found.heading), list(records, v.found.results)));
-  if (v.nearby) parts.push(el('section', {'data-part': 'nearby'}, el('h2', {}, v.nearby.heading), list(records, v.nearby.results, false)));
-  if (v.onPages) {
-    parts.push(el('section', {}, el('h2', {}, v.onPages.heading), el('p', {class: 'small muted'}, v.onPages.says),
-      list(records, v.onPages.results)));
-  }
-  if (v.none) parts.push(el('div', {class: 'note', 'data-part': 'none'}, el('strong', {}, v.none.strong), el('span', {}, v.none.says)));
-  if (v.failed) parts.push(el('p', {class: 'small muted'}, v.failed));
-  if (v.note) parts.push(el('p', {class: 'ai'}, v.note));
-  out.replaceChildren(...parts);
-  here.dataset.searched = typed;
+  if (v.found) first.push(el('section', {}, el('h2', {}, v.found.heading), list(records, v.found.results)));
+  if (v.nearby) first.push(el('section', {'data-part': 'nearby'}, el('h2', {}, v.nearby.heading), list(records, v.nearby.results, false)));
+  out.replaceChildren(...first);
+  const slots = {names, records, later: []};
+  if (meaningful(typed).length) await searchPages(typed, slots);
+  else drawLater(records, view(typed, names, records, [], {state: 'done'}), typed, slots);
 }
 
 run();

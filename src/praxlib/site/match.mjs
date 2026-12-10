@@ -316,11 +316,31 @@ export function linesNote(summary) {
   return out.join(' ');
 }
 
+// The words of the part that says how the search of the words on pages
+// stands, while it is not done: still searching, or failed after its tries.
+// Null when it is done, or when no word typed is searched on pages.
+export function pagesSearch(typed, state) {
+  const want = meaningful(typed);
+  if (!want.length || state === 'done') return null;
+  if (state === 'searching') {
+    return {state, heading: 'The words on pages',
+            says: 'Still searching the words on pages for ' + joined(want.map(quoted)) + '. What it finds will appear here '
+              + 'when it is done. On a slow connection this can take a while.'};
+  }
+  return {state: 'failed', heading: 'The words on pages', retry: 'Try again',
+          says: 'The words on pages could not be searched, so only names were searched.'};
+}
+
 // Everything the search page shows for the words typed, in order, as plain
 // data; search.mjs only puts it on the page. `pages` is what the search tool
-// found among the words on pages, [{kind, id, content}]; `more` is true when
-// it found more than were read, and `failed` when it could not run.
-export function view(typed, names, records, pages = [], {more = false, failed = false} = {}) {
+// found among the words on pages, [{kind, id, content}]. `state` is how that
+// search stands: 'searching' while it has not answered, 'done' when it has,
+// and 'failed' when it could not be done after its tries. `more` is true when
+// it found more than were read. Nothing says that nothing was found until the
+// search of the words on pages is done or has failed.
+export function view(typed, names, records, pages = [], {more = false, failed = false, state = null} = {}) {
+  state = state || (failed ? 'failed' : 'done');
+  if (!meaningful(typed).length) state = 'done';   // nothing is searched on pages
   const got = search(typed, names, records);
   const label = (kind, id) => labelOf(records, kind, id);
   const shown = new Set();
@@ -350,7 +370,7 @@ export function view(typed, names, records, pages = [], {more = false, failed = 
                         : 'The broader problem of ' + quoted(label('problem', n.of))};
             })};
   }
-  const known = failed ? [] : pages.filter(p => (p.kind === 'method' ? records.methods : records.problems)[p.id]);
+  const known = state === 'done' ? pages.filter(p => (p.kind === 'method' ? records.methods : records.problems)[p.id]) : [];
   const hits = pageMatches(typed, known, shown, records);
   const left = leftOutWords(typed);
   let onPages = null;
@@ -371,17 +391,38 @@ export function view(typed, names, records, pages = [], {more = false, failed = 
     };
   }
   const anything = clashes.length || found || near || onPages;
+  const status = pagesSearch(typed, state);
   let none = null;
-  if (!anything) {
+  if (!anything && state !== 'searching') {
     const after = 'That does not mean no method exists. It may only mean nobody has looked yet.';
-    if (failed) {
-      none = {strong: 'Nothing was found by name for ' + quoted(typed) + '.',
-              says: 'The search of the words on pages could not run, so only names were searched. ' + after};
+    if (state === 'failed') {
+      none = {strong: 'Nothing was found by name for ' + quoted(typed) + '.', says: after};
     } else {
       none = {strong: 'Nothing near ' + quoted(typed) + ' was found.', says: (left ? left + ' ' : '') + after};
     }
   }
-  return {clashes, found, nearby: near, onPages, none, failed: failed && anything
-            ? 'The search of the words on pages could not run, so only names were searched.' : null,
+  return {clashes, found, nearby: near, onPages, pagesSearch: status, none, finished: state !== 'searching',
           note: anything ? linesNote(records.lines) : null};
+}
+
+// -- trying again --------------------------------------------------------------------
+
+// How long to wait before each further try of the search of the words on
+// pages, in milliseconds: a short wait that grows. After the last, it has failed.
+export const RETRY_WAITS = [500, 1000, 2000, 4000];
+
+// Run `attempt` (an async function) until it gives an answer, waiting
+// RETRY_WAITS between tries, and give {ok: true, value} or, when every try
+// failed, {ok: false, error, tries}. `sleep(ms)` waits; tests pass their own.
+export async function withRetries(attempt, sleep, waits = RETRY_WAITS) {
+  let error = null;
+  for (let i = 0; i <= waits.length; i++) {
+    if (i) await sleep(waits[i - 1]);
+    try {
+      return {ok: true, value: await attempt(i), tries: i + 1};
+    } catch (e) {
+      error = e;
+    }
+  }
+  return {ok: false, error: String(error), tries: waits.length + 1};
 }
