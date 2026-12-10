@@ -16,6 +16,6 @@ def files(site):
               'Each thing it says names its source, so you can check it there.</p>\n'
             + search.form(address)
             + '<p class="small muted">Describe your problem in your own words, or type a name you know for a method, '
-              'even a short form or a name you are not sure how to spell.</p>\n'
+              'even a short form, or a name mistyped by one letter.</p>\n'
             + search.without_scripts(address))
     yield address, layout.page(site, address, KIND, '', layout.SITE_NAME, body)

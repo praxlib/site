@@ -36,7 +36,7 @@ The working site is one page, made before the design was settled. It needs Pytho
 python -I build/build.py ../records build/site_template.html out/index.html
 ```
 
-It should report 30 claims and 41 evidence entries. The files call a line a "claim".
+It should report 30 claims and 35 evidence entries. The files call a line a "claim".
 
 ## Check the records
 

@@ -12,10 +12,12 @@ TITLE = 'What praxlib does not do'
 
 LEAD = ('praxlib records which methods are used in which fields, and for which problems, '
         'each with the source that says so. Below is what it does not do. '
-        'Each link shows where to look instead.')
+        'Each link shows where to look instead. Where a link leads to the page of one method or problem, '
+        'that page is only an example: it is the first in the records that shows the point, and it was not '
+        'chosen for being better than any other.')
 
-CHECKED = ('what has checked each of those statements so far: who or what has confirmed it '
-           'since it was written, such as a person who works in that field')
+CHECKED = ('what has checked each of those statements since it was written, if anything has, '
+           'and what kind of check it was, such as AI runs that agree with it')
 
 # Under each refusal, outside its part: (what is always said, what is said when
 # the link leads to an example record, what is said when it leads to search).
@@ -23,7 +25,7 @@ CHECKED = ('what has checked each of those statements so far: who or what has co
 NOTES = {
     'explains': (
         "How a method works is explained in other places, such as papers and guides, and a method's page "
-        'links to them. If one of those links stops working, praxlib will not write an explanation of its '
+        'links to any that are recorded. If one of those links stops working, praxlib will not write an explanation of its '
         'own in its place: the fix is a link to another explanation.',
         'The link above leads to the page of {example}, which has such a link.',
         'Search for a method to reach its page.',
@@ -63,16 +65,13 @@ NOTES = {
     ),
 }
 
-ONLY_AN_EXAMPLE = ('It is only an example: it is the first in the records that shows this, '
-                   'and it was not chosen for being better than any other.')
-
 
 def note(site, kind):
     """The plain words under one refusal, outside its part."""
     always, with_example, with_search = NOTES[kind]
     example = layout.not_example(site, kind)
     if example:
-        more = with_example.format(example='“' + site.label(example) + '”') + ' ' + ONLY_AN_EXAMPLE
+        more = with_example.format(example='“' + site.label(example) + '”')
     else:
         more = with_search
     words = always + (' ' + more if more else '')

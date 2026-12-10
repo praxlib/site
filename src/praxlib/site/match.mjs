@@ -278,8 +278,6 @@ export function foundWords(m, typed, fields) {
   return {words: 'Close to ' + quoted(m.name) + ', ' + its + '. One letter differs from what you typed.', matched: !m.shared};
 }
 
-// What the records say of who wrote the lines and what has checked them,
-
 // The words that say which words typed were left out of the search of the
 // words on pages, and why. Empty when none was.
 export function leftOutWords(typed) {
