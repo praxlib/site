@@ -82,7 +82,32 @@ BLOCK = {
 
 # Elements that never show their words.
 UNSHOWN = {'script', 'style', 'template', 'noscript'}
-_STYLE_HIDES = re.compile(r'(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden)\s*(?:!\s*important\s*)?(?:;|$)', re.I)
+_NUMBER = re.compile(r'^\s*([+-]?(?:\d+\.?\d*|\.\d+))')
+
+
+def _is_zero(value):
+    """Whether a length or number such as 0, 0.0, 0% or 0px is zero."""
+    m = _NUMBER.match(value)
+    return bool(m) and float(m.group(1)) == 0
+
+
+def style_hides(style):
+    """Whether an inline style hides the element: display:none; visibility:hidden or collapse; opacity 0;
+    or a height, width or max-height of 0 together with overflow:hidden."""
+    decl = {}
+    for bit in (style or '').split(';'):
+        if ':' in bit:
+            name, value = bit.split(':', 1)
+            value = re.sub(r'!\s*important\s*$', '', value.strip(), flags=re.I).strip().lower()
+            decl[name.strip().lower()] = value
+    if decl.get('display') == 'none':
+        return True
+    if decl.get('visibility') in ('hidden', 'collapse'):
+        return True
+    if 'opacity' in decl and _is_zero(decl['opacity']):
+        return True
+    squashed = any(k in decl and _is_zero(decl[k]) for k in ('height', 'width', 'max-height'))
+    return squashed and decl.get('overflow') == 'hidden'
 
 
 def hides_itself(e):
@@ -93,7 +118,7 @@ def hides_itself(e):
         return 'it carries hidden'
     if (e.attrs.get('aria-hidden') or '').strip().lower() == 'true':
         return 'it carries aria-hidden="true"'
-    if _STYLE_HIDES.search(e.attrs.get('style') or ''):
+    if style_hides(e.attrs.get('style')):
         return 'its style is ' + repr(e.attrs['style'])
     return None
 
@@ -106,8 +131,11 @@ def _closed_details_hides(details, child):
     return not (summaries and child is summaries[0])
 
 
-def hidden_between(e, top):
-    """Why e is not shown, looking at e and every element around it up to and including top, or None."""
+def hidden_between(e, top=None):
+    """Why e is not shown, looking at e and every element around it up to and including top, or None.
+
+    With no top, it looks up to the top of the document.
+    """
     node, below = e, None
     while node is not None:
         why = hides_itself(node)
@@ -295,13 +323,20 @@ def check_refusal(main, kind, address, want):
     found = main.parts('refusal', data_refusal=kind)
     assert len(found) == 1, address + ' should hold one refusal part with data-refusal="' + kind + '"; it holds ' + str(len(found)) + '.'
     refusal = found[0]
-    why = hidden_between(refusal, main)
+    why = hidden_between(refusal)
     assert not why, 'The "' + kind + '" refusal on ' + address + ' is not shown: ' + why + '.'
     text = refusal.text()
     assert text == want, (
         'The words of the "' + kind + '" refusal on ' + address + " should be exactly the contract's words, "
         'with nothing added: ' + repr(want) + '. Its shown words: ' + repr(text))
     return refusal
+
+
+def shown_with_words(part, address, what):
+    """Check that a part is shown, looking up to the top of the document, and shows some words."""
+    why = hidden_between(part)
+    assert not why, address + ': the ' + what + ' is not shown: ' + why + '.'
+    assert part.text(), address + ': the ' + what + ' shows no words.'
 
 
 def _is_run_of_words(part, whole):
