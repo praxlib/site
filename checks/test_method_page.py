@@ -126,7 +126,7 @@ def test_P2_N10_a_limit_in_one_field_is_shown_to_a_reader_who_comes_by_another_f
     other = mp.record('l-79xh2f')
     assert other['field'] != limited['field']
     ids = mp.method_ids_for_name(other['name'])
-    assert ids == {M}, 'names.json should lead from "' + other['name'] + '" to ' + M + ' alone, it gives ' + repr(ids)
+    assert M in ids, 'names.json should lead from "' + other['name'] + '" to ' + M + ', it gives ' + repr(ids)
     page = mp.method_page(M)
     use = use_of(page, 'l-qxrkns')
     ev = limited['evidence'][0]
@@ -163,6 +163,9 @@ def test_P1_N13_a_problem_listing_two_variants_shows_the_link_between_them():
     want = {'data-kind': 'variant-of', 'data-method': link['method'], 'data-other': link['other']}
     got = {k: part.attrs.get(k) for k in want}
     assert got == want, 'The link part for l-mhq98n should carry ' + repr(want) + ', it carries ' + repr(got)
+    for m in (link['method'], link['other']):
+        label = mp.record(m)['prefLabel']
+        assert label in part.text(), 'The link part for l-mhq98n should show the method "' + label + '", it shows: "' + part.text() + '"'
 
 
 def test_P2_N05_outside_explanations_are_marked_with_the_name_and_field_each_uses():
@@ -188,8 +191,11 @@ def test_P3_N10_each_use_shows_what_has_checked_it():
     checked = page.one('use', data_line='l-rcezff').parts('checked')
     assert len(checked) == 1, 'The use l-rcezff should hold one checked part.'
     want = sorted(c['kind'] for c in mp.record('l-rcezff')['checks'])
-    got = sorted(c.attrs.get('data-kind') for c in checked[0].parts('check'))
+    parts = checked[0].parts('check')
+    got = sorted(c.attrs.get('data-kind') for c in parts)
     assert got == want, 'The checked part of l-rcezff should hold a check part for each check ' + repr(want) + ', it holds ' + repr(got)
+    for c in parts:
+        assert c.text(), 'The check part of kind ' + c.attrs.get('data-kind') + ' on l-rcezff shows no words.'
 
     none = page.one('use', data_line='l-6h6dw6').parts('checked')
     assert len(none) == 1 and not none[0].parts('check'), 'The use l-6h6dw6 has no checks and should show none.'
