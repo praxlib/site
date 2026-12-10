@@ -132,21 +132,57 @@ def leads_to(page, scope, address):
     return None
 
 
-# Whether a reader can reach an element: scroll it to the middle of the
-# screen, and ask the browser what lies at the middle of its first box. The
-# element is reachable when that is the element itself or something inside it.
+# Whether a reader can reach an element. It fails when the element or
+# anything around it is hidden, see-through (opacity 0) or of no size. Then it
+# scrolls the element to the middle of the screen and takes the middle of its
+# first box. It fails when the browser finds something else at that point, and
+# when a drawn fixed, absolute or sticky element that is neither the target,
+# inside it nor around it has a box holding that point: a layer the browser
+# lets clicks through (pointer-events: none) still hides what is under it.
 _REACHABLE = '''e => {
+  const show = el => "<" + el.tagName.toLowerCase() + (el.id ? " id=" + el.id : "")
+    + (typeof el.className === "string" && el.className ? " class=" + el.className : "") + ">"
+    + ((el.innerText || el.textContent || "").trim() ? ": " + (el.innerText || el.textContent).trim().slice(0, 60) : "");
+  for (let a = e; a && a.nodeType === 1; a = a.parentElement) {
+    const s = getComputedStyle(a);
+    const who = a === e ? "it" : "something around it, " + show(a).slice(0, 40) + ",";
+    if (s.display === "none") return who + " is not displayed";
+    if (s.visibility === "hidden" || s.visibility === "collapse") return who + " has visibility " + s.visibility;
+    if (parseFloat(s.opacity) === 0) return who + " has opacity 0";
+  }
   e.scrollIntoView({block: "center", inline: "center"});
   const r = e.getClientRects()[0];
   if (!r || r.width === 0 || r.height === 0) return "it has no size on the screen";
   const x = Math.min(Math.max(r.left + r.width / 2, 0), window.innerWidth - 1);
   const y = Math.min(Math.max(r.top + r.height / 2, 0), window.innerHeight - 1);
   const hit = document.elementFromPoint(x, y);
-  if (hit && (hit === e || e.contains(hit))) return "";
   if (!hit) return "nothing is at its place on the screen";
-  return "it is covered by <" + hit.tagName.toLowerCase()
-    + (hit.id ? " id=" + hit.id : "") + (hit.className ? " class=" + hit.className : "") + ">: "
-    + (hit.innerText || "").trim().slice(0, 60);
+  if (!(hit === e || e.contains(hit))) return "it is covered by " + show(hit);
+
+  const seen = el => {
+    for (let a = el; a && a.nodeType === 1; a = a.parentElement) {
+      const s = getComputedStyle(a);
+      if (s.display === "none" || parseFloat(s.opacity) === 0) return false;
+    }
+    return getComputedStyle(el).visibility === "visible";
+  };
+  const alpha = c => {
+    if (!c || c === "transparent") return 0;
+    const n = c.match(/[\\d.]+/g) || [];
+    return (c.startsWith("rgba") || c.includes("/")) ? parseFloat(n[n.length - 1]) : 1;
+  };
+  const ownText = el => [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+  for (const el of document.body.querySelectorAll("*")) {
+    if (el === e || e.contains(el) || el.contains(e)) continue;
+    const s = getComputedStyle(el);
+    if (!["fixed", "absolute", "sticky"].includes(s.position)) continue;
+    const b = el.getBoundingClientRect();
+    if (!(b.left <= x && x <= b.right && b.top <= y && y <= b.bottom)) continue;
+    if (!seen(el)) continue;
+    if (alpha(s.backgroundColor) > 0 || s.backgroundImage !== "none" || ownText(el))
+      return "it is covered by " + show(el) + " (position " + s.position + ", pointer-events " + s.pointerEvents + ")";
+  }
+  return "";
 }'''
 
 
