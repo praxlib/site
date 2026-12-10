@@ -156,11 +156,13 @@ ol.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;f
 <p class="small">“bounds propagation” is recorded for two different methods. Each field uses it for its own. Pick the one from your field.</p>
 <div style="display:flex;flex-direction:column">
 <div class="item" data-part="result" data-kind="method" data-id="m-nam5ee" data-field="f-pqvbk7">
-<a class="row" href="#search"><span class="tile" aria-hidden="true">Fb</span><span class="t"><span class="n">Feasibility-based bounds tightening</span><span class="s">Called “bounds propagation” in Artificial Intelligence</span></span></a>
+<a class="row" href="#search"><span class="tile" aria-hidden="true">Fb</span><span class="t"><span class="n">Feasibility-based bounds tightening</span><span class="s" data-part="matched">Called “bounds propagation” in Artificial Intelligence</span></span></a>
 <p class="small muted">Real record, from line l-sxdatm.</p>
+<div class="state"><span class="mark" aria-hidden="true"></span><span>Not checked yet</span></div>
 </div>
 <div class="item" data-part="result" data-kind="method" data-id="m-example" data-field="f-9x36tm">
-<a class="row" href="#search"><span class="tile dash" aria-hidden="true">Ex</span><span class="t"><span class="n">Example method Y</span><span class="s">Called “bounds propagation” in Software</span></span></a>
+<a class="row" href="#search"><span class="tile dash" aria-hidden="true">Ex</span><span class="t"><span class="n">Example method Y</span><span class="s" data-part="matched">Called “bounds propagation” in Software</span></span></a>
+<div class="state"><span class="mark" aria-hidden="true"></span><span>Not checked yet</span></div>
 <p class="small"><strong>Made up:</strong> this method and this name do not exist in the records.</p>
 </div>
 </div>
@@ -170,18 +172,18 @@ ol.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;f
 </div>
 
 <p class="flabel sub">1c. Search results, third state: nothing matches, something near</p>
-<p class="fnote">The search words are invented to show this state. The two problems are real records.</p>
+<p class="fnote">The search words are an example. The two problems are real records. No problem is named “robust neural network”; one shares the words “neural” and “network”, and the other is its broader problem.</p>
 <div class="frame">
 <main data-page="search" data-id="" style="padding-top:16px">
 <form class="search" role="search">
 <label>Search methods, problems and any field's own words</label>
-<div class="box">is my classifier safe</div>
+<div class="box">robust neural network</div>
 </form>
 <section data-part="nearby">
 <h2 style="font-size:20px">Nothing matches exactly. These problems are near:</h2>
 <div style="display:flex;flex-direction:column">
-<a class="row" href="#search" data-part="result" data-kind="problem" data-id="p-zmpkje"><span class="sw big" style="background:var(--calculate)" aria-hidden="true"></span><span class="t"><span class="n">Sure limits on the output of a neural network</span><span class="s">Related problem</span></span></a>
-<a class="row" href="#search" data-part="result" data-kind="problem" data-id="p-nykgh5"><span class="sw big" style="background:var(--calculate)" aria-hidden="true"></span><span class="t"><span class="n">Sure limits on the result of a calculation</span><span class="s">Broader problem</span></span></a>
+<a class="row" href="#search" data-part="result" data-kind="problem" data-id="p-zmpkje"><span class="sw big" style="background:var(--calculate)" aria-hidden="true"></span><span class="t"><span class="n">Sure limits on the output of a neural network</span><span class="s">Shares the words “neural” and “network”</span></span></a>
+<a class="row" href="#search" data-part="result" data-kind="problem" data-id="p-nykgh5"><span class="sw big" style="background:var(--calculate)" aria-hidden="true"></span><span class="t"><span class="n">Sure limits on the result of a calculation</span><span class="s">The broader problem of the one above</span></span></a>
 </div>
 </section>
 </main>
@@ -213,7 +215,7 @@ ol.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;f
 <h2 style="font-size:20px">1 found for “belief propagation”</h2>
 <div class="item" data-part="result" data-kind="method" data-id="m-ypvn5n" data-field="f-pqvbk7">
 <span class="chip fill">Method</span>
-<a class="row" href="#method"><span class="tile" aria-hidden="true">Sp</span><span class="t"><span class="n">Sum-product algorithm</span><span class="s">Called “belief propagation” in Artificial Intelligence</span></span></a>
+<a class="row" href="#method"><span class="tile" aria-hidden="true">Sp</span><span class="t"><span class="n">Sum-product algorithm</span><span class="s" data-part="matched">Called “belief propagation” in Artificial Intelligence</span></span></a>
 <p class="small muted">Found by that name, not its shared name. Used in 3 fields.</p>
 <div class="state"><span class="mark" aria-hidden="true"></span><span>Not checked yet</span></div>
 </div>
@@ -257,12 +259,17 @@ ol.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;f
 <section>
 <h2>Its names</h2>
 <p class="small muted">“Sum-product algorithm” is the shared name praxlib uses. Fields may call it something else.</p>
+<a class="more" href="#method" data-part="rule" data-rule="same-method">When two names count as one method</a>
 <div style="display:flex;flex-direction:column">
 <div class="item" data-part="name" data-line="l-bqreda" data-field="f-pqvbk7">
 <span class="f">belief propagation</span>
 <span class="chip">Artificial Intelligence</span>
 <div class="src" data-part="source" data-source="s-gfqgqz"><a href="#method">Yedidia, Freeman, Weiss (2004). Constructing Free Energy Approximations and Generalized Belief Propagation Algorithms</a><span class="w">Section II</span></div>
 <div class="src" data-part="source" data-source="s-q4e8ax"><a href="#method">Kschischang, Frey, Loeliger (2001). Factor graphs and the sum-product algorithm</a><span class="w">Abstract</span></div>
+<dl class="kv small">
+<dt>Written by</dt><dd data-part="author" data-kind="ai-run">AI run: Claude, in a planning session. Model not recorded.</dd>
+<dt>Written</dt><dd data-part="written"><time datetime="2026-12-09">9 December 2026</time></dd>
+</dl>
 <div class="state"><span class="mark" aria-hidden="true"></span><span>Not checked yet</span></div>
 <a class="more" href="#line">See this line</a>
 </div>
@@ -278,6 +285,7 @@ ol.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;f
 <span>For: <a href="#problem">How likely each value of each unknown is</a></span>
 <span class="small" data-part="outcome"><strong>Outcome:</strong> the source does not say how well it works.</span>
 <div class="src" data-part="source" data-source="s-q4e8ax"><a href="#method">Kschischang, Frey, Loeliger (2001). Factor graphs and the sum-product algorithm</a><span class="w">Appendix B</span></div>
+<span class="small muted" data-part="dates">Source from 2001</span>
 <div class="state" data-part="checked"><span class="mark" aria-hidden="true"></span><span>Not checked yet</span></div>
 <a class="more" href="#line">See this line</a>
 </div>
@@ -288,6 +296,7 @@ ol.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;f
 <span class="small" data-part="outcome"><strong>Outcome:</strong> works, by the first source. The second does not say.</span>
 <div class="src" data-part="source" data-source="s-wzk84s"><a href="#method">Roffe, White, Burton, Campbell (2020). Decoding Across the Quantum LDPC Code Landscape</a><span class="w">Section I</span></div>
 <div class="src" data-part="source" data-source="s-gfqgqz"><a href="#method">Yedidia, Freeman, Weiss (2004). Constructing Free Energy Approximations and Generalized Belief Propagation Algorithms</a><span class="w">Section I</span></div>
+<span class="small muted" data-part="dates">Sources from 2004 to 2020</span>
 <div class="state" data-part="checked"><span class="mark" aria-hidden="true"></span><span>Not checked yet</span></div>
 <a class="more" href="#line">See this line</a>
 </div>
@@ -298,6 +307,7 @@ ol.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;f
 <span class="small" data-part="outcome"><strong>Outcome:</strong> works within limits.</span>
 <span class="small" data-part="limit"><strong>Limit:</strong> on its own it does poorly on these codes, because many different errors look alike to it.</span>
 <div class="src" data-part="source" data-source="s-wzk84s"><a href="#method">Roffe, White, Burton, Campbell (2020). Decoding Across the Quantum LDPC Code Landscape</a><span class="w">Section I</span></div>
+<span class="small muted" data-part="dates">Source from 2020</span>
 <div class="state" data-part="checked"><span class="mark" aria-hidden="true"></span><span>Not checked yet</span></div>
 <a class="more" href="#line">See this line</a>
 </div>
@@ -311,16 +321,19 @@ ol.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;f
 <h3>Special cases of it</h3>
 <div class="nest">
 <div class="item" data-part="link" data-line="l-4szv4k" data-kind="broader" data-method="m-yy74vb">
-<a class="row" href="#method"><span class="tile" aria-hidden="true">Kf</span><span class="t"><span class="n">Kalman filter</span><span class="s">When the network of unknowns has no loops, and every score is a bell curve.</span></span></a>
+<a class="row" href="#method"><span class="tile" aria-hidden="true">Kf</span><span class="t"><span class="n">Kalman filter</span><span class="s">When the network of unknowns has no loops, and every score is a bell curve. Whether anyone works it out this way: not looked.</span></span></a>
 <div class="src" data-part="source" data-source="s-q4e8ax"><a href="#method">Kschischang, Frey, Loeliger (2001). Factor graphs and the sum-product algorithm</a><span class="w">Section IV-C</span></div>
+<div class="state"><span class="mark" aria-hidden="true"></span><span>Not checked yet</span></div>
 </div>
 <div class="item" data-part="link" data-line="l-k79nvd" data-kind="broader" data-method="m-bxc35x">
-<a class="row" href="#method"><span class="tile" aria-hidden="true">Fw</span><span class="t"><span class="n">Forward-backward algorithm</span><span class="s">When the unknowns are the hidden states of a chain, each with one reading.</span></span></a>
+<a class="row" href="#method"><span class="tile" aria-hidden="true">Fw</span><span class="t"><span class="n">Forward-backward algorithm</span><span class="s">When the unknowns are the hidden states of a chain, each with one reading. Whether anyone works it out this way: not looked.</span></span></a>
 <div class="src" data-part="source" data-source="s-q4e8ax"><a href="#method">Kschischang, Frey, Loeliger (2001). Factor graphs and the sum-product algorithm</a><span class="w">Section IV-A</span></div>
+<div class="state"><span class="mark" aria-hidden="true"></span><span>Not checked yet</span></div>
 </div>
 <div class="item" data-part="link" data-line="l-8js2vj" data-kind="broader" data-method="m-3454q2">
 <a class="row" href="#method"><span class="tile" aria-hidden="true">Ff</span><span class="t"><span class="n">Fast Fourier transform</span><span class="s">Under conditions the line does not record. Whether anyone works it out this way: not looked.</span></span></a>
 <div class="src" data-part="source" data-source="s-q4e8ax"><a href="#method">Kschischang, Frey, Loeliger (2001). Factor graphs and the sum-product algorithm</a><span class="w">Section VI-D</span></div>
+<div class="state"><span class="mark" aria-hidden="true"></span><span>Not checked yet</span></div>
 </div>
 </div>
 
@@ -329,6 +342,7 @@ ol.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;f
 <div class="item" data-part="link" data-line="l-vwnte2" data-kind="variant-of" data-method="m-bpdadv">
 <a class="row" href="#method"><span class="tile" aria-hidden="true">Mp</span><span class="t"><span class="n">Max-product algorithm</span><span class="s">Each message keeps the single best fit instead of adding up all fits.</span></span></a>
 <div class="src" data-part="source" data-source="s-q4e8ax"><a href="#method">Kschischang, Frey, Loeliger (2001). Factor graphs and the sum-product algorithm</a><span class="w">Section IV-B</span></div>
+<div class="state"><span class="mark" aria-hidden="true"></span><span>Not checked yet</span></div>
 </div>
 </div>
 
@@ -337,9 +351,10 @@ ol.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;f
 <div class="item" data-part="link" data-line="l-cd9nn6" data-kind="agrees-with" data-method="m-aa9nkp">
 <a class="row" href="#method"><span class="tile" aria-hidden="true">Be</span><span class="t"><span class="n">Bethe approximation</span><span class="s">Only at the points where the messages have stopped changing. Both are exact only when the network has no loops.</span></span></a>
 <div class="src" data-part="source" data-source="s-gfqgqz"><a href="#method">Yedidia, Freeman, Weiss (2004). Constructing Free Energy Approximations and Generalized Belief Propagation Algorithms</a><span class="w">Abstract</span></div>
+<div class="state"><span class="mark" aria-hidden="true"></span><span>Not checked yet</span></div>
 </div>
 </div>
-<p class="small muted">Each link is a line. None has been checked yet.</p>
+<p class="small muted">Each link is a line.</p>
 </section>
 
 <section>
@@ -363,8 +378,8 @@ ol.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;f
 <main data-page="method" data-id="m-6qhkw7" style="padding-top:16px">
 <section>
 <h2>Explained elsewhere</h2>
-<div class="item" data-part="explanation" data-line="l-s5jd7c">
-<a class="row" href="#method" style="font-weight:600"><span class="t"><span class="n">Caniglia and Murray (2020). Difference-in-Difference in the Time of Cholera: a Gentle Introduction for Epidemiologists</span><span class="s">Uses the name “Difference-in-Difference”, as in its title</span></span></a>
+<div class="item" data-part="explanation" data-line="l-s5jd7c" data-name="" data-field="">
+<a class="row" href="#method" style="font-weight:600"><span class="t"><span class="n">Caniglia and Murray (2020). Difference-in-Difference in the Time of Cholera: a Gentle Introduction for Epidemiologists</span><span class="s">This line records no name for the method, and no field for a name.</span></span></a>
 <div class="state"><span class="mark" aria-hidden="true"></span><span>Not checked yet</span></div>
 </div>
 <div class="note" style="border-style:solid;border-width:1px;border-color:var(--line)">
@@ -418,15 +433,19 @@ ol.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;f
 <span class="mu">Made-up example</span>
 <a class="row" href="#method"><span class="tile aim" style="background:var(--check)" aria-hidden="true">Gb</span><span class="t"><span class="n">Contraction/growth bound method</span><span class="s">Run the system from one middle state, bound how fast nearby paths can drift apart, and widen the path into a box by that amount.</span></span></a>
 <div class="nest">
-<div data-part="use" data-line="l-example2" data-field="f-dmee7j"><strong>Control and Systems Engineering</strong> calls it “growth bound method”. <a href="#line">See this line</a></div>
+<div data-part="use" data-line="l-example2" data-field="f-dmee7j"><strong>Control and Systems Engineering</strong> calls it “growth bound method”. <a href="#line">See this line</a>
+<span class="small muted" data-part="dates" style="display:block">Source from 2026</span>
+<div class="state"><span class="mark" aria-hidden="true"></span><span>Not checked yet</span></div></div>
 </div>
-<p class="small" style="margin-top:8px"><strong>Made up:</strong> the method is real, but no line records its use for this problem, and the name is invented.</p>
+<p class="small" style="margin-top:8px"><strong>Made up:</strong> the method is real, but no line records its use for this problem, and the name and the source year are invented.</p>
 </div>
 
 <div class="item" data-part="method" data-method="m-hgv5pr" style="border:0;padding:4px 0">
 <a class="row" href="#method"><span class="tile aim" style="background:var(--check)" aria-hidden="true">Ir</span><span class="t"><span class="n">Interval reachability analysis</span><span class="s">A family of methods. Any way of enclosing in a box every state that a changing system can reach.</span></span></a>
 <div class="nest">
-<div data-part="use" data-line="l-cgxxnk" data-field="f-dmee7j"><strong>Control and Systems Engineering</strong>. No line records the name this field gives it, so it is shown under its shared name. <a href="#line">See this line</a></div>
+<div data-part="use" data-line="l-cgxxnk" data-field="f-dmee7j"><strong>Control and Systems Engineering</strong>. No line records the name this field gives it, so it is shown under its shared name. <a href="#line">See this line</a>
+<span class="small muted" data-part="dates" style="display:block">Source from 2021</span>
+<div class="state"><span class="mark" aria-hidden="true"></span><span>Not checked yet</span></div></div>
 </div>
 </div>
 
@@ -434,9 +453,11 @@ ol.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;f
 <span class="mu">Made-up example</span>
 <a class="row" href="#method"><span class="tile aim" style="background:var(--check)" aria-hidden="true">Mm</span><span class="t"><span class="n">Mixed-monotonicity method</span><span class="s">Split each influence in a system into a part that pushes up and a part that pushes down, then run the system from two extreme states to get a box.</span></span></a>
 <div class="nest">
-<div data-part="use" data-line="l-example3" data-field="f-dmee7j"><strong>Control and Systems Engineering</strong> calls it “mixed monotonicity”. <a href="#line">See this line</a></div>
+<div data-part="use" data-line="l-example3" data-field="f-dmee7j"><strong>Control and Systems Engineering</strong> calls it “mixed monotonicity”. <a href="#line">See this line</a>
+<span class="small muted" data-part="dates" style="display:block">Source from 2026</span>
+<div class="state"><span class="mark" aria-hidden="true"></span><span>Not checked yet</span></div></div>
 </div>
-<p class="small" style="margin-top:8px"><strong>Made up:</strong> the method is real, but no line records its use for this problem, and the name is invented.</p>
+<p class="small" style="margin-top:8px"><strong>Made up:</strong> the method is real, but no line records its use for this problem, and the name and the source year are invented.</p>
 </div>
 
 </div>
@@ -514,7 +535,7 @@ ol.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;f
 <section>
 <h2>Reports</h2>
 <div data-part="reports">
-<p data-part="none">No reports. Reporting a line as unclear or wrong is not open yet.</p>
+<p data-part="none">No reports. Reporting is not open yet.</p>
 </div>
 </section>
 
@@ -550,7 +571,8 @@ ol.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;f
 <div data-part="checked">
 <div class="item" data-part="check" data-kind="person-in-field" style="padding-top:0">
 <span class="f" style="font-size:16px">Checked by a person in the field</span>
-<span class="small">Made-up person, an epidemiologist. <time datetime="2026-12-09">9 December 2026</time>.</span>
+<span class="small" data-part="author" data-kind="person-in-field">A person in the field: Made-up person.</span>
+<span class="small"><time datetime="2026-12-09">9 December 2026</time>.</span>
 <span class="small muted">Note: read the place in the source and found the line matches it.</span>
 </div>
 </div>
@@ -563,7 +585,7 @@ ol.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;f
 <span class="f" style="font-size:16px">Reported as unclear</span>
 <span class="small"><time datetime="2026-12-09">9 December 2026</time>.</span>
 <span class="small muted">Reason: it does not say which group got the change.</span>
-<span class="small">Reporting is not open yet. This shows how a report would look once it is.</span>
+<span class="small">Reporting is not open yet. This shows how a report would look once it is. The kinds of report are not decided yet.</span>
 </div>
 </div>
 </section>
@@ -573,7 +595,7 @@ ol.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;f
 <div class="item" data-part="version" data-n="2" style="padding-top:0">
 <span class="f">Version 2, as it stands</span>
 <dl class="kv">
-<dt>Written by</dt><dd data-part="author" data-kind="person-with-ai">Made-up person, with an AI run.</dd>
+<dt>Written by</dt><dd data-part="author" data-kind="person-with-ai">A person with AI: Made-up person, using Claude.</dd>
 <dt>Date</dt><dd><time datetime="2026-12-09">9 December 2026</time></dd>
 <dt>Reason</dt><dd>The source names a different field from the one first recorded.</dd>
 </dl>
