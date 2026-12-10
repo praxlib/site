@@ -51,10 +51,10 @@ def without_scripts(address):
         return '<a href="' + layout.esc(addresses.link(address, where)) + '">' + layout.esc(words) + '</a>'
     return ('<noscript><div class="note">'
             '<strong>Search runs in your browser, so it needs scripts turned on.</strong>'
-            '<span>The other pages read in full without scripts, such as ' + to(addresses.NOT, 'what praxlib does not do')
-            + ', which links to a few pages of methods and problems as examples, and ' + to(addresses.RULES, 'the rules')
-            + '. But this site has no list yet of every method and problem, so with scripts off most of their pages '
-            'cannot be reached from here.</span>'
+            '<span>The other pages read in full without scripts, such as ' + to(addresses.RULES, 'the rules')
+            + '. But there is no list of methods or problems yet, so with scripts off most of their pages '
+            'cannot be reached. Any that can are reached by following links on from '
+            + to(addresses.NOT, 'what praxlib does not do') + '.</span>'
             '</div></noscript>\n')
 
 
@@ -80,8 +80,8 @@ def script_json(value):
 def page_body(address):
     return (layout.heading(TITLE)
             + form(address)
-            + '<p class="small muted">Describe your problem in your own words, or type a name you know for a method, '
-              'even a short form or a name you are not sure how to spell.</p>\n'
+            + '<p class="small muted">Describe your problem in your own words, or type a name you know for a method. '
+              'A short form, or a slip of one letter in a longer name, may also find it.</p>\n'
             + '<div id="search-results" class="results" aria-live="polite" hidden></div>\n'
             + without_scripts(address)
             + '<script type="application/json" id="search-config">' + script_json(config(address)) + '</script>\n'
