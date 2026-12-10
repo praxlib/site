@@ -8,8 +8,9 @@ The `statement` part is the line in one plain sentence, worded here from the
 record: from the line as it stands on its own page, and from a version's `was`
 on the page of an earlier version. It uses the shared names of the records the
 line links, and from the source no more than a recorded name of up to six
-words. Every key of what a line says goes into the sentence, so two versions
-that say different things never read the same.
+words. Every key of what a line says goes into the sentence, or, where its
+recorded words run to more than one sentence, is shown beneath it as recorded,
+so two versions that say different things never read the same.
 """
 import re
 
@@ -26,8 +27,17 @@ TOP_AUTHOR = 'line'
 
 
 def top_author(line):
-    """The author shown at the top of a line's own page (see TOP_AUTHOR)."""
-    return line['versions'][-1]['author'] if TOP_AUTHOR == 'latest-version' else line['author']
+    """The author shown at the top of a line's own page, the date shown as its
+    `written` date, and a few words that point to the versions below (empty for
+    a line with one version). See TOP_AUTHOR."""
+    last = line['versions'][-1]
+    if TOP_AUTHOR == 'latest-version':
+        note = ('This is who wrote the wording as it stands, version ' + str(last['n'])
+                + ', and when. Who first wrote the line is shown under Versions below.')
+        return last['author'], last['date'], note if last['n'] > 1 else ''
+    note = ('This is who first wrote the line, and when. The wording as it stands is version ' + str(last['n'])
+            + '. Who wrote that version is shown with it under Versions below.')
+    return line['author'], line['written'], note if last['n'] > 1 else ''
 
 
 # -- the line in one plain sentence ------------------------------------------
@@ -52,48 +62,73 @@ FIELD_NAME_WORDS = 'A line about a name for a field'
 
 WHAT_A_LINE_IS = 'A line is one statement in praxlib, with its own sources, author, date and history.'
 
-# How a link between two methods holds, and whether anyone works it out that way
+# Whether anyone uses the other method to carry out the narrower one. Each is
+# given the narrower method (a) and the other (b). "Not looked for yet" and
+# "looked for, and none found" never read alike.
 DONE_THIS_WAY = {
-    'yes': 'people do work it out this way',
-    'no': 'people do not work it out this way',
-    'none-found': 'a search found nobody who works it out this way',
-    'not-looked': 'nobody has looked at whether anyone works it out this way',
+    'yes': 'people do use {b} to carry out {a}',
+    'no': 'people do not use {b} to carry out {a}',
+    'none-found': 'someone looked for anyone who uses {b} to carry out {a}, and found nobody',
+    'not-looked': 'nobody has looked yet for anyone who uses {b} to carry out {a}',
 }
 
-# How a name matches a field
+# How a recorded name matches a field: only what the record says. Where the
+# shape does not say which side is broader, neither does the page.
 MATCH_WORDS = {
-    'exactMatch': 'the name stands for exactly that field',
-    'closeMatch': 'the name stands for something close to that field, but not the same',
-    'broadMatch': 'the name and the field match only in part, one being broader than the other',
-    'narrowMatch': 'the name and the field match only in part, one being broader than the other',
-    'relatedMatch': 'the name stands for something related to that field',
+    'exactMatch': 'matches the field {f} exactly',
+    'closeMatch': 'matches the field {f} closely, but not exactly',
+    'broadMatch': 'matches the field {f} only in part',
+    'narrowMatch': 'matches the field {f} only in part',
+    'relatedMatch': 'is related to the field {f}',
 }
 
-OUTCOME_WORDS = {
-    'works': 'it works',
-    'works-within-limits': 'it works, within limits',
-    'falls-short': 'it falls short',
-    'not-stated': 'the source does not say',
+# The headings of recorded words shown beneath the statement, each as recorded
+BENEATH_WORDS = {
+    'conditions_plain': 'The conditions, as recorded',
+    'adds': 'What it adds',
+    'changed': 'What it changes',
 }
+
+
+def _sentences(text):
+    """Recorded plain words, split into their sentences, each without its full stop."""
+    text = (text or '').strip()
+    return [t.strip().rstrip('.').strip() for t in re.split(r'(?<=\.)\s+(?=[A-Z])', text) if t.strip().rstrip('.').strip()]
 
 
 def _plain(text):
-    """Recorded plain words, without a closing full stop, to sit inside a sentence.
-    A first capital is made small, unless the word is all capitals (a short
-    form), and where the words run to more than one sentence, each later one is
-    joined to the one before with a semicolon, so the line stays one sentence."""
-    def small(t):
-        return t[0].lower() + t[1:] if len(t) > 1 and t[0].isupper() and t[1].islower() else t
-    text = (text or '').strip().rstrip('.').strip()
-    return '; '.join(small(t.strip()) for t in re.split(r'\.\s+(?=[A-Z])', text) if t.strip())
+    """Recorded plain words of one sentence, without the full stop and with a
+    small first letter, to sit inside a sentence. A first word written all in
+    capitals (a short form) keeps them. None when the words run to more than
+    one sentence: they are then shown beneath the statement, as recorded."""
+    found = _sentences(text)
+    if len(found) != 1:
+        return None
+    said = found[0]
+    first = said.split()[0]
+    if not (len(first) > 1 and first.isupper()):
+        said = said[:1].lower() + said[1:]
+    return said
+
+
+def beneath(w):
+    """Recorded words that the statement leaves out, because they run to more
+    than one sentence: [(heading, words as recorded)]."""
+    out = []
+    for key, heading in BENEATH_WORDS.items():
+        if w.get(key) and _plain(w[key]) is None:
+            out.append((heading, w[key]))
+    return out
 
 
 def _named(name):
-    return '“' + name + '”'
+    """A recorded name, as a source writes it, in quote marks. praxlib's own
+    labels go without them."""
+    return '\u201c' + name + '\u201d'
 
 
-def _problem(site, problem_id):
-    return 'the problem ' + _named(site.label(problem_id))
+def _for_problem(site, problem_id):
+    return 'for this problem: ' + site.label(problem_id)
 
 
 def _field(site, field_id, before='in '):
@@ -112,9 +147,18 @@ def _source_name(site, source_id):
     return s['authors'] + ' (' + str(s['year']) + '), ' + _named(s['title'])
 
 
+def _with_plain(said, joint, text, below):
+    """Add recorded plain words to a sentence, or point below where they are shown."""
+    if not text:
+        return said
+    one = _plain(text)
+    return said + (joint + one if one is not None else below)
+
+
 def _core(site, w):
-    """The heart of the sentence for one kind of line. `w` is what the line says:
-    the line as it stands, or a version's `was`."""
+    """The heart of the sentence for one kind of line, ending with what the
+    sentence must name last. `w` is what the line says: the line as it stands,
+    or a version's `was`."""
     claim = w.get('claim')
     m = site.label(w['method']) if w.get('method') else None
     if claim == 'name' and m:
@@ -122,28 +166,26 @@ def _core(site, w):
             return 'In ' + site.label(w['field']) + ', ' + m + ' is called ' + _named(w['name'])
         return m + ' is also called ' + _named(w['name'])
     if claim == 'name' and w.get('of_field'):
-        said = ('In ' + site.label(w['field']) + ', the' if w.get('field') else 'The') + ' field ' + site.label(w['of_field'])
-        said += ' is called ' + _named(w['name'])
-        if w.get('match'):
-            said += '; ' + MATCH_WORDS.get(w['match'], 'the match is recorded as ' + _named(w['match']))
-        return said
+        said = ('In ' + site.label(w['field']) + ', the' if w.get('field') else 'The') + ' name ' + _named(w['name']) + ' '
+        words = MATCH_WORDS.get(w.get('match'), 'is linked to the field {f}')
+        return said + words.format(f=site.label(w['of_field']))
     if claim == 'name':
         return 'Something is called ' + _named(w.get('name') or 'a name not recorded')
     if claim == 'same-as':
         return _named(w['other']) + ' is another name for ' + m + (', used ' + _field(site, w['field']) if w.get('field') else '')
     if claim == 'used-in':
-        return m + ' is used ' + _field(site, w.get('field')) + ' for ' + _problem(site, w['problem'])
+        return m + ' is used ' + _field(site, w.get('field')) + ' ' + _for_problem(site, w['problem'])
     if claim == 'used-with':
         others = _and(site.label(o) for o in w['with'])
-        return m + ' is used together with ' + others + ' ' + _field(site, w.get('field')) + ' for ' + _problem(site, w['problem'])
+        return m + ' is used together with ' + others + ' ' + _field(site, w.get('field')) + ' ' + _for_problem(site, w['problem'])
     if claim == 'broader':
         return m + ' is a special case of ' + site.label(w['broader'])
     if claim == 'built-on':
-        said = m + ' is built on ' + site.label(w['on'])
-        return said + (', and adds this: ' + _plain(w['adds']) if w.get('adds') else '')
+        return _with_plain(m + ' is built on ' + site.label(w['on']), ', and adds this: ', w.get('adds'),
+                           ', and adds what is shown below')
     if claim == 'variant-of':
-        said = m + ' is a variant of ' + site.label(w['other'])
-        return said + (', changed in this way: ' + _plain(w['changed']) if w.get('changed') else '')
+        return _with_plain(m + ' is a variant of ' + site.label(w['other']), ', changed in this way: ', w.get('changed'),
+                           ', changed in the way shown below')
     if claim == 'agrees-with':
         return m + ' and ' + site.label(w['other']) + ' give the same results'
     if claim in ('explained-in', 'implemented-in'):
@@ -154,19 +196,20 @@ def _core(site, w):
             if w.get('field'):
                 said += ', a name used ' + _field(site, w['field'])
         elif w.get('field'):
-            said += ', for readers ' + _field(site, w['field'])
+            said += '; the line names the field ' + site.label(w['field'])
         return said
     if claim == 'no-use-found':
         said = 'A search found no use of ' + m
         if w.get('field'):
             said += ' ' + _field(site, w['field'])
         if w.get('problem'):
-            said += ' for ' + _problem(site, w['problem'])
+            said += ' ' + _for_problem(site, w['problem'])
         return said + (', in ' + _source_name(site, w['source']) if w.get('source') else '')
     if claim == 'problem-name':
-        return 'In ' + site.label(w['field']) + ', ' + _problem(site, w['problem']) + ' is called ' + _named(w['name'])
+        return ('In ' + site.label(w['field']) + ', the problem recorded here as ' + site.label(w['problem'])
+                + ' is called ' + _named(w['name']))
     if claim == 'same-problem':
-        return 'The problem ' + _named(site.label(w['problem'])) + ' is the same problem as ' + _named(site.label(w['other']))
+        return 'Two recorded problems are the same: ' + site.label(w['problem']) + ', and ' + site.label(w['other'])
     raise ValueError('No words for a line of the kind ' + repr(claim))
 
 
@@ -175,15 +218,20 @@ def statement_words(site, w):
     said = _core(site, w)
     if w.get('holds') == 'always':
         said += ', and this always holds'
-    elif w.get('holds') == 'under-conditions':
-        if w.get('conditions_plain'):
-            said += ', but only when this holds: ' + _plain(w['conditions_plain'])
-        else:
-            said += ', under conditions the line does not record'
-    elif w.get('conditions_plain'):
-        said += ', when this holds: ' + _plain(w['conditions_plain'])
+    elif w.get('holds') == 'under-conditions' and not w.get('conditions_plain'):
+        said += ', though only in cases that this line does not name'
+    if w.get('conditions_plain'):
+        one = _plain(w['conditions_plain'])
+        if one is not None and one.startswith('only '):
+            one = one[len('only '):]
+        said += ', but only when ' + one if one is not None else ', but only under the conditions shown below'
     if w.get('done_this_way'):
-        said += '; ' + DONE_THIS_WAY.get(w['done_this_way'], 'whether anyone works it out this way is recorded as ' + _named(w['done_this_way']))
+        b = site.link_other(w)
+        words = DONE_THIS_WAY.get(w['done_this_way'])
+        if words and b:
+            said += '; ' + words.format(a=site.label(w['method']), b=site.label(b))
+        else:
+            said += '; whether anyone carries it out this way is recorded as ' + _named(w['done_this_way'])
     said = said[:1].upper() + said[1:]
     return said + '.'
 
@@ -218,27 +266,30 @@ def _head(site, address, w, chip):
             chips.append('<span class="chip">' + layout.esc(site.label(f)) + '</span>')
     if chips:
         out.append('<div style="display:flex;flex-wrap:wrap;gap:8px">\n' + '\n'.join(chips) + '\n</div>\n')
-    outcome = _outcome(site, w)
-    if outcome:
-        out.append('<p class="small"><strong>What came of it:</strong> ' + layout.esc(outcome) + '</p>\n')
+    out.append(recorded_beside(site, w))
     out.append('<p class="small muted">' + layout.esc(WHAT_A_LINE_IS) + '</p>\n')
     out.append('</section>\n')
     return ''.join(out)
 
 
-def _outcome(site, w):
-    """What the sources say came of a use, in words, or '' when none says."""
-    found = [(e['source'], e['outcome']) for e in w.get('evidence') or [] if e.get('outcome')]
-    if not found:
-        return ''
-    if len({o for _, o in found}) == 1:
-        words = OUTCOME_WORDS.get(found[0][1], found[0][1])
-        return words[:1].upper() + words[1:] + ('.' if len(found) == 1 else ', by every source.')
-    parts = []
-    for source_id, o in found:
-        s = site.source(source_id)
-        parts.append(s['authors'] + ' (' + str(s['year']) + '): ' + OUTCOME_WORDS.get(o, o))
-    return '. '.join(parts) + '.'
+def recorded_beside(site, w):
+    """What is recorded beside the statement: recorded words too long to sit in
+    it, each as recorded; what a source says came of a use, in the shared words
+    of `layout.outcome_words`; and each limit recorded for it, with its source."""
+    out = []
+    for heading, words in beneath(w):
+        out.append('<p class="small"><strong>' + layout.esc(heading) + ':</strong> ' + layout.esc(words) + '</p>\n')
+    evidence = w.get('evidence') or []
+    if any(e.get('outcome') for e in evidence):
+        said = layout.outcome_words(site, w)
+        if said:
+            out.append('<p class="small"><strong>What the sources say came of it:</strong> ' + layout.esc(said) + '</p>\n')
+    for e in evidence:
+        if e.get('limits_plain'):
+            s = site.source(e['source'])
+            out.append('<p class="small"><strong>A limit, from ' + layout.esc(s['authors'] + ' (' + str(s['year']) + ')')
+                       + ':</strong> ' + layout.esc(e['limits_plain']) + '</p>\n')
+    return ''.join(out)
 
 
 def _sources(site, address, w):
@@ -273,12 +324,14 @@ def _ai_note(authors, line):
 
 def _who(line):
     """Who wrote the line, when, and when it was added to praxlib."""
+    author, written, note = top_author(line)
     return ('<section>\n<h2>Who wrote it, and when</h2>\n<dl class="kv">\n'
-            '<dt>Written by</dt>' + layout.author(top_author(line), tag='dd') + '\n'
-            '<dt>Written</dt><dd data-part="written">' + layout.date(line['written']) + '</dd>\n'
+            '<dt>Written by</dt>' + layout.author(author, tag='dd') + '\n'
+            '<dt>Written</dt><dd data-part="written">' + layout.date(written) + '</dd>\n'
             '<dt>Added to praxlib</dt><dd data-part="entered">' + layout.date(line['entered']) + '</dd>\n'
             '</dl>\n'
-            + _ai_note([top_author(line)] + [v['author'] for v in line['versions']], line)
+            + ('<p class="small">' + layout.esc(note) + '</p>\n' if note else '')
+            + _ai_note([author] + [v['author'] for v in line['versions']], line)
             + '</section>\n')
 
 
@@ -288,7 +341,7 @@ def _checked(line):
 
 REPORT_WORDS = {'unclear': 'Reported as unclear', 'wrong': 'Reported as wrong'}
 NO_REPORTS = 'No reports. Reporting is not open yet.'
-REPORTS_NOT_OPEN = ('Reporting is not open yet. This shows how a report will look once it is. '
+REPORTS_NOT_OPEN = ('Reporting is not open yet. This shows how a report would look once it is. '
                     'The kinds of report are not decided yet.')
 
 
@@ -320,14 +373,15 @@ def _versions(site, address, line, this_n=None):
                    '<span class="f">' + layout.esc(title) + '</span>\n')
         if not v['latest']:
             out.append('<p class="small">It read: ' + layout.esc(statement_words(site, v['as_it_stood'])) + '</p>\n')
+            out.append(recorded_beside(site, v['as_it_stood']))
         out.append('<dl class="kv">\n'
                    '<dt>Written by</dt>' + layout.author(v['author'], tag='dd') + '\n'
                    '<dt>Date</dt><dd>' + layout.date(v['date']) + '</dd>\n')
         if v['reason']:
             out.append('<dt>Why it changed</dt><dd data-part="reason">' + layout.esc(v['reason']) + '</dd>\n')
-        else:
-            out.append('<dt>Why it changed</dt><dd>Nothing. This ' + ('is' if v['latest'] else 'was') + ' the first version.</dd>\n')
         out.append('</dl>\n')
+        if not v['reason']:
+            out.append('<p class="small">This is the first version.</p>\n')
         for e in v['as_it_stood'].get('evidence') or []:
             out.append(layout.source(site, e['source'], e['where']))
         if n == this_n:
