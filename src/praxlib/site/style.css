@@ -1,0 +1,97 @@
+/* praxlib: the one stylesheet of the site.
+   Taken from the drawings the owner agreed, drawings/slice-1-pages.html, which
+   fix the look: phone first, the same colours, type, spacing and tiles. The
+   drawing sheet's own frame is left out; a page here is what sat in a frame.
+   Shared by every page. Change it only by agreement between the builders. */
+:root{
+  color-scheme: light;
+  --paper:#FFFFFF; --ink:#0E2F2A; --muted:#3F5A55; --line:#D5DFDC; --pale:#E8EEEC;
+  --estimate:#FFA3A0; --calculate:#FFD23F; --choose:#8AD3F0; --check:#9BDD8C;
+  --body:'Atkinson Hyperlegible Next', Verdana, sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0 auto;max-width:640px;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;overflow-wrap:break-word}
+a{color:var(--ink);text-decoration-thickness:2px;text-underline-offset:3px}
+h1,h2,h3{text-wrap:balance}
+p{margin:0}
+
+/* The mark on every page built from made-up records */
+.madeup-mark{margin:0;padding:8px 20px;background:var(--ink);color:#FFFFFF;font-weight:800;font-size:15px}
+
+/* The top of every page */
+header.top{display:flex;flex-direction:column;padding:8px 20px 0}
+.brand{display:flex;align-items:center;gap:10px;min-height:44px;text-decoration:none;font-weight:800;font-size:18px;align-self:flex-start}
+.logo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:3px;width:27px;height:27px}
+.logo span{border-radius:3px}
+.logo .l1{background:var(--calculate)}
+.logo .l2{background:var(--choose)}
+.logo .l3{background:var(--estimate)}
+.logo .l4{border:2px dashed var(--ink)}
+nav.main{display:flex;gap:18px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+nav.main a{min-height:44px;display:flex;align-items:center;font-size:16px;font-weight:600}
+nav.main a.on{font-weight:800;text-decoration:none;box-shadow:inset 0 -4px 0 var(--ink)}
+
+/* The page */
+main{display:flex;flex-direction:column;gap:36px;padding:18px 20px 32px}
+section{display:flex;flex-direction:column;gap:12px}
+main h1{margin:0;font-weight:800;font-size:30px;line-height:1.1}
+main h2{margin:0;font-weight:800;font-size:22px;line-height:1.2}
+main h3{margin:0;font-weight:800;font-size:18px;line-height:1.25}
+.muted{color:var(--muted)}
+.small{font-size:15px;line-height:1.4}
+.lead{font-size:18px}
+
+/* Tiles: the square that stands for a method or a problem. A problem's takes the colour of its aim. */
+.tile{flex:none;width:40px;height:40px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;line-height:1;background:var(--paper);border:2px solid var(--ink)}
+.tile.aim{border:0}
+.tile.big{width:96px;height:96px;border-radius:14px;font-size:44px;border-width:3px}
+.tile.dash{border-style:dashed}
+.sw{flex:none;width:24px;height:24px;border-radius:5px}
+.sw.big{width:40px;height:40px;border-radius:7px}
+.aim-estimate{background:var(--estimate)}
+.aim-calculate{background:var(--calculate)}
+.aim-choose{background:var(--choose)}
+.aim-check{background:var(--check)}
+
+/* Lists of records and lines */
+.row{display:flex;align-items:center;gap:12px;min-height:48px;padding:3px 0;text-decoration:none;line-height:1.3}
+.row .t{display:flex;flex-direction:column;min-width:0}
+.row .n{font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.row .s{font-size:14px;color:var(--muted)}
+.item{display:flex;flex-direction:column;gap:6px;padding:12px 0 16px;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item .f{font-size:18px;font-weight:800;line-height:1.25}
+.nest{display:flex;flex-direction:column;gap:6px;margin-left:4px;padding-left:14px;border-left:2px solid var(--line)}
+
+/* What has checked a line */
+.state{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--muted)}
+.mark{flex:none;width:12px;height:12px;border-radius:3px;border:2px solid var(--ink)}
+.mark.done{background:var(--ink)}
+.checked{display:flex;flex-direction:column}
+.item.check .f{font-size:16px}
+
+.chip{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;padding:2px 10px;border-radius:999px;border:2px solid var(--ink);font-size:14px;font-weight:600;line-height:1.4}
+.chip.fill{background:var(--pale);border-color:var(--pale)}
+
+/* A source: its name as a link, and the place in it */
+.src{display:flex;flex-direction:column;gap:1px;padding-left:12px;border-left:3px solid var(--line);font-size:15px;line-height:1.4}
+.src a{font-weight:600}
+.src .w{color:var(--muted)}
+
+.more{align-self:flex-start;min-height:44px;display:flex;align-items:center;font-weight:800;font-size:16px}
+.note{padding:14px 16px;border:2px dashed var(--ink);border-radius:12px;display:flex;flex-direction:column;gap:6px;font-size:16px;line-height:1.4}
+.note.plain{border-style:solid;border-width:1px;border-color:var(--line)}
+.ai{padding:12px 14px;border-radius:12px;background:var(--pale);font-size:15px;line-height:1.4}
+dl.kv{margin:0;display:grid;grid-template-columns:96px minmax(0,1fr);column-gap:12px;row-gap:10px;font-size:16px;line-height:1.4}
+dl.kv dt{color:var(--muted)}
+dl.kv dd{margin:0}
+
+/* The search box */
+form.search{display:flex;flex-direction:column;gap:8px}
+form.search label{font-size:15px;font-weight:600}
+.box{height:52px;border:2px solid var(--ink);border-radius:10px;padding:0 14px;display:flex;align-items:center;background:var(--paper);font:inherit;color:inherit;width:100%}
+.btn{height:52px;border:0;border-radius:10px;background:var(--ink);color:#FFFFFF;display:flex;align-items:center;justify-content:center;font:inherit;font-weight:800;width:100%;cursor:pointer}
+
+details summary{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer}
+ol.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:16px}
