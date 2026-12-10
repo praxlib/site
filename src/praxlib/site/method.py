@@ -29,12 +29,16 @@ LINK_HEADINGS = (
 # broader one. "Not looked for yet" and "looked for, and none found" stay apart.
 DONE_THIS_WAY = {
     'yes': 'Someone is recorded working out {narrow} by way of {broad}.',
-    'no': 'The source says {narrow} is not worked out by way of {broad}.',
+    'no': 'Does anyone work out {narrow} by way of {broad}? Someone looked, and found none.',
     'none-found': 'Does anyone work out {narrow} by way of {broad}? Looked for, and none found.',
     'not-looked': 'Does anyone work out {narrow} by way of {broad}? Not looked for yet.',
 }
 
-EMPTY_SPOT = 'An empty spot is not a finding: it may only mean that nobody has looked.'
+NO_USE = ('No use of this method is recorded yet. That does not mean it is not used: '
+          'it may only mean that nobody has looked.')
+
+# Who wrote a line, by its author's kind, in the words the author parts use
+AUTHOR_KINDS = (('ai-run', 'an AI run'), ('person-in-field', 'a person in the field'), ('person-with-ai', 'a person with AI'))
 
 
 def files(site):
@@ -67,7 +71,7 @@ def body(site, address, method_id):
 def _top(site, method_id, uses, shown):
     fields = {l.get('field') for l in uses if l.get('field')}
     if not uses:
-        summary = 'No use of it is recorded yet. ' + EMPTY_SPOT
+        summary = 'No use of it is recorded yet.'
     else:
         summary = 'Recorded as used in ' + _count(len(fields), 'field') + '.'
     return ('<section style="gap:14px">\n'
@@ -114,7 +118,7 @@ def _names(site, address, method_id, names, short):
 def _uses(site, address, uses, short):
     out = ['<section>\n<h2>Where it is used</h2>\n']
     if not uses:
-        out.append('<p class="small">No use of this method is recorded yet. ' + EMPTY_SPOT + '</p>\n')
+        out.append('<p class="small">' + NO_USE + '</p>\n')
     out.append('<div style="display:flex;flex-direction:column">\n')
     for l in uses:
         out.append('<div class="item"' + layout.attrs(data_part='use', data_line=l['id'], data_field=l.get('field') or '',
@@ -229,12 +233,12 @@ def _who_wrote(shown):
         return ''
     kinds = {l['author']['kind'] for l in shown}
     checked = sum(1 for l in shown if l['checks'])
-    if kinds == {'ai-run'}:
-        who = ' Every line on this page was written by an AI run.'
-    elif 'ai-run' in kinds:
-        who = ' Some lines on this page were written by an AI run, and some by people.'
+    by = [words for kind, words in AUTHOR_KINDS if kind in kinds]
+    if len(by) == 1:
+        who = ' Every line on this page was written by ' + by[0] + '.'
     else:
-        who = ' Every line on this page was written by a person.'
+        who = (' The lines on this page were written by ' + ', by '.join(by[:-1]) + ' and by ' + by[-1]
+               + '; each line says which.')
     if checked == 0:
         state = ' Nothing has checked any of them yet.'
     elif checked == len(shown):

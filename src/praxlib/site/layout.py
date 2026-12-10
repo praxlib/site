@@ -214,30 +214,43 @@ def outcome_words(site, line):
     """The plain sentence for a use's outcome, always as what a source says,
     never as praxlib's own claim. `line` is a line or a version's `as_it_stood`.
 
-    One source: "The source says it works." Several that agree: "Each source
-    says it works." Several that differ: each named by its authors and year,
-    "the source by Authors (year)", with the place in it when one source is
-    given at two places. A source given twice at the same place is spoken of
-    once."""
-    seen = {}
+    Sources are counted, not entries. One source, saying one thing: "The
+    source says it works." Several that all say the same: "Each source says
+    it works." Otherwise each is named, "the source by Authors (year)" when
+    there are several, with the place in it when one source is given at two
+    places. A source given twice at one place is spoken of once, and no
+    recorded outcome is dropped: a stated outcome stands over `not-stated` or
+    a missing one there, and two stated outcomes that differ are both said."""
+    places = {}     # (source, where) -> the outcomes recorded there, in order
     for e in line.get('evidence') or []:
-        seen.setdefault((e['source'], e['where']), e.get('outcome'))
-    if not any(seen.values()):
+        found = places.setdefault((e['source'], e['where']), [])
+        if e.get('outcome') not in found:
+            found.append(e.get('outcome'))
+    said = []       # ((source, where), the outcomes that stand there)
+    for key, found in places.items():
+        stated = [o for o in found if o not in (None, 'not-stated')]
+        said.append((key, stated or [o for o in found if o == 'not-stated']))
+    if not any(o for _, o in said):
         return 'The line records no outcome.'
-    said = list(seen.items())
-    outcomes = {o for _, o in said}
-    if len(said) == 1:
-        return 'The source ' + OUTCOME_SAYS[said[0][1]] + '.'
-    if len(outcomes) == 1:
-        if said[0][1] == 'not-stated':
+    sources = list(dict.fromkeys(s for (s, _), _ in said))
+    alike = len({tuple(o) for _, o in said}) == 1 and len(said[0][1]) == 1
+    if alike:
+        o = said[0][1][0]
+        if len(sources) == 1:
+            return 'The source ' + OUTCOME_SAYS[o] + '.'
+        if o == 'not-stated':
             return 'None of the sources says how well it works.'
-        return 'Each source ' + OUTCOME_SAYS[said[0][1]] + '.'
-    twice = {s for (s, _), _ in said if sum(1 for (t, _), _ in said if t == s) > 1}
+        return 'Each source ' + OUTCOME_SAYS[o] + '.'
+    twice = {s for s in sources if sum(1 for (t, _), _ in said if t == s) > 1}
     parts = []
-    for (source_id, where), o in said:
+    for (source_id, where), outcomes in said:
         s = site.source(source_id)
-        who = 'the source by ' + s['authors'] + ' (' + str(s['year']) + ')' + (', at ' + where + ',' if source_id in twice else '')
-        parts.append(who + ' ' + (OUTCOME_SAYS[o] if o else 'records no outcome'))
+        who = ('the source' if len(sources) == 1 else 'the source by ' + s['authors'] + ' (' + str(s['year']) + ')')
+        who += (', at ' + where + ',') if source_id in twice else ''
+        if outcomes:
+            parts.append(who + ' ' + ', and also '.join(OUTCOME_SAYS[o] for o in outcomes))
+        else:
+            parts.append('the line records no outcome for ' + who.replace(', at', ' at').rstrip(','))
     text = '; '.join(parts) + '.'
     return text[0].upper() + text[1:]
 
