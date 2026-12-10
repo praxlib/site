@@ -1,0 +1,13 @@
+{
+  "id": "m-ep3ztv",
+  "slug": "made-up-running-average",
+  "symbol": "M6",
+  "level": "method",
+  "prefLabel": "running average",
+  "definition": "A method made up for a test.",
+  "steps": [],
+  "carried_out_by": "calculation",
+  "exactMatch": [],
+  "replaced_by": null,
+  "made_up": true
+}

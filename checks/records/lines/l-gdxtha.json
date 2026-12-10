@@ -1,0 +1,47 @@
+{
+  "id": "l-gdxtha",
+  "slug": "made-up-tide-smoothing-broader-smoothing",
+  "claim": "broader",
+  "method": "m-2npvex",
+  "broader": "m-926mda",
+  "holds": "always",
+  "conditions_plain": null,
+  "done_this_way": "not-looked",
+  "evidence": [
+    {
+      "source": "s-yn6vkf",
+      "where": "Section 1",
+      "quote": null,
+      "support": "stated",
+      "runs": [],
+      "quote_found": null,
+      "reviewed_by": null
+    }
+  ],
+  "author": {
+    "kind": "ai-run",
+    "tool": "Claude",
+    "model": null,
+    "note": "made up for a test",
+    "name": null
+  },
+  "written": "2026-12-09",
+  "entered": "2026-12-09",
+  "versions": [
+    {
+      "n": 1,
+      "date": "2026-12-09",
+      "author": {
+        "kind": "ai-run",
+        "tool": "Claude",
+        "model": null,
+        "note": "made up for a test",
+        "name": null
+      },
+      "reason": null
+    }
+  ],
+  "checks": [],
+  "reports": [],
+  "made_up": true
+}

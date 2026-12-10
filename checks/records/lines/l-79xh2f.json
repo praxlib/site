@@ -1,0 +1,46 @@
+{
+  "id": "l-79xh2f",
+  "slug": "made-up-tide-smoothing-name-orchard",
+  "claim": "name",
+  "method": "m-2npvex",
+  "field": "f-yfhng4",
+  "name": "ripple averaging",
+  "evidence": [
+    {
+      "source": "s-fdh6a5",
+      "where": "Section 1",
+      "quote": null,
+      "support": "stated",
+      "runs": [],
+      "quote_found": null,
+      "reviewed_by": null,
+      "name_as_written": "ripple averaging"
+    }
+  ],
+  "author": {
+    "kind": "person-with-ai",
+    "tool": "A made-up AI tool",
+    "model": null,
+    "note": null,
+    "name": "A made-up orchard keeper"
+  },
+  "written": "2026-12-09",
+  "entered": "2026-12-09",
+  "versions": [
+    {
+      "n": 1,
+      "date": "2026-12-09",
+      "author": {
+        "kind": "person-with-ai",
+        "tool": "A made-up AI tool",
+        "model": null,
+        "note": null,
+        "name": "A made-up orchard keeper"
+      },
+      "reason": null
+    }
+  ],
+  "checks": [],
+  "reports": [],
+  "made_up": true
+}

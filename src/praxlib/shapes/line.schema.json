@@ -2,15 +2,19 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/praxlib/site/shapes/line.schema.json",
   "title": "Line",
-  "description": "One statement, with the evidence it rests on. The seed records call a line a claim. This shape copies the seed records as they are; the slice 1 contract replaces `state`.",
+  "description": "One statement, with the evidence it rests on, who wrote it, when, what has checked it and its earlier versions. The records call a line a claim.",
   "type": "object",
-  "additionalProperties": false,
   "required": [
     "id",
     "slug",
     "claim",
     "evidence",
-    "state"
+    "author",
+    "written",
+    "entered",
+    "versions",
+    "checks",
+    "reports"
   ],
   "properties": {
     "id": {
@@ -22,278 +26,613 @@
       "pattern": "^[A-Za-z0-9-]+$",
       "description": "The name the working site uses in the address of this line."
     },
-    "claim": {
-      "enum": [
-        "name",
-        "used-in",
-        "broader",
-        "built-on",
-        "variant-of",
-        "agrees-with",
-        "same-as",
-        "explained-in",
-        "implemented-in",
-        "no-use-found"
-      ],
-      "description": "The kind of statement."
+    "author": {
+      "$ref": "#/$defs/author"
     },
-    "method": {
-      "type": "string",
-      "pattern": "^m-[23456789abcdefghjkmnpqrstvwxyz]{6}$"
+    "written": {
+      "$ref": "#/$defs/date",
+      "description": "The date the line was written."
     },
-    "field": {
-      "anyOf": [
-        {
-          "type": "string",
-          "pattern": "^f-[23456789abcdefghjkmnpqrstvwxyz]{6}$"
-        },
-        {
-          "type": "null"
-        }
-      ]
+    "entered": {
+      "$ref": "#/$defs/date",
+      "description": "The date the line entered the records."
     },
-    "problem": {
-      "type": "string",
-      "pattern": "^p-[23456789abcdefghjkmnpqrstvwxyz]{6}$"
+    "versions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/version"
+      },
+      "description": "Every version of the line, oldest first. The last describes the line as it stands."
     },
-    "name": {
-      "type": "string",
-      "minLength": 1
-    },
-    "other": {
-      "type": "string",
-      "minLength": 1,
-      "description": "In a variant-of or agrees-with line, the id of the other method. In a same-as line, a name that has no record of its own."
-    },
-    "broader": {
-      "type": "string",
-      "pattern": "^m-[23456789abcdefghjkmnpqrstvwxyz]{6}$"
-    },
-    "on": {
-      "type": "string",
-      "pattern": "^m-[23456789abcdefghjkmnpqrstvwxyz]{6}$"
-    },
-    "adds": {
-      "type": "string",
-      "minLength": 1
-    },
-    "changed": {
-      "type": "string",
-      "minLength": 1
-    },
-    "holds": {
-      "enum": [
-        "always",
-        "under-conditions"
-      ]
-    },
-    "conditions_plain": {
-      "anyOf": [
-        {
-          "type": "string",
-          "minLength": 1
-        },
-        {
-          "type": "null"
-        }
-      ]
-    },
-    "done_this_way": {
-      "enum": [
-        "yes",
-        "no",
-        "none-found",
-        "not-looked"
-      ],
-      "description": "none-found means a search was run and found nothing. not-looked means no search was run."
-    },
-    "of_field": {
-      "type": "string",
-      "pattern": "^f-[23456789abcdefghjkmnpqrstvwxyz]{6}$"
-    },
-    "match": {
-      "type": "string",
-      "minLength": 1
-    },
-    "source": {
-      "type": "string",
-      "pattern": "^s-[23456789abcdefghjkmnpqrstvwxyz]{6}$"
-    },
-    "evidence": {
+    "checks": {
       "type": "array",
       "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "source",
-          "where",
-          "support"
-        ],
-        "properties": {
-          "source": {
-            "type": "string",
-            "pattern": "^s-[23456789abcdefghjkmnpqrstvwxyz]{6}$"
-          },
-          "where": {
-            "type": "string",
-            "minLength": 1,
-            "description": "The place in the source."
-          },
-          "support": {
-            "enum": [
-              "stated",
-              "shown",
-              "compared"
-            ],
-            "description": "How the source backs the line."
-          },
-          "name_as_written": {
-            "anyOf": [
-              {
-                "type": "string",
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "field_as_written": {
-            "anyOf": [
-              {
-                "type": "string",
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "uptake": {
-            "enum": [
-              "common",
-              "some",
-              "one-off",
-              "not-stated"
-            ]
-          },
-          "outcome": {
-            "enum": [
-              "works",
-              "works-within-limits",
-              "falls-short",
-              "not-stated"
-            ]
-          },
-          "limits_plain": {
-            "anyOf": [
-              {
-                "type": "string",
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "combined_with": {
-            "anyOf": [
-              {
-                "type": "string",
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "combined_with_as_written": {
-            "anyOf": [
-              {
-                "type": "string",
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "quote": {
-            "type": "null",
-            "description": "Kept for a source's own words. It stays empty until the owner says otherwise."
-          },
-          "conditions_as_written": {
-            "type": "null",
-            "description": "Kept for a source's own words. It stays empty until the owner says otherwise."
-          },
-          "limits_as_written": {
-            "type": "null",
-            "description": "Kept for a source's own words. It stays empty until the owner says otherwise."
-          },
-          "adds_as_written": {
-            "type": "null",
-            "description": "Kept for a source's own words. It stays empty until the owner says otherwise."
-          },
-          "changed_as_written": {
-            "type": "null",
-            "description": "Kept for a source's own words. It stays empty until the owner says otherwise."
-          },
-          "runs": {
-            "type": "array"
-          },
-          "quote_found": {
-            "type": [
-              "boolean",
-              "null"
-            ]
-          },
-          "reviewed_by": {
-            "anyOf": [
-              {
-                "type": "string",
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        }
-      }
+        "$ref": "#/$defs/check"
+      },
+      "description": "What has checked the line. Empty when nothing has."
     },
-    "state": {
-      "enum": [
-        "unchecked",
-        "checked",
-        "reviewed",
-        "disputed",
-        "withdrawn"
-      ]
+    "reports": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/report"
+      },
+      "description": "Reports that the line is unclear or wrong."
     }
   },
   "allOf": [
     {
-      "if": {
-        "properties": {
-          "claim": {
-            "enum": [
-              "variant-of",
-              "agrees-with"
+      "$ref": "#/$defs/statement"
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "method_id": {
+      "type": "string",
+      "pattern": "^m-[23456789abcdefghjkmnpqrstvwxyz]{6}$"
+    },
+    "problem_id": {
+      "type": "string",
+      "pattern": "^p-[23456789abcdefghjkmnpqrstvwxyz]{6}$"
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+      "description": "A date, as 2026-12-09."
+    },
+    "author": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "tool",
+        "model",
+        "note",
+        "name"
+      ],
+      "description": "Who or what wrote it.",
+      "properties": {
+        "kind": {
+          "enum": [
+            "ai-run",
+            "person-with-ai",
+            "person-in-field"
+          ],
+          "description": "ai-run: an AI run. person-with-ai: a person handing in work their own AI did. person-in-field: a person who works in the field."
+        },
+        "tool": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "model": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "statement": {
+      "description": "What the line says and the evidence it rests on: every key of a line except id, slug, author, written, entered, versions, checks and reports.",
+      "type": "object",
+      "required": [
+        "claim",
+        "evidence"
+      ],
+      "properties": {
+        "claim": {
+          "enum": [
+            "name",
+            "used-in",
+            "broader",
+            "built-on",
+            "variant-of",
+            "agrees-with",
+            "same-as",
+            "explained-in",
+            "implemented-in",
+            "no-use-found",
+            "problem-name",
+            "same-problem",
+            "used-with"
+          ],
+          "description": "The kind of statement."
+        },
+        "method": {
+          "type": "string",
+          "pattern": "^m-[23456789abcdefghjkmnpqrstvwxyz]{6}$"
+        },
+        "field": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^f-[23456789abcdefghjkmnpqrstvwxyz]{6}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "problem": {
+          "type": "string",
+          "pattern": "^p-[23456789abcdefghjkmnpqrstvwxyz]{6}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "other": {
+          "type": "string",
+          "minLength": 1,
+          "description": "In a variant-of or agrees-with line, the id of the other method. In a same-problem line, the id of the other problem. In a same-as line, a name that has no record of its own."
+        },
+        "with": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/method_id"
+          },
+          "description": "In a used-with line, the other methods used together with this one."
+        },
+        "broader": {
+          "type": "string",
+          "pattern": "^m-[23456789abcdefghjkmnpqrstvwxyz]{6}$"
+        },
+        "on": {
+          "type": "string",
+          "pattern": "^m-[23456789abcdefghjkmnpqrstvwxyz]{6}$"
+        },
+        "adds": {
+          "type": "string",
+          "minLength": 1
+        },
+        "changed": {
+          "type": "string",
+          "minLength": 1
+        },
+        "holds": {
+          "enum": [
+            "always",
+            "under-conditions"
+          ]
+        },
+        "conditions_plain": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "done_this_way": {
+          "enum": [
+            "yes",
+            "no",
+            "none-found",
+            "not-looked"
+          ],
+          "description": "none-found means a search was run and found nothing. not-looked means no search was run."
+        },
+        "of_field": {
+          "type": "string",
+          "pattern": "^f-[23456789abcdefghjkmnpqrstvwxyz]{6}$"
+        },
+        "match": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "pattern": "^s-[23456789abcdefghjkmnpqrstvwxyz]{6}$"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "source",
+              "where",
+              "support"
+            ],
+            "properties": {
+              "source": {
+                "type": "string",
+                "pattern": "^s-[23456789abcdefghjkmnpqrstvwxyz]{6}$"
+              },
+              "where": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The place in the source."
+              },
+              "support": {
+                "enum": [
+                  "stated",
+                  "shown",
+                  "compared"
+                ],
+                "description": "How the source backs the line."
+              },
+              "name_as_written": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "field_as_written": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "uptake": {
+                "enum": [
+                  "common",
+                  "some",
+                  "one-off",
+                  "not-stated"
+                ]
+              },
+              "outcome": {
+                "enum": [
+                  "works",
+                  "works-within-limits",
+                  "falls-short",
+                  "not-stated"
+                ]
+              },
+              "limits_plain": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "combined_with": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "combined_with_as_written": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "quote": {
+                "type": "null",
+                "description": "Kept for a source's own words. It stays empty until the owner says otherwise."
+              },
+              "conditions_as_written": {
+                "type": "null",
+                "description": "Kept for a source's own words. It stays empty until the owner says otherwise."
+              },
+              "limits_as_written": {
+                "type": "null",
+                "description": "Kept for a source's own words. It stays empty until the owner says otherwise."
+              },
+              "adds_as_written": {
+                "type": "null",
+                "description": "Kept for a source's own words. It stays empty until the owner says otherwise."
+              },
+              "changed_as_written": {
+                "type": "null",
+                "description": "Kept for a source's own words. It stays empty until the owner says otherwise."
+              },
+              "runs": {
+                "type": "array",
+                "maxItems": 0,
+                "description": "An older key. It stays empty, and no page reads it."
+              },
+              "quote_found": {
+                "type": "null",
+                "description": "An older key. It stays empty, and no page reads it."
+              },
+              "reviewed_by": {
+                "type": "null",
+                "description": "An older key. It stays empty, and no page reads it."
+              }
+            }
+          }
+        },
+        "made_up": {
+          "type": "boolean",
+          "description": "true marks a record made up for a test."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "claim": {
+                "enum": [
+                  "variant-of",
+                  "agrees-with"
+                ]
+              }
+            },
+            "required": [
+              "claim"
+            ]
+          },
+          "then": {
+            "properties": {
+              "other": {
+                "type": "string",
+                "pattern": "^m-[23456789abcdefghjkmnpqrstvwxyz]{6}$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "claim": {
+                "const": "same-problem"
+              }
+            },
+            "required": [
+              "claim"
+            ]
+          },
+          "then": {
+            "properties": {
+              "other": {
+                "$ref": "#/$defs/problem_id"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "claim": {
+                "const": "problem-name"
+              }
+            },
+            "required": [
+              "claim"
+            ]
+          },
+          "then": {
+            "required": [
+              "problem",
+              "field",
+              "name"
+            ],
+            "properties": {
+              "field": {
+                "type": "string",
+                "description": "This kind of line always names a field."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "claim": {
+                "const": "same-problem"
+              }
+            },
+            "required": [
+              "claim"
+            ]
+          },
+          "then": {
+            "required": [
+              "problem",
+              "other"
             ]
           }
         },
-        "required": [
-          "claim"
-        ]
-      },
-      "then": {
-        "properties": {
-          "other": {
-            "type": "string",
-            "pattern": "^m-[23456789abcdefghjkmnpqrstvwxyz]{6}$"
+        {
+          "if": {
+            "properties": {
+              "claim": {
+                "const": "used-with"
+              }
+            },
+            "required": [
+              "claim"
+            ]
+          },
+          "then": {
+            "required": [
+              "method",
+              "with",
+              "problem",
+              "field"
+            ],
+            "properties": {
+              "field": {
+                "type": "string",
+                "description": "This kind of line always names a field."
+              }
+            }
           }
+        }
+      ]
+    },
+    "version": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "n",
+        "date",
+        "author",
+        "reason"
+      ],
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "date": {
+          "$ref": "#/$defs/date"
+        },
+        "author": {
+          "$ref": "#/$defs/author"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Why this version replaced the one before. null for the first."
+        },
+        "was": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/statement"
+            }
+          ],
+          "unevaluatedProperties": false,
+          "description": "The line as it stood in this version. Every version but the last has it."
+        }
+      }
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "date",
+        "by",
+        "note"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "ai-runs-agree",
+            "source-words-found",
+            "person-in-field",
+            "kept-after-challenge"
+          ]
+        },
+        "date": {
+          "$ref": "#/$defs/date"
+        },
+        "by": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/author"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "date",
+        "reason"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "unclear",
+            "wrong"
+          ]
+        },
+        "date": {
+          "$ref": "#/$defs/date"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       }
     }
-  ]
+  }
 }

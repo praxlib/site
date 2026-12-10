@@ -7,6 +7,7 @@ from praxlib.check import check_file, check_folder
 from praxlib.ids import PATTERN, mint, read_ledger
 
 SOURCE_WORDS = ('quote', 'conditions_as_written', 'limits_as_written', 'adds_as_written', 'changed_as_written')
+AUTHOR = {'kind': 'ai-run', 'tool': 'Claude', 'model': None, 'note': 'in a planning session', 'name': None}
 
 
 def put(records, folder, record):
@@ -29,7 +30,9 @@ def made_up(records):
     put(records, 'fields', {'id': f, 'openalex': 'fields/0', 'prefLabel': 'Made-up Studies'})
     put(records, 'sources', {'id': s, 'key': 'url:https://example.org/made-up', 'kind': 'guide', 'title': 'A made-up guide', 'authors': 'Nobody', 'year': 2026, 'link': 'https://example.org/made-up'})
     line = {'id': l, 'slug': 'made-up-line', 'claim': 'used-in', 'method': m, 'field': f, 'problem': p,
-            'evidence': [{'source': s, 'where': 'Nowhere', 'support': 'stated', 'quote': None}], 'state': 'unchecked'}
+            'evidence': [{'source': s, 'where': 'Nowhere', 'support': 'stated', 'quote': None}],
+            'author': dict(AUTHOR), 'written': '2026-12-09', 'entered': '2026-12-09',
+            'versions': [{'n': 1, 'date': '2026-12-09', 'author': dict(AUTHOR), 'reason': None}], 'checks': [], 'reports': []}
     return put(records, 'lines', line), line
 
 
@@ -49,7 +52,8 @@ def test_a_made_up_set_that_is_right_has_no_faults(tmp_path):
 def test_one_file_is_checked_against_its_shape(tmp_path):
     path, line = made_up(str(tmp_path))
     assert check_file(path)[1] == []
-    line['state'] = 'sure'
+    # the slice 1 shape has no state: any state is a fault
+    line['state'] = 'unchecked'
     put(str(tmp_path), 'lines', line)
     assert any('state' in f for f in check_file(path)[1])
 
