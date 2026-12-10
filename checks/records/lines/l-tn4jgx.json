@@ -1,0 +1,45 @@
+{
+  "id": "l-tn4jgx",
+  "slug": "made-up-bell-tally-problem-name-harbour",
+  "claim": "problem-name",
+  "problem": "p-3synwn",
+  "field": "f-7rxe36",
+  "name": "the harbour peal tally",
+  "evidence": [
+    {
+      "source": "s-fdh6a5",
+      "where": "Section 2",
+      "quote": null,
+      "support": "stated",
+      "runs": [],
+      "quote_found": null,
+      "reviewed_by": null
+    }
+  ],
+  "author": {
+    "kind": "ai-run",
+    "tool": "Claude",
+    "model": null,
+    "note": "made up for a test",
+    "name": null
+  },
+  "written": "2026-12-09",
+  "entered": "2026-12-09",
+  "versions": [
+    {
+      "n": 1,
+      "date": "2026-12-09",
+      "author": {
+        "kind": "ai-run",
+        "tool": "Claude",
+        "model": null,
+        "note": "made up for a test",
+        "name": null
+      },
+      "reason": null
+    }
+  ],
+  "checks": [],
+  "reports": [],
+  "made_up": true
+}
