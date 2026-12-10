@@ -15,7 +15,7 @@ def files(site):
             + '<p class="lead">A map of which methods are used in which fields, and for which problems. '
               'Each thing it says names its source, so you can check it there.</p>\n'
             + search.form(address)
-            + '<p class="small muted">Describe your problem in your own words, or type a name you know for a method, '
-              'even a short form, or a name mistyped by one letter.</p>\n'
+            + '<p class="small muted">Describe your problem in your own words, or type a name you know for a method. '
+              'A short form, or a slip of one letter in a longer name, may also find it.</p>\n'
             + search.without_scripts(address))
     yield address, layout.page(site, address, KIND, '', layout.SITE_NAME, body)

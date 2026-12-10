@@ -16,8 +16,8 @@ LEAD = ('praxlib records which methods are used in which fields, and for which p
         'that page is only an example: it is the first in the records that shows the point, and it was not '
         'chosen for being better than any other.')
 
-CHECKED = ('what has checked each of those statements since it was written, if anything has, '
-           'and what kind of check it was, such as AI runs that agree with it')
+CHECKED = ('what has checked each of those statements since it was written, which may be nothing yet, '
+           'and what kind of check it was')
 
 # Under each refusal, outside its part: (what is always said, what is said when
 # the link leads to an example record, what is said when it leads to search).
