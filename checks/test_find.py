@@ -13,7 +13,7 @@ import tempfile
 import pytest
 
 import _find
-from _find import records, result, results_shown, search, wait_for
+from _find import leads_to, records, result, results_shown, search, unreachable, wait_for
 
 PHONE = 'Pixel 5'
 
@@ -57,14 +57,34 @@ def page(browser):
     context.close()
 
 
+def follow(page, scope, address, what):
+    """Click the link inside `scope` that leads to `address`, and wait for that page."""
+    link = leads_to(page, scope, address)
+    assert link is not None, what + ' holds no link to ' + address + '.'
+    link.click()
+    kind = {'m': 'method', 'p': 'problem'}[address.split('/')[1]]
+    landed = 'main[data-page="' + kind + '"][data-id="' + address.split('/')[2] + '"]'
+    assert wait_for(page, landed), 'Following ' + what + ' did not reach ' + address + '; it reached ' + page.url
+
+
 def open_result(page, kind, id_):
-    """Follow the link of one search result, and return the page it leads to."""
+    """Follow the link of one search result, wherever the search page shows it, to its page."""
     item = page.locator('main[data-page="search"] ' + result(kind, id_)).first
+    address = '/' + kind[0] + '/' + id_ + '/'
     is_link = item.evaluate('e => e.tagName === "A" && e.hasAttribute("href")')
-    (item if is_link else item.locator('a[href]').first).click()
-    landed = 'main[data-page="' + ('method' if kind == 'method' else 'problem') + '"][data-id="' + id_ + '"]'
-    assert wait_for(page, landed), ('Following the search result for ' + kind + ' ' + id_
-                                    + ' did not lead to its page; it led to ' + page.url)
+    if is_link and item.evaluate('a => new URL(a.href, location.href).pathname') in (address, address + 'index.html'):
+        item.click()
+        landed = 'main[data-page="' + kind + '"][data-id="' + id_ + '"]'
+        assert wait_for(page, landed), 'Following the result for ' + id_ + ' reached ' + page.url
+        return
+    follow(page, item, address, 'the search result for ' + kind + ' ' + id_)
+
+
+def method_names():
+    """Every recorded name of every method, in small letters."""
+    names = {m['prefLabel'].lower() for m in records('methods').values()}
+    names |= {l['name'].lower() for l in records('lines').values() if l['claim'] in ('name', 'same-as')}
+    return names
 
 
 def test_P1_N01_a_field_s_own_name_finds_a_problem_recorded_in_another_field_s_terms(site, page):
@@ -76,32 +96,35 @@ def test_P1_N01_a_field_s_own_name_finds_a_problem_recorded_in_another_field_s_t
     found = 'main[data-page="search"] ' + result('problem', problem)
     assert wait_for(page, found), ('Searching ' + repr(words) + ', the orchard field\'s name for problem ' + problem
                                    + ', did not return it. Results: ' + results_shown(page))
-    # It must be found by the field's name, not only by a word shared with the shared name.
+    # It must be found by the field's name, not only by a word shared with the
+    # shared name, and the reader must be told so in words.
     item = page.locator(found).first
     matched = item.locator('[data-part="matched"]')
     assert matched.count() >= 1, ('The result for ' + problem + ' has no "matched" part saying which name '
                                   'matched, so it was not shown as found by ' + repr(words) + '.')
+    assert matched.first.is_visible(), 'The "matched" part is on the page but not visible.'
     said = matched.first.inner_text().lower()
     assert words in said, 'The "matched" part reads ' + repr(said) + ' and does not name ' + repr(words) + '.'
-    assert field_name.lower() in said or item.get_attribute('data-field') == field, (
-        'The result does not say that ' + field_name + ' uses the name ' + repr(words) + '.')
+    assert field_name.lower() in said, ('The "matched" part reads ' + repr(said) + ' and does not say in words '
+                                        'that ' + field_name + ' uses the name ' + repr(words) + '.')
 
 
 def test_P1_N02_a_plain_description_reaches_a_method_without_a_method_name(site, page):
-    # p-hwn3hk, "Count the bells in a tower", is used by m-7hc4jb (line l-rcezff).
+    # p-hwn3hk is recorded as "Count the bells in a tower" and used by m-7hc4jb
+    # (line l-rcezff). The reader describes it in plain words that are not its label.
     problem = 'p-hwn3hk'
-    words = records('problems')[problem]['prefLabel'].lower()
-    methods = records('methods')
-    method_names = {m['prefLabel'].lower() for m in methods.values()}
-    method_names |= {l['name'].lower() for l in records('lines').values() if l['claim'] in ('name', 'same-as')}
+    words = 'how many bells are in a tower'
+    problems, methods = records('problems'), records('methods')
+    assert words != problems[problem]['prefLabel'].lower(), 'The words searched must not be the label.'
     typed = ' ' + ' '.join(re.findall(r"[\w']+", words)) + ' '
-    for name in method_names:
+    for name in method_names():
         assert ' ' + name + ' ' not in typed, 'The words searched hold the method name ' + repr(name) + '.'
 
     search(page, site, words)
+    # Not an exact match, so the problem may be among the results or in the nearby part.
     assert wait_for(page, 'main[data-page="search"] ' + result('problem', problem)), (
-        'Searching the plain description ' + repr(words) + ' did not return problem ' + problem
-        + '. Results: ' + results_shown(page))
+        'Searching the plain description ' + repr(words) + ' did not show problem ' + problem
+        + ' anywhere on the search page. Results: ' + results_shown(page))
     open_result(page, 'problem', problem)
 
     listed = page.locator('main[data-page="problem"] [data-part="method"]')
@@ -110,11 +133,7 @@ def test_P1_N02_a_plain_description_reaches_a_method_without_a_method_name(site,
     assert known, 'The page of problem ' + problem + ' lists no recorded method. It lists: ' + repr(ids)
     target = known[0]
     part = page.locator('main[data-page="problem"] [data-part="method"][data-method="' + target + '"]').first
-    links = part.locator('a[href]')
-    assert links.count() >= 1, 'The method ' + target + ' listed on the problem page has no link to follow.'
-    links.first.click()
-    assert wait_for(page, 'main[data-page="method"][data-id="' + target + '"]'), (
-        'Following method ' + target + ' from the problem page did not reach its page; it reached ' + page.url)
+    follow(page, part, '/m/' + target + '/', 'the method part for ' + target + ' on the problem page')
 
 
 def test_P1_N04_no_exact_match_shows_nearby_problems_or_says_nothing_near(site, page):
@@ -129,11 +148,13 @@ def test_P1_N04_no_exact_match_shows_nearby_problems_or_says_nothing_near(site, 
     nearby = 'main[data-page="search"] [data-part="nearby"]'
     assert wait_for(page, nearby), ('Searching ' + repr(words) + ' matches no problem exactly, but the page shows '
                                     'no "nearby" part. Results: ' + results_shown(page))
+    assert page.locator(nearby).first.is_visible(), 'The "nearby" part is on the page but not visible.'
     for want in (sharing, broader):
-        assert wait_for(page, nearby + ' ' + result('problem', want)), (
+        sel = nearby + ' ' + result('problem', want)
+        assert wait_for(page, sel), (
             'Searching ' + repr(words) + ' did not show ' + want + ' among the nearby problems ('
             + ('it shares the word "tide"' if want == sharing else 'it is the broader problem of ' + sharing) + ').')
-    assert page.locator(nearby).first.is_visible(), 'The "nearby" part is on the page but not visible.'
+        assert page.locator(sel).first.is_visible(), 'The nearby problem ' + want + ' is on the page but not visible.'
 
     # 2. Words that share nothing with any record: the page says plainly that nothing near was found.
     words = 'zebra migration'
@@ -146,12 +167,12 @@ def test_P1_N04_no_exact_match_shows_nearby_problems_or_says_nothing_near(site, 
 
 
 def test_P1_N19_with_no_account_search_and_open_a_method_and_see_every_line_and_source_link(site, page):
-    # m-2npvex has three names, two uses, two links to methods and two outside explanations.
+    # m-2npvex has names, uses, links to methods and outside explanations in the test set.
     method, words = 'm-2npvex', 'tide smoothing'
     sources = records('sources')
     shown_claims = {'name', 'same-as', 'used-in', 'broader', 'built-on', 'variant-of', 'agrees-with', 'explained-in'}
     lines = [l for l in records('lines').values() if l.get('method') == method and l['claim'] in shown_claims]
-    assert len(lines) == 9, 'The test records changed: expected 9 lines about ' + method + ', found ' + str(len(lines))
+    assert lines, 'The test records hold no line about ' + method + ' for a method page to show.'
 
     # The page is a fresh browser context: no account, no cookies, nothing paid.
     search(page, site, words)
@@ -161,28 +182,51 @@ def test_P1_N19_with_no_account_search_and_open_a_method_and_see_every_line_and_
     main = 'main[data-page="method"][data-id="' + method + '"]'
 
     assert page.locator('input[type="password"]').count() == 0, 'The method page asks for a password.'
+    # Each line and each source link must be there, visible, and not covered
+    # by anything else, so that a reader can actually reach it.
     missing = []
-    for line in lines:
+    for line in sorted(lines, key=lambda l: l['id']):
         part = page.locator(main + ' [data-line="' + line['id'] + '"]')
-        if part.count() == 0 or not part.first.is_visible():
-            missing.append(line['id'] + ' (' + line['claim'] + '): not visible')
+        if part.count() == 0:
+            missing.append(line['id'] + ' (' + line['claim'] + '): not on the page')
+            continue
+        why = unreachable(part.first)
+        if why:
+            missing.append(line['id'] + ' (' + line['claim'] + '): ' + why)
             continue
         for ev in line['evidence']:
             link = sources[ev['source']]['link']
             a = part.first.locator('a[href="' + link + '"]')
-            if a.count() == 0 or not a.first.is_visible():
-                missing.append(line['id'] + ': no visible link to source ' + ev['source'] + ' (' + link + ')')
+            if a.count() == 0:
+                missing.append(line['id'] + ': no link to source ' + ev['source'] + ' (' + link + ')')
+                continue
+            why = unreachable(a.first)
+            if why:
+                missing.append(line['id'] + ': the link to source ' + ev['source'] + ' cannot be reached, ' + why)
     source_links = page.locator(main + ' [data-part="source"] a[href]')
     for i in range(source_links.count()):
-        if not source_links.nth(i).is_visible():
-            missing.append('source link ' + str(source_links.nth(i).get_attribute('href')) + ' is hidden')
+        why = unreachable(source_links.nth(i))
+        if why:
+            missing.append('source link ' + str(source_links.nth(i).get_attribute('href')) + ' cannot be reached, ' + why)
     assert not missing, 'On the method page, with no account: ' + '; '.join(missing)
 
 
+def initials(name):
+    return ''.join(w[0] for w in re.findall(r'[^\W_]+', name.lower()))
+
+
 def test_P2_N01_an_abbreviation_or_a_one_letter_slip_finds_the_method(site, page):
+    lines = records('lines')
+    # A short form recorded as a name of m-ep3ztv (line l-7ywpk2). It is not the
+    # first letters of any name of that method, so only the recorded name can find it.
+    short, short_method = 'RunAvg', 'm-ep3ztv'
+    assert any(l['claim'] == 'name' and l.get('method') == short_method and l['name'] == short
+               for l in lines.values()), 'The test set should record ' + repr(short) + ' as a name of ' + short_method
+    names_of = {records('methods')[short_method]['prefLabel']}
+    names_of |= {l['name'] for l in lines.values() if l['claim'] in ('name', 'same-as') and l.get('method') == short_method}
+    assert short.lower() not in {initials(n) for n in names_of}, repr(short) + ' must not be the first letters of a name.'
     tries = [
-        # A short form recorded as a name (line l-r3gapf) of m-2npvex.
-        ('TS', 'm-2npvex', 'its recorded short form'),
+        (short, short_method, 'a short form recorded as its name'),
         # The first letters of the words of a recorded name, "ripple averaging" (line l-79xh2f).
         ('RA', 'm-2npvex', 'the first letters of its name "ripple averaging"'),
         # One-letter slips of "smoothing", the name of m-926mda.

@@ -43,8 +43,16 @@ def build(out):
     said = (run.stdout + run.stderr).strip()
     tail = ' '.join(said.splitlines()[-6:]) or 'nothing'
     if run.returncode != 0:
-        raise BuildMissing('praxlib build does not exist yet, or it failed: `' + shown + '` ended with '
-                           + str(run.returncode) + '. It printed: ' + tail)
+        # The command answers a word it does not know with its help text, which
+        # names its commands. If that text names no build, the build is not there.
+        helped = 'praxlib check' in said and 'praxlib build' not in said
+        absent = helped or 'No module named' in said
+        if absent:
+            raise BuildMissing('The build command does not exist yet: `' + shown + '` answered with '
+                               + ('its help text, which names no build command' if helped else tail)
+                               + ' (it ended with ' + str(run.returncode) + ').')
+        raise BuildMissing('The build failed: `' + shown + '` ran and ended with ' + str(run.returncode)
+                           + '. It printed: ' + tail)
     for needed in ('index.html', os.path.join('search', 'index.html'), 'names.json'):
         if not os.path.exists(os.path.join(out, needed)):
             raise BuildMissing('`' + shown + '` ended with 0 but wrote no ' + needed.replace(os.sep, '/')
@@ -111,6 +119,42 @@ def wait_for(page, selector):
         return True
     except Exception:
         return False
+
+
+def leads_to(page, scope, address):
+    """The first link inside `scope` (a locator) whose address is the page
+    `address` ('/m/<id>/'), with or without 'index.html'; None when there is none."""
+    links = scope.locator('a[href]')
+    for i in range(links.count()):
+        path = links.nth(i).evaluate('a => new URL(a.href, location.href).pathname')
+        if path in (address, address + 'index.html'):
+            return links.nth(i)
+    return None
+
+
+# Whether a reader can reach an element: scroll it to the middle of the
+# screen, and ask the browser what lies at the middle of its first box. The
+# element is reachable when that is the element itself or something inside it.
+_REACHABLE = '''e => {
+  e.scrollIntoView({block: "center", inline: "center"});
+  const r = e.getClientRects()[0];
+  if (!r || r.width === 0 || r.height === 0) return "it has no size on the screen";
+  const x = Math.min(Math.max(r.left + r.width / 2, 0), window.innerWidth - 1);
+  const y = Math.min(Math.max(r.top + r.height / 2, 0), window.innerHeight - 1);
+  const hit = document.elementFromPoint(x, y);
+  if (hit && (hit === e || e.contains(hit))) return "";
+  if (!hit) return "nothing is at its place on the screen";
+  return "it is covered by <" + hit.tagName.toLowerCase()
+    + (hit.id ? " id=" + hit.id : "") + (hit.className ? " class=" + hit.className : "") + ">: "
+    + (hit.innerText || "").trim().slice(0, 60);
+}'''
+
+
+def unreachable(locator):
+    """'' when a reader can see and reach the element, else why not."""
+    if not locator.is_visible():
+        return 'it is not visible'
+    return locator.evaluate(_REACHABLE)
 
 
 def results_shown(page):
