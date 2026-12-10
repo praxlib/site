@@ -164,9 +164,9 @@ Two `rule` parts, in the owner's words:
 ### Words on pages
 
 - The author of a seed line reads "AI run: Claude, in a planning session. Model not recorded." In general: "AI run: <tool>, <note>. Model: <model>.", "A person in the field: <name>." and "A person with AI: <name>, using <tool>." A missing model reads "Model not recorded." A missing tool or name reads "not recorded" in its place.
-- A line with no checks reads "Nothing has checked this line yet." on its own page, and "Not checked yet" wherever it is one of several on a page.
+- A line with no checks carries a mark and the words "Nothing has checked this line yet." Where a page lists lines and none of them has a check, each keeps its mark and its words shorten to "Not checked yet". A line's own page keeps the full sentence.
 - A tile is the small square that stands for a method or a problem. Its colour is the aim of a problem. A problem's tile takes its own aim. A method's tile is coloured only where the method is listed under a problem, and takes that problem's aim. On its own page, in search results and in lists of links, a method's tile has no colour, because one method can serve problems with different aims.
-- The look is that of the drawings the owner agreed, which are in `drawings/slice-1-pages.html`.
+- The drawings the owner agreed are in `drawings/slice-1-pages.html`. They fix the look: colours, type, spacing, tiles and the order of things on a page. This contract fixes the parts. Where the two differ, this contract holds. The words searched for in the drawings are examples.
 - No page states a proposed ruling as the owner's decision. `requirements/rulings.json` gives each ruling's status.
 
 ## 4. Calls a server answers
@@ -205,7 +205,7 @@ Agreed: 19 (no suggested starting point in a first version). Agreed for now: 9 (
 
 ## 9. Added since the owner agreed
 
-The owner first agreed the record shapes of section 1 as far as his changes A to D and answers 1, 2, 5 and 6 go, the three new kinds of line, the eight addresses, that there is no server, the two rules in his words, the drawings and the scale measure. Everything listed below was added afterwards to close gaps that reviews found. On 10 December 2026 he read the list and raised no objection.
+The owner first agreed the record shapes of section 1 as far as his changes A to D and answers 1, 2, 5 and 6 go, the three new kinds of line that the draft he read listed, the eight addresses, that there is no server, the two rules in his words, the drawings and the scale measure. Everything listed below was added afterwards to close gaps that reviews found. On 10 December 2026 he read the list and raised no objection.
 
 He added one note for later: `combined_with` and `used-with` hold the same fact in two places. Before the pages for combinations are built, one is to be picked as the record and the other derived from it. Slice 1 does not do this.
 
