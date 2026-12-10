@@ -17,6 +17,12 @@ NOT = '/not/'
 RULES = '/rules/'
 NAMES = '/names.json'
 STYLESHEET = '/style.css'
+# Search's own files, which search.py writes, and the folder Pagefind writes its index into
+SEARCH_SCRIPT = '/search/search.mjs'
+SEARCH_MATCH = '/search/match.mjs'
+SEARCH_RECORDS = '/search/records.json'
+PAGEFIND = '/pagefind/'
+PAGEFIND_SCRIPT = '/pagefind/pagefind.js'
 
 
 def method(method_id):

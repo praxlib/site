@@ -148,8 +148,13 @@ def test_build_writes_a_file_at_every_address_of_section_2(site):
 
 
 def test_build_writes_nothing_but_those_files_the_stylesheet_and_its_mark(site):
+    # and the files search needs: its own, and the index Pagefind writes into its folder
     want = {addresses.file(a) for a in expected_pages()} | {'names.json', 'style.css', MARKER}
-    assert set(all_files(site)) == want
+    want |= {addresses.file(a) for a in (addresses.SEARCH_SCRIPT, addresses.SEARCH_MATCH, addresses.SEARCH_RECORDS)}
+    pagefind = addresses.file(addresses.PAGEFIND_SCRIPT).rsplit('/', 1)[0] + '/'
+    written = set(all_files(site))
+    assert addresses.file(addresses.PAGEFIND_SCRIPT) in written
+    assert {f for f in written if not f.startswith(pagefind)} == want
 
 
 def test_build_refuses_made_up_records_without_the_option(tmp_path):
@@ -245,7 +250,8 @@ def test_every_page_has_the_shell_with_its_data_page_and_data_id(site):
         assert len(page.h1) == 1 and page.h1[0].strip(), address + ' has no heading'
         if heading:
             assert page.h1[0].strip() == heading, address
-        assert 'script' not in page.links, address + ' holds a script'
+        if address != addresses.SEARCH:  # every page reads in full with scripts off, apart from search
+            assert 'script' not in page.links, address + ' holds a script'
 
 
 def test_every_link_inside_the_site_leads_to_a_file_that_was_written(site):
@@ -253,6 +259,8 @@ def test_every_link_inside_the_site_leads_to_a_file_that_was_written(site):
     for address in pages:
         page = read_page(site, address)
         for href in page.links + page.stylesheets:
+            if href == 'script':  # the mark Page leaves for a <script>, which only search holds
+                continue
             target = urlsplit(urljoin('https://site.invalid' + address, href))
             if target.netloc != 'site.invalid':
                 continue
