@@ -75,10 +75,10 @@ def records(tmp, line=None, methods=None, problems=None):
     return put(tmp, 'lines', line or a_line())
 
 
-def line_faults(tmp, line):
+def line_faults(tmp, line, made_up=False):
     """Every fault the checker finds in the line, alone and in a folder."""
     path = records(tmp, line)
-    _, faults = check_folder(str(tmp))
+    _, faults = check_folder(str(tmp), made_up)
     return faults.get(path, [])
 
 
@@ -209,12 +209,23 @@ def test_a_check_of_another_kind_or_missing_a_key_is_a_fault(tmp_path):
 
 
 @pytest.mark.parametrize('kind', ['unclear', 'wrong'])
-def test_each_kind_of_report_is_allowed(tmp_path, kind):
-    assert line_faults(tmp_path, a_line(reports=[{'kind': kind, 'date': DAY, 'reason': 'Made up for a test.'}])) == []
+def test_each_kind_of_report_is_allowed_on_a_made_up_line(tmp_path, kind):
+    line = a_line(made_up=True, reports=[{'kind': kind, 'date': DAY, 'reason': 'Made up for a test.'}])
+    assert line_faults(tmp_path, line, made_up=True) == []
 
 
 def test_a_report_of_another_kind_is_a_fault(tmp_path):
-    assert line_faults(tmp_path, a_line(reports=[{'kind': 'liked', 'date': DAY, 'reason': None}])) != []
+    line = a_line(made_up=True, reports=[{'kind': 'liked', 'date': DAY, 'reason': None}])
+    assert line_faults(tmp_path, line, made_up=True) != []
+
+
+@pytest.mark.parametrize('kind', ['unclear', 'wrong'])
+def test_a_real_line_with_a_report_is_a_fault(tmp_path, kind):
+    """The contract: reports is empty on every real line."""
+    line = a_line(reports=[{'kind': kind, 'date': DAY, 'reason': 'Made up for a test.'}])
+    assert any(f.startswith('reports:') for f in line_faults(tmp_path / 'plain', line))
+    assert any(f.startswith('reports:') for f in line_faults(tmp_path / 'flag', line, made_up=True))
+    assert line_faults(tmp_path / 'empty', a_line(reports=[])) == []
 
 
 # The three new claims
@@ -227,6 +238,7 @@ def test_a_problem_name_line(tmp_path):
         wrong = dict(line)
         del wrong[key]
         assert any(key in f for f in line_faults(tmp_path / key, wrong)), key
+    assert any('field' in f for f in line_faults(tmp_path / 'null', dict(line, field=None)))
 
 
 def test_a_same_problem_line_points_at_another_problem(tmp_path):
@@ -241,6 +253,19 @@ def test_a_same_problem_line_points_at_another_problem(tmp_path):
     assert any('other' in f for f in line_faults(tmp_path / 'missing', wrong))
 
 
+def test_a_same_problem_line_does_not_name_the_same_problem_twice(tmp_path):
+    line = a_line(claim='same-problem', other=IDS['p1'])
+    for key in ('method', 'field'):
+        del line[key]
+    assert any('same problem' in f for f in line_faults(tmp_path / 'now', line))
+    line = two_versions()
+    was = line['versions'][0]['was']
+    was.update(claim='same-problem', other=was['problem'])
+    for key in ('method', 'field'):
+        del was[key]
+    assert any(f.startswith('versions/0/was/other') for f in line_faults(tmp_path / 'was', line))
+
+
 def test_a_used_with_line_points_at_every_method_in_with(tmp_path):
     line = a_line(claim='used-with', **{'with': [IDS['m2'], IDS['m3']]})
     assert line_faults(tmp_path / 'right', line) == []
@@ -251,6 +276,12 @@ def test_a_used_with_line_points_at_every_method_in_with(tmp_path):
         wrong = dict(line)
         del wrong[key]
         assert any(key in f for f in line_faults(tmp_path / key, wrong)), key
+    assert any('field' in f for f in line_faults(tmp_path / 'null', dict(line, field=None)))
+
+
+def test_a_used_with_line_does_not_list_its_own_method_in_with(tmp_path):
+    line = a_line(claim='used-with', **{'with': [IDS['m2'], IDS['m1']]})
+    assert any(f.startswith('with:') and IDS['m1'] in f for f in line_faults(tmp_path, line))
 
 
 def test_combined_with_stays_beside_used_with(tmp_path):
@@ -467,3 +498,14 @@ def test_the_old_page_shows_a_line_with_no_checks_as_unchecked_and_refuses_made_
     assert run(*build).returncode != 0
     assert run('-I', 'build/build.py', '--made-up', *build[2:]).returncode == 0
     assert 'Made-up test records' in out.read_text(encoding='utf-8')
+
+
+def test_the_old_page_stops_when_a_line_holds_a_check(tmp_path):
+    """The old page has no way to show what has checked a line, and no "checked" label."""
+    check = {'kind': 'ai-runs-agree', 'date': DAY, 'by': None, 'note': None}
+    records(tmp_path / 'r', a_line(checks=[check]))
+    out = tmp_path / 'index.html'
+    result = run('-I', 'build/build.py', str(tmp_path / 'r'), 'build/site_template.html', str(out))
+    assert result.returncode != 0
+    assert 'cannot show what has checked a line' in result.stderr
+    assert not out.exists()

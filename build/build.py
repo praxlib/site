@@ -11,7 +11,8 @@ address built on its id.
 
 The page still shows a state for each line, an older scheme the records no
 longer hold. A line that nothing has checked shows as "unchecked", as every
-line did before. A line with any check shows as "checked".
+line did before. The page cannot show what has checked a line, so the build
+stops if any line holds a check.
 
 Records made up for a test are refused unless --made-up is given. The page
 then says "Made-up test records" at the top.
@@ -80,7 +81,9 @@ for c in lines:
         item['other'] = pname[c['other']]
     if c.get('with'):
         item['with'] = [mname[w] for w in c['with']]
-    item['state'] = 'checked' if c.get('checks') else 'unchecked'
+    if c.get('checks'):
+        sys.exit(c['id'] + ' holds a check. The old working page cannot show what has checked a line.')
+    item['state'] = 'unchecked'
     item['evidence'] = [{k: (sname[e[k]] if k == 'source' else e[k]) for k in EV_KEEP if e.get(k) is not None} for e in c.get('evidence', [])]
     claims.append(item)
 

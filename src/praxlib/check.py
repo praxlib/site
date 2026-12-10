@@ -6,8 +6,10 @@ pointer leads to a record that exists, every id is in the ledger, and no id
 is used twice.
 
 Some rules are checked here because a shape alone cannot say them: a line's
-versions run 1, 2, 3 with only the earlier ones holding `was`, and a record
-marked `made_up` fails unless made-up records are allowed.
+versions run 1, 2, 3 with only the earlier ones holding `was`; a record
+marked `made_up` fails unless made-up records are allowed; a real line holds
+no report; a same-problem line names two different problems; and a used-with
+line does not list its own method in `with`.
 """
 import json
 import os
@@ -69,6 +71,9 @@ def check_file(path, made_up=False):
     if kind == 'line':
         faults.extend(long_wordings(record))
         faults.extend(version_faults(record))
+        faults.extend(statement_faults(record))
+        if record.get('reports') and record.get('made_up') is not True:
+            faults.append('reports: holds a report, but reporting is not open yet. Only a made-up line may hold one')
     if record.get('made_up') is True and not made_up:
         faults.append(MADE_UP)
     return record, faults
@@ -81,6 +86,17 @@ def statements(record):
     for n, v in enumerate(versions if isinstance(versions, list) else []):
         if isinstance(v, dict) and isinstance(v.get('was'), dict):
             yield 'versions/' + str(n) + '/was/', v['was']
+
+
+def statement_faults(record):
+    """Faults in what a line says, as it stands and in each earlier version, that its shape cannot show."""
+    faults = []
+    for at, s in statements(record):
+        if s.get('claim') == 'same-problem' and s.get('problem') is not None and s.get('problem') == s.get('other'):
+            faults.append(at + 'other: names the same problem as problem. A same-problem line links two different problems')
+        if s.get('claim') == 'used-with' and isinstance(s.get('with'), list) and s.get('method') in s['with']:
+            faults.append(at + "with: holds the line's own method " + str(s.get('method')) + '. It lists the other methods used with it')
+    return faults
 
 
 def version_faults(record):

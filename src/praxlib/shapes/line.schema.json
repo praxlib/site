@@ -461,7 +461,13 @@
               "problem",
               "field",
               "name"
-            ]
+            ],
+            "properties": {
+              "field": {
+                "type": "string",
+                "description": "This kind of line always names a field."
+              }
+            }
           }
         },
         {
@@ -499,7 +505,13 @@
               "with",
               "problem",
               "field"
-            ]
+            ],
+            "properties": {
+              "field": {
+                "type": "string",
+                "description": "This kind of line always names a field."
+              }
+            }
           }
         }
       ]
