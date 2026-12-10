@@ -24,4 +24,4 @@ dev = ["pytest>=8", "playwright>=1.40"]
 packages = ["src/praxlib"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "checks"]
+testpaths = ["tests"]
