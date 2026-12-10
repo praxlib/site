@@ -8,13 +8,16 @@ names, on the made-up test set in checks/records:
 Pages are read with Python's own html.parser, and parts of a page are found
 only by the data- attributes that section 3 of the contract gives.
 """
+import atexit
 import glob
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
 from html.parser import HTMLParser
+from urllib.parse import urljoin, urlsplit
 
 import pytest
 
@@ -56,7 +59,9 @@ def site():
 
 
 def _build():
-    out = os.path.join(tempfile.mkdtemp(prefix='praxlib-problem-page-'), 'out')
+    folder = tempfile.mkdtemp(prefix='praxlib-problem-page-')
+    atexit.register(shutil.rmtree, folder, ignore_errors=True)
+    out = os.path.join(folder, 'out')
     command = [sys.executable, '-m', 'praxlib.cli', 'build', RECORDS, out, '--made-up']
     env = dict(os.environ)
     env['PYTHONPATH'] = os.path.join(ROOT, 'src') + (os.pathsep + env['PYTHONPATH'] if env.get('PYTHONPATH') else '')
@@ -194,13 +199,32 @@ def links_to(element, url):
     return [a for a in element.links() if a.attrs['href'].rstrip('/') == want]
 
 
-def links_to_problem(element, problem_id):
-    """Links inside `element` to the page of a problem, however the address is written."""
+# Any host will do: it only gives urljoin an absolute address to work from.
+_SITE = 'https://praxlib.invalid'
+
+
+def page_address(kind, record_id):
+    """The address section 2 of the contract gives the page of a record, as /p/<id>/."""
+    return '/' + kind + '/' + record_id + '/'
+
+
+def links_to_page(element, here, there):
+    """Links inside `element` that lead to the address `there`, read from the page at `here`.
+
+    Each href is worked out against the address of the page it is on, as a
+    browser does, so "../p-3synwn/" on /p/p-hwn3hk/ leads to /p/p-3synwn/. It
+    leads to `there` when it lands on that address or on its index.html. A
+    link to another host does not count.
+    """
+    want = {there, there + 'index.html'}
     found = []
     for a in element.links():
-        href = a.attrs['href'].split('#')[0].split('?')[0]
-        if href.endswith('index.html'):
-            href = href[:-len('index.html')]
-        if href.rstrip('/').endswith('p/' + problem_id):
+        to = urlsplit(urljoin(_SITE + here, a.attrs['href'].strip()))
+        if to.scheme + '://' + to.netloc == _SITE and to.path in want:
             found.append(a)
     return found
+
+
+def links_to_problem(element, here, problem_id):
+    """Links inside `element`, on the page at `here`, to the page of a problem."""
+    return links_to_page(element, here, page_address('p', problem_id))

@@ -7,6 +7,7 @@ contracts/slice-1.md. Each check first confirms that the test set holds the
 "given" of its need's test, so that it can never pass on an empty case.
 """
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -16,6 +17,19 @@ import _problem_page as pp  # noqa: E402
 
 def _label(record):
     return record['prefLabel'].casefold()
+
+
+def _has_name(words, name):
+    """Whether `name` stands in `words` as whole words, ignoring capitals."""
+    return re.search(r'(?<!\w)' + re.escape(name.casefold()) + r'(?!\w)', words) is not None
+
+
+def _blank(words, names):
+    """`words` with each of `names` taken out, longest first, so that a name
+    inside another ("smoothing" in "tide smoothing") is not counted twice."""
+    for name in sorted(names, key=len, reverse=True):
+        words = re.sub(r'(?<!\w)' + re.escape(name.casefold()) + r'(?!\w)', ' ', words)
+    return words
 
 
 def test_P1_N03_same_problem_shown_from_either_side_with_its_source():
@@ -42,8 +56,9 @@ def test_P1_N03_same_problem_shown_from_either_side_with_its_source():
             assert _label(problems[other]) in part.text().casefold(), (
                 'The same-problem part on p/' + here + '/ does not show the other problem, "'
                 + problems[other]['prefLabel'] + '"')
-            assert pp.links_to_problem(part, other), (
-                'The same-problem part on p/' + here + '/ does not link to the page of ' + other)
+            assert pp.links_to_problem(part, pp.page_address('p', here), other), (
+                'The same-problem part on p/' + here + '/ has no link that leads to the page of ' + other
+                + ', ' + pp.page_address('p', other) + ', when read from ' + pp.page_address('p', here))
             shown = part.parts('source')
             for ev in line['evidence']:
                 source = sources[ev['source']]
@@ -113,10 +128,19 @@ def test_P1_N06_each_field_and_the_name_it_gives_the_method_are_shown():
             words = shown[0].text().casefold()
             assert fields[field]['prefLabel'].casefold() in words, (
                 'The use ' + line['id'] + ' on p/' + problem + '/ does not show its field, "' + fields[field]['prefLabel'] + '"')
-            for name in name_in[(method, field)]:
-                assert name.casefold() in words, (
+            own = name_in[(method, field)]
+            for name in sorted(own):
+                assert _has_name(words, name), (
                     'The use ' + line['id'] + ' on p/' + problem + '/ does not show the name "' + name
                     + '" that ' + fields[field]['prefLabel'] + ' gives the method')
+            # A use shows the name its own field gives, so that each name is tied
+            # to its field: a use listing every name ties none of them.
+            others = set().union(*(names for (m, f), names in name_in.items() if m == method and f != field)) - own
+            rest = _blank(words, own | {fields[field]['prefLabel']})
+            wrong = sorted(name for name in others if _has_name(rest, name))
+            assert not wrong, (
+                'The use ' + line['id'] + ' on p/' + problem + '/ is in ' + fields[field]['prefLabel']
+                + ' but shows names only other fields give the method: "' + '", "'.join(wrong) + '"')
 
 
 def test_P1_N07_a_use_shows_the_years_of_its_earliest_and_latest_sources():
@@ -145,4 +169,5 @@ def test_P1_N07_a_use_shows_the_years_of_its_earliest_and_latest_sources():
         assert str(last) in words, 'The dates of use ' + line['id'] + ' on ' + where + ' do not show the latest year, ' + str(last) + ': "' + words + '"'
         if first != last:
             assert words.index(str(first)) < words.index(str(last)), (
-                'The dates of use ' + line['id'] + ' on ' + where + ' do not give the earliest year first: "' + words + '"')
+                'The dates of use ' + line['id'] + ' on ' + where + ' do not give the earliest year first, '
+                'which the contract asks for: "' + words + '"')
