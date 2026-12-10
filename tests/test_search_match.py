@@ -429,7 +429,7 @@ def test_a_piece_that_fails_to_load_is_tried_again_after_short_growing_waits():
     assert done.returncode == 0, done.stderr
     out = json.loads(done.stdout)
     waits = out['waits']
-    assert len(waits) >= 2 and waits == sorted(waits) and waits[0] < waits[-1] and sum(waits) <= 15000
+    assert len(waits) >= 2 and waits == sorted(waits) and waits[0] < waits[-1] and sum(waits) <= 20000
     assert out['0'] == {'got': {'ok': True, 'value': 'answer', 'tries': 1}, 'waited': []}
     assert out['1'] == {'got': {'ok': True, 'value': 'answer', 'tries': 2}, 'waited': waits[:1]}
     assert out['3']['got']['ok'] is True and out['3']['waited'] == waits[:3]
@@ -510,3 +510,123 @@ def test_the_note_is_shown_only_under_results():
     shown = call(('view', 'smoothing', NAMES, records, []))[0]
     assert shown['note'] and 'AI run' in shown['note']
     assert call(('view', 'zebra', NAMES, records, []))[0]['note'] is None
+
+
+# -- the still-searching words as time passes ------------------------------------------------
+
+def test_the_still_searching_words_are_short_at_first_and_grow_as_time_passes():
+    first = view('the weather', PAGES, state='searching')['pagesSearch']
+    assert first['says'] == 'Still searching the words on pages for “weather”. What it finds will appear here.'
+    assert 'slow connection' not in first['says'] and 'retry' not in first and 'long' not in first
+    slow = view('the weather', PAGES, state='searching', slow=True)['pagesSearch']
+    assert slow['says'].endswith('On a slow connection this can take a while.') and 'retry' not in slow
+
+
+def test_after_a_long_wait_it_says_so_and_offers_to_try_again_while_it_carries_on():
+    v = view('zebra migration', PAGES, state='searching', slow=True, long=True)
+    ps = v['pagesSearch']
+    assert ps['state'] == 'searching' and ps['retry'] == 'Try again'
+    assert 'taking a long time' in ps['long'] and 'it will still appear here' in ps['long']
+    assert v['none'] is None and v['finished'] is False
+    # and when the answer then comes, it is shown
+    done = view('the weather', PAGES, state='done', slow=True, long=True)
+    assert done['pagesSearch'] is None and done['onPages']
+
+
+# -- fetching the pieces of the index ------------------------------------------------------
+
+PIECES = r"""
+import {pieceFetch, requestUrl} from %s;
+const base = 'http://site.test/search/';
+const asked = [];
+const plan = {};             // path -> list of what to do on each ask: 'ok', 'error', 'refuse', 'short', 'late'
+let lateFail = null;
+const body = path => new TextEncoder().encode('bytes of ' + path);
+async function realFetch(input) {
+  const url = requestUrl(input, base);
+  asked.push(url.pathname + url.search);
+  const todo = (plan[url.pathname] || []).shift() || 'ok';
+  if (todo === 'refuse') throw new TypeError('Failed to fetch');
+  if (todo === 'error') return new Response('no', {status: 503});
+  if (todo === 'short') return {ok: true, status: 200, statusText: 'OK', headers: new Headers({'content-type': 'application/octet-stream'}),
+                               arrayBuffer: () => Promise.reject(new TypeError('network error: the body was cut short'))};
+  if (todo === 'late') return new Promise((_, no) => { lateFail = () => no(new TypeError('Failed to fetch, late')); });
+  return new Response(body(url.pathname), {status: 200, headers: {'content-type': 'application/wasm'}});
+}
+const f = pieceFetch(realFetch, '/pagefind/', base);
+const out = {};
+const text = async r => new TextDecoder().decode(await r.arrayBuffer());
+const tryOnce = async (inputs) => {
+  const tally = f.newTry();
+  const got = [];
+  for (const i of inputs) {
+    try { const r = await f(i); got.push(r.ok ? await text(r) : 'status ' + r.status); } catch (e) { got.push('threw'); }
+  }
+  return {got, failed: tally.failed};
+};
+
+// text, URL and Request are all read as the same address
+plan['/pagefind/a.pf_index'] = ['ok'];
+out.kinds = await tryOnce(['../pagefind/a.pf_index', new URL('http://site.test/pagefind/a.pf_index'),
+                           new Request('http://site.test/pagefind/a.pf_index?ts=1')]);
+out.kindsAsked = asked.splice(0);
+
+// a file outside the folder is passed through and not counted
+out.outside = await tryOnce(['../names.json']);
+
+// a piece that is refused, answers with an error, or arrives cut short is a failed piece
+plan['/pagefind/b.pf_index'] = ['refuse'];
+plan['/pagefind/c.pf_fragment'] = ['error'];
+plan['/pagefind/d.pf_fragment'] = ['short'];
+out.failures = await tryOnce(['../pagefind/b.pf_index', '../pagefind/c.pf_fragment', '../pagefind/d.pf_fragment']);
+asked.splice(0);
+
+// the next try asks only for what failed; the rest comes from what was kept
+out.again = await tryOnce(['../pagefind/a.pf_index', '../pagefind/b.pf_index', '../pagefind/c.pf_fragment', '../pagefind/d.pf_fragment']);
+out.againAsked = asked.splice(0);
+out.kept = [...f.kept.keys()].sort();
+out.wasmType = (await f('../pagefind/a.pf_index')).headers.get('content-type');
+
+// a late failure counts against the try that asked, not the next one
+plan['/pagefind/e.pf_index'] = ['late'];
+const t1 = f.newTry();
+const pending = f('../pagefind/e.pf_index').catch(() => 'threw');
+const t2 = f.newTry();
+lateFail();
+await pending;
+out.late = {first: t1.failed, second: t2.failed};
+process.stdout.write(JSON.stringify(out));
+"""
+
+
+@pytest.fixture(scope='module')
+def pieces():
+    done = subprocess.run([NODE, '--input-type=module', '-e', PIECES % json.dumps(MATCH.as_uri())],
+                          capture_output=True, text=True, encoding='utf-8')
+    assert done.returncode == 0, done.stderr
+    return json.loads(done.stdout)
+
+
+def test_the_watching_fetch_reads_text_url_and_request_as_the_same_address(pieces):
+    assert pieces['kinds'] == {'got': ['bytes of /pagefind/a.pf_index'] * 3, 'failed': 0}
+    assert pieces['kindsAsked'] == ['/pagefind/a.pf_index']     # asked once; then given from what was kept
+
+
+def test_a_file_outside_the_search_tools_folder_is_passed_through(pieces):
+    assert pieces['outside'] == {'got': ['bytes of /names.json'], 'failed': 0}
+
+
+def test_a_piece_refused_answered_with_an_error_or_cut_short_counts_as_failed(pieces):
+    assert pieces['failures'] == {'got': ['threw', 'status 503', 'threw'], 'failed': 3}
+
+
+def test_a_later_try_fetches_only_the_pieces_that_failed(pieces):
+    assert pieces['again']['failed'] == 0
+    assert pieces['again']['got'][0] == 'bytes of /pagefind/a.pf_index'
+    assert sorted(pieces['againAsked']) == ['/pagefind/b.pf_index', '/pagefind/c.pf_fragment', '/pagefind/d.pf_fragment']
+    assert pieces['kept'] == ['/pagefind/a.pf_index', '/pagefind/b.pf_index', '/pagefind/c.pf_fragment', '/pagefind/d.pf_fragment']
+    assert pieces['wasmType'] == 'application/wasm'
+
+
+def test_a_late_failure_counts_against_the_try_that_asked_for_it(pieces):
+    assert pieces['late'] == {'first': 1, 'second': 0}

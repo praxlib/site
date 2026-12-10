@@ -18,7 +18,9 @@ use another. When there is none, the build stops with SEARCH_TOOL_MISSING.
 import json
 import os
 import platform
+import re
 import subprocess
+from subprocess import SubprocessError
 import sys
 from importlib import resources
 
@@ -124,6 +126,37 @@ def files(site):
 
 # -- Pagefind, once the pages are written ------------------------------------
 
+# The version of Pagefind the search page is written for, as build/package.json
+# pins it (tests/test_build.py checks the two agree). search.mjs relies on what
+# this version does, such as its noWorker option, so the build stops on any
+# other unless PAGEFIND_ANY_VERSION=1 is set, on purpose.
+PINNED_PAGEFIND = '1.6.0'
+ANY_VERSION = 'PAGEFIND_ANY_VERSION'
+
+
+def pagefind_version(program):
+    """The version the Pagefind program reports, such as '1.6.0', or None."""
+    try:
+        # As after() runs it, so tools/scale_measure.py, which times that, can stand in for subprocess.
+        run = subprocess.run([program, '--version'], capture_output=True, text=True, encoding='utf-8', errors='replace')
+    except (OSError, SubprocessError):
+        return None
+    found = re.search(r'(\d+\.\d+\.\d+)', run.stdout + run.stderr)
+    return found.group(1) if found else None
+
+
+def wrong_version(program):
+    """The sentence that stops the build when the program is not the pinned
+    version, or None when it is, or when PAGEFIND_ANY_VERSION=1 is set."""
+    if os.environ.get(ANY_VERSION) == '1':
+        return None
+    version = pagefind_version(program)
+    if version == PINNED_PAGEFIND:
+        return None
+    return ('Pagefind, the search tool, at ' + program + ' is ' + ('version ' + version if version else 'of a version it does not say')
+            + ', but search is written for version ' + PINNED_PAGEFIND + ', pinned in build/package.json: run "npm ci" in the '
+            'build folder of praxlib, or set ' + ANY_VERSION + '=1 to build with this one on purpose.')
+
 def pagefind_program():
     """The Pagefind program to run, or None when there is none."""
     given = os.environ.get('PAGEFIND')
@@ -146,6 +179,9 @@ def after(site, folder):
     program = pagefind_program()
     if program is None:
         raise BuildError(MISSING, SEARCH_TOOL_MISSING)
+    other = wrong_version(program)
+    if other:
+        raise BuildError(other, SEARCH_TOOL_MISSING)
     pages = '{' + addresses.file(addresses.method('x')).split('/')[0] + ',' + addresses.file(addresses.problem('x')).split('/')[0] + '}/*/index.html'
     out = os.path.dirname(addresses.file(addresses.PAGEFIND_SCRIPT))
     # Run in the site folder, so that no Pagefind settings file elsewhere is read.

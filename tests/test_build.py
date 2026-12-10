@@ -278,6 +278,61 @@ def test_the_search_page_loads_its_script_from_a_file_that_was_written(site):
         assert target.netloc == 'site.invalid' and os.path.isfile(file_of(site, target.path)), src
 
 
+def test_the_built_pagefind_still_knows_the_option_search_relies_on(site):
+    # search.mjs passes noWorker so that every piece of the index is fetched on the page,
+    # where a piece that fails is seen. It is not in Pagefind's documentation; a version
+    # without it would quietly bring back searches that lose the words on pages.
+    with open(os.path.join(site, *addresses.file(addresses.PAGEFIND_SCRIPT).split('/')), encoding='utf-8') as f:
+        text = f.read()
+    assert 'noWorker' in text, ('The built pagefind.js does not know the option noWorker, which search.mjs relies on '
+                                'to see a piece of the index that fails to load. Check what this Pagefind does '
+                                'before changing the version pinned in build/package.json.')
+
+
+def test_the_pagefind_version_search_is_written_for_is_the_one_build_package_json_pins():
+    from praxlib.site import search
+    with open(os.path.join(ROOT, 'build', 'package.json'), encoding='utf-8') as f:
+        pinned = json.load(f)['dependencies']['pagefind']
+    assert pinned == search.PINNED_PAGEFIND
+
+
+def fake_pagefind(tmp_path, version):
+    """A program that says it is Pagefind of `version`, and does nothing else."""
+    if os.name == 'nt':
+        path = tmp_path / 'pagefind.cmd'
+        path.write_text('@echo pagefind ' + version + '\r\n', encoding='utf-8')
+    else:
+        path = tmp_path / 'pagefind'
+        path.write_text('#!/bin/sh\necho pagefind ' + version + '\n', encoding='utf-8')
+        path.chmod(0o755)
+    return str(path)
+
+
+def test_build_stops_with_a_plain_sentence_when_the_search_tool_is_not_the_pinned_version(tmp_path):
+    out = str(tmp_path / 'out')
+    env = dict(os.environ, PAGEFIND=fake_pagefind(tmp_path, '1.5.0'))
+    env.pop('PAGEFIND_ANY_VERSION', None)
+    src = os.path.join(ROOT, 'src')
+    env['PYTHONPATH'] = src + (os.pathsep + env['PYTHONPATH'] if env.get('PYTHONPATH') else '')
+    done = subprocess.run([sys.executable, '-m', 'praxlib.cli', 'build', RECORDS, out, '--made-up'],
+                          cwd=ROOT, env=env, capture_output=True, text=True)
+    assert done.returncode == frame.SEARCH_TOOL_MISSING, done.stdout + done.stderr
+    said = done.stderr.strip()
+    assert len(said.splitlines()) == 1 and 'version 1.5.0' in said and '1.6.0' in said and 'PAGEFIND_ANY_VERSION=1' in said, said
+    assert not os.path.exists(out)
+
+
+def test_the_version_check_can_be_set_aside_on_purpose(tmp_path, monkeypatch):
+    from praxlib.site import search
+    program = fake_pagefind(tmp_path, '1.5.0')
+    assert search.pagefind_version(program) == '1.5.0'
+    assert 'version 1.5.0' in search.wrong_version(program)
+    monkeypatch.setenv('PAGEFIND_ANY_VERSION', '1')
+    assert search.wrong_version(program) is None
+    monkeypatch.delenv('PAGEFIND_ANY_VERSION')
+    assert search.wrong_version(fake_pagefind(tmp_path, search.PINNED_PAGEFIND)) is None
+
+
 def test_build_ends_with_10_and_leaves_no_folder_when_the_search_tool_is_missing(tmp_path):
     out = str(tmp_path / 'out')
     env = dict(os.environ, PAGEFIND=str(tmp_path / 'no such program'))

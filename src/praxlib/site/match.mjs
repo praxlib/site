@@ -319,13 +319,18 @@ export function linesNote(summary) {
 // The words of the part that says how the search of the words on pages
 // stands, while it is not done: still searching, or failed after its tries.
 // Null when it is done, or when no word typed is searched on pages.
-export function pagesSearch(typed, state) {
+export function pagesSearch(typed, state, {slow = false, long = false} = {}) {
   const want = meaningful(typed);
   if (!want.length || state === 'done') return null;
   if (state === 'searching') {
-    return {state, heading: 'The words on pages',
-            says: 'Still searching the words on pages for ' + joined(want.map(quoted)) + '. What it finds will appear here '
-              + 'when it is done. On a slow connection this can take a while.'};
+    const says = ['Still searching the words on pages for ' + joined(want.map(quoted)) + '. What it finds will appear here.'];
+    if (slow || long) says.push('On a slow connection this can take a while.');
+    const out = {state, heading: 'The words on pages', says: says.join(' ')};
+    if (long) {
+      out.long = 'It is taking a long time. You can try again, or keep waiting: if the answer comes, it will still appear here.';
+      out.retry = 'Try again';
+    }
+    return out;
   }
   return {state: 'failed', heading: 'The words on pages', retry: 'Try again',
           says: 'The words on pages could not be searched, so only names were searched.'};
@@ -336,9 +341,11 @@ export function pagesSearch(typed, state) {
 // found among the words on pages, [{kind, id, content}]. `state` is how that
 // search stands: 'searching' while it has not answered, 'done' when it has,
 // and 'failed' when it could not be done after its tries. `more` is true when
-// it found more than were read. Nothing says that nothing was found until the
+// it found more than were read. While it is searching, `slow` adds that a
+// slow connection takes a while, and `long` that it is taking a long time,
+// with a way to try again. Nothing says that nothing was found until the
 // search of the words on pages is done or has failed.
-export function view(typed, names, records, pages = [], {more = false, failed = false, state = null} = {}) {
+export function view(typed, names, records, pages = [], {more = false, failed = false, state = null, slow = false, long = false} = {}) {
   state = state || (failed ? 'failed' : 'done');
   if (!meaningful(typed).length) state = 'done';   // nothing is searched on pages
   const got = search(typed, names, records);
@@ -391,7 +398,7 @@ export function view(typed, names, records, pages = [], {more = false, failed = 
     };
   }
   const anything = clashes.length || found || near || onPages;
-  const status = pagesSearch(typed, state);
+  const status = pagesSearch(typed, state, {slow, long});
   let none = null;
   if (!anything && state !== 'searching') {
     const after = 'That does not mean no method exists. It may only mean nobody has looked yet.';
@@ -409,7 +416,7 @@ export function view(typed, names, records, pages = [], {more = false, failed = 
 
 // How long to wait before each further try of the search of the words on
 // pages, in milliseconds: a short wait that grows. After the last, it has failed.
-export const RETRY_WAITS = [500, 1000, 2000, 4000];
+export const RETRY_WAITS = [500, 1000, 2000, 4000, 8000];
 
 // Run `attempt` (an async function) until it gives an answer, waiting
 // RETRY_WAITS between tries, and give {ok: true, value} or, when every try
@@ -425,4 +432,57 @@ export async function withRetries(attempt, sleep, waits = RETRY_WAITS) {
     }
   }
   return {ok: false, error: String(error), tries: waits.length + 1};
+}
+
+// -- fetching the pieces of the index --------------------------------------------------
+
+// The address a fetch asks for, whether it is given as text, a URL or a Request.
+export function requestUrl(input, base) {
+  if (typeof Request !== 'undefined' && input instanceof Request) return new URL(input.url, base);
+  if (input instanceof URL) return new URL(input.href);
+  return new URL(String(input), base);
+}
+
+// A fetch to put in place of the page's own, which watches the files in the
+// search tool's folder (`folder`, a path such as /pagefind/):
+// - each one is read whole here, so a file that fails to load, answers with
+//   an error or arrives cut short is counted as a failed piece, even where the
+//   search tool would carry on without it;
+// - what was read whole is kept for the life of the page and given again
+//   from here, so a later try fetches only what failed before.
+// Each try calls `newTry()`, which gives it its own count of failed pieces: a
+// piece counts against the try that asked for it, even if it fails later.
+export function pieceFetch(realFetch, folder, base) {
+  const kept = new Map();   // path -> {bytes, status, statusText, headers}
+  let current = {failed: 0};
+  const again = k => new Response(k.bytes.slice(0), {status: k.status, statusText: k.statusText, headers: k.headers});
+  const watched = async (input, init) => {
+    const url = requestUrl(input, base);
+    if (!url.pathname.startsWith(folder)) return realFetch(input, init);
+    const tally = current;
+    if (kept.has(url.pathname)) return again(kept.get(url.pathname));
+    let r, bytes;
+    try {
+      r = await realFetch(input, init);
+    } catch (e) {
+      tally.failed++;
+      throw e;
+    }
+    if (!r.ok) {
+      tally.failed++;
+      return r;
+    }
+    try {
+      bytes = await r.arrayBuffer();
+    } catch (e) {
+      tally.failed++;   // it arrived cut short
+      throw e;
+    }
+    const k = {bytes, status: r.status, statusText: r.statusText, headers: [...r.headers]};
+    kept.set(url.pathname, k);
+    return again(k);
+  };
+  watched.newTry = () => (current = {failed: 0});
+  watched.kept = kept;
+  return watched;
 }
