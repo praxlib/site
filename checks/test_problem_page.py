@@ -99,6 +99,7 @@ def test_P1_N06_each_field_and_the_name_it_gives_the_method_are_shown():
     """Given a method recorded as used for one problem in two fields under two
     names, when a user views that problem, then both fields and both names are shown."""
     fields = pp.records('fields')
+    methods = pp.records('methods')
     name_in = {}
     for line in pp.lines_of('name'):
         name_in.setdefault((line['method'], line['field']), set()).add(line['name'])
@@ -134,9 +135,13 @@ def test_P1_N06_each_field_and_the_name_it_gives_the_method_are_shown():
                     'The use ' + line['id'] + ' on p/' + problem + '/ does not show the name "' + name
                     + '" that ' + fields[field]['prefLabel'] + ' gives the method')
             # A use shows the name its own field gives, so that each name is tied
-            # to its field: a use listing every name ties none of them.
-            others = set().union(*(names for (m, f), names in name_in.items() if m == method and f != field)) - own
-            rest = _blank(words, own | {fields[field]['prefLabel']})
+            # to its field: a use listing every name ties none of them. The
+            # method's shared name is the catalogue's own, not only another
+            # field's, so a use may show it.
+            shared = methods[method]['prefLabel']
+            others = {name for (m, f), names in name_in.items() if m == method and f != field for name in names}
+            others = {name for name in others - own if name.casefold() != shared.casefold()}
+            rest = _blank(words, own | {fields[field]['prefLabel'], shared})
             wrong = sorted(name for name in others if _has_name(rest, name))
             assert not wrong, (
                 'The use ' + line['id'] + ' on p/' + problem + '/ is in ' + fields[field]['prefLabel']
