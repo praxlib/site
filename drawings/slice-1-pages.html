@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>praxlib slice 1: drawings of four pages</title>
+<meta name="claude:search" content="Drawings of four pages of praxlib, a map of which methods are used in which fields: search results, a method page, a problem page and a line page. Each is shown in a phone-width frame, one under another, to look over before anything is built. Mock-ups, wireframes, page designs.">
+<style>
+:root{
+  color-scheme: light;
+  --paper:#FFFFFF; --ink:#0E2F2A; --muted:#3F5A55; --line:#D5DFDC; --pale:#E8EEEC;
+  --estimate:#FFA3A0; --calculate:#FFD23F; --choose:#8AD3F0; --check:#9BDD8C;
+  --body:'Atkinson Hyperlegible Next', Verdana, sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--pale)}
+body{margin:0;background:var(--pale);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;overflow-wrap:break-word}
+a{color:var(--ink);text-decoration-thickness:2px;text-underline-offset:3px}
+h1,h2,h3{text-wrap:balance}
+p{margin:0}
+
+/* The sheet the drawings sit on */
+.sheet{max-width:430px;margin:0 auto;padding:20px 10px 48px;display:flex;flex-direction:column;gap:10px}
+.intro{display:flex;flex-direction:column;gap:10px;padding:0 6px 10px}
+.intro h1{margin:0;font-size:26px;line-height:1.15;font-weight:800}
+.intro ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:16px}
+.flabel{margin:30px 6px 4px;font-size:15px;font-weight:800;letter-spacing:.02em;text-transform:uppercase}
+.flabel.sub{margin-top:18px;font-size:14px}
+.fnote{margin:0 6px 8px;font-size:15px;color:var(--muted);line-height:1.4}
+.frame{width:100%;max-width:390px;margin:0 auto;background:var(--paper);border:2px solid var(--ink);border-radius:18px;overflow:hidden}
+
+/* The look of the earlier screens */
+header.top{display:flex;flex-direction:column;padding:8px 20px 0}
+.brand{display:flex;align-items:center;gap:10px;min-height:44px;text-decoration:none;font-weight:800;font-size:18px;align-self:flex-start}
+.logo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:3px;width:27px;height:27px}
+.logo span{border-radius:3px}
+nav.main{display:flex;gap:18px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+nav.main a{min-height:44px;display:flex;align-items:center;font-size:16px;font-weight:600}
+nav.main a.on{font-weight:800;text-decoration:none;box-shadow:inset 0 -4px 0 var(--ink)}
+main{display:flex;flex-direction:column;gap:36px;padding:18px 20px 32px}
+section{display:flex;flex-direction:column;gap:12px}
+main h1{margin:0;font-weight:800;font-size:30px;line-height:1.1}
+main h2{margin:0;font-weight:800;font-size:22px;line-height:1.2}
+main h3{margin:0;font-weight:800;font-size:18px;line-height:1.25}
+.muted{color:var(--muted)}
+.small{font-size:15px;line-height:1.4}
+.lead{font-size:18px}
+.tile{flex:none;width:40px;height:40px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;line-height:1;background:var(--paper);border:2px solid var(--ink)}
+.tile.aim{border:0}
+.tile.big{width:96px;height:96px;border-radius:14px;font-size:44px;border-width:3px}
+.tile.dash{border-style:dashed}
+.sw{flex:none;width:24px;height:24px;border-radius:5px}
+.sw.big{width:40px;height:40px;border-radius:7px}
+.row{display:flex;align-items:center;gap:12px;min-height:48px;padding:3px 0;text-decoration:none;line-height:1.3}
+.row .t{display:flex;flex-direction:column;min-width:0}
+.row .n{font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.row .s{font-size:14px;color:var(--muted)}
+.item{display:flex;flex-direction:column;gap:6px;padding:12px 0 16px;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item .f{font-size:18px;font-weight:800;line-height:1.25}
+.state{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--muted)}
+.mark{flex:none;width:12px;height:12px;border-radius:3px;border:2px solid var(--ink)}
+.mark.done{background:var(--ink)}
+.chip{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;padding:2px 10px;border-radius:999px;border:2px solid var(--ink);font-size:14px;font-weight:600;line-height:1.4}
+.chip.fill{background:var(--pale);border-color:var(--pale)}
+.src{display:flex;flex-direction:column;gap:1px;padding-left:12px;border-left:3px solid var(--line);font-size:15px;line-height:1.4}
+.src a{font-weight:600}
+.src .w{color:var(--muted)}
+.more{align-self:flex-start;min-height:44px;display:flex;align-items:center;font-weight:800;font-size:16px}
+.note{padding:14px 16px;border:2px dashed var(--ink);border-radius:12px;display:flex;flex-direction:column;gap:6px;font-size:16px;line-height:1.4}
+.ai{padding:12px 14px;border-radius:12px;background:var(--pale);font-size:15px;line-height:1.4}
+dl.kv{margin:0;display:grid;grid-template-columns:96px minmax(0,1fr);column-gap:12px;row-gap:10px;font-size:16px;line-height:1.4}
+dl.kv dt{color:var(--muted)}
+dl.kv dd{margin:0}
+.nest{display:flex;flex-direction:column;gap:6px;margin-left:4px;padding-left:14px;border-left:2px solid var(--line)}
+form.search{display:flex;flex-direction:column;gap:8px}
+form.search label{font-size:15px;font-weight:600}
+.box{height:52px;border:2px solid var(--ink);border-radius:10px;padding:0 14px;display:flex;align-items:center;background:var(--paper)}
+.btn{height:52px;border:0;border-radius:10px;background:var(--ink);color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:800}
+details summary{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer}
+ol.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:16px}
+
+/* Made-up parts */
+.madeup{position:relative;border:3px dashed var(--ink);border-radius:12px;padding:30px 12px 12px;background:repeating-linear-gradient(135deg,#FFFFFF 0 10px,#F4F7F6 10px 20px)}
+.madeup>.mu{position:absolute;top:-2px;left:-2px;padding:3px 10px;border-radius:10px 0 10px 0;background:var(--ink);color:#FFFFFF;font-size:13px;font-weight:800;}
+.madeup.whole{padding-top:34px}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<div class="intro">
+<h1>praxlib slice 1: drawings of four pages</h1>
+<p class="small">These are drawings for looking at before anything is built. They are not the built site. Each page sits in a frame the width of a phone.</p>
+<ul>
+<li>The content comes from the real records, except parts marked <strong>Made-up example</strong>. Those stand in for things the real records do not hold yet.</li>
+<li>Every line in the real records was written by an AI run. Nothing has checked any of them yet.</li>
+<li>No source's own words appear here. Sources are shown by title, authors, year and the place in them.</li>
+</ul>
+<ul>
+<li><a href="#search">Search results</a></li>
+<li><a href="#method">Method page</a></li>
+<li><a href="#problem">Problem page</a></li>
+<li><a href="#line">Line page</a></li>
+</ul>
+</div>
+
+<!-- ============================================================ -->
+<!-- 1. SEARCH RESULTS                                            -->
+<!-- ============================================================ -->
+
+<p class="flabel" id="search">1. Search results</p>
+<p class="fnote">A search that found one problem and one method.</p>
+<div class="frame">
+<header class="top">
+<a class="brand" href="#search"><span class="logo" aria-hidden="true"><span style="background:var(--calculate)"></span><span style="background:var(--choose)"></span><span style="background:var(--estimate)"></span><span style="border:2px dashed var(--ink)"></span></span>praxlib</a>
+<nav class="main" aria-label="Main"><a class="on" href="#search">Search</a><a href="#search">What it does not do</a><a href="#search">Rules</a></nav>
+</header>
+<main data-page="search" data-id="">
+<form class="search" role="search">
+<label>Search methods, problems and any field's own words</label>
+<div class="box">reachable</div>
+<div class="btn">Search</div>
+</form>
+<section>
+<h1 style="font-size:26px">2 found for “reachable”</h1>
+<div style="display:flex;flex-direction:column">
+<div class="item" data-part="result" data-kind="problem" data-id="p-byt4h6">
+<span class="chip fill">Problem</span>
+<a class="row" href="#problem"><span class="sw big" style="background:var(--check)" aria-hidden="true"></span><span class="t"><span class="n">Every state a changing system can reach</span><span class="s">Aim: check. Found in the words on its page.</span></span></a>
+<p class="small muted">Wanted: a region sure to contain every state the system can reach.</p>
+</div>
+<div class="item" data-part="result" data-kind="method" data-id="m-hgv5pr">
+<span class="chip fill">Method family</span>
+<a class="row" href="#problem"><span class="tile" aria-hidden="true">Ir</span><span class="t"><span class="n">Interval reachability analysis</span><span class="s">Found in its shared name. Used in 1 field.</span></span></a>
+<p class="small muted">Any way of enclosing in a box every state that a changing system can reach.</p>
+</div>
+</div>
+</section>
+<p class="ai">Every line in praxlib so far was written by an AI run. Nothing has checked any of them yet.</p>
+</main>
+</div>
+
+<p class="flabel sub">1b. Search results, second state: one name, two methods</p>
+<div class="frame">
+<main data-page="search" data-id="" style="padding-top:16px">
+<form class="search" role="search">
+<label>Search methods, problems and any field's own words</label>
+<div class="box">bounds propagation</div>
+</form>
+<div class="madeup whole" data-part="clash">
+<span class="mu">Made-up example</span>
+<p class="small" style="margin-bottom:10px"><strong>No two methods share a recorded name yet.</strong> The first result below is real. The second is made up.</p>
+<section style="gap:8px">
+<h2 style="font-size:20px">One name, two methods</h2>
+<p class="small">“bounds propagation” is recorded for two different methods. Each field uses it for its own. Pick the one from your field.</p>
+<div style="display:flex;flex-direction:column">
+<div class="item" data-part="result" data-kind="method" data-id="m-nam5ee" data-field="f-pqvbk7">
+<a class="row" href="#search"><span class="tile" aria-hidden="true">Fb</span><span class="t"><span class="n">Feasibility-based bounds tightening</span><span class="s">Called “bounds propagation” in Artificial Intelligence</span></span></a>
+<p class="small muted">Real record, from line l-sxdatm.</p>
+</div>
+<div class="item" data-part="result" data-kind="method" data-id="m-example" data-field="f-9x36tm">
+<a class="row" href="#search"><span class="tile dash" aria-hidden="true">Ex</span><span class="t"><span class="n">Example method Y</span><span class="s">Called “bounds propagation” in Software</span></span></a>
+<p class="small"><strong>Made up:</strong> this method and this name do not exist in the records.</p>
+</div>
+</div>
+</section>
+</div>
+</main>
+</div>
+
+<p class="flabel sub">1c. Search results, third state: nothing matches, something near</p>
+<p class="fnote">The search words are invented to show this state. The two problems are real records.</p>
+<div class="frame">
+<main data-page="search" data-id="" style="padding-top:16px">
+<form class="search" role="search">
+<label>Search methods, problems and any field's own words</label>
+<div class="box">is my classifier safe</div>
+</form>
+<section data-part="nearby">
+<h2 style="font-size:20px">Nothing matches exactly. These problems are near:</h2>
+<div style="display:flex;flex-direction:column">
+<a class="row" href="#search" data-part="result" data-kind="problem" data-id="p-zmpkje"><span class="sw big" style="background:var(--calculate)" aria-hidden="true"></span><span class="t"><span class="n">Sure limits on the output of a neural network</span><span class="s">Related problem</span></span></a>
+<a class="row" href="#search" data-part="result" data-kind="problem" data-id="p-nykgh5"><span class="sw big" style="background:var(--calculate)" aria-hidden="true"></span><span class="t"><span class="n">Sure limits on the result of a calculation</span><span class="s">Broader problem</span></span></a>
+</div>
+</section>
+</main>
+</div>
+
+<p class="flabel sub">1d. Search results, fourth state: nothing near</p>
+<div class="frame">
+<main data-page="search" data-id="" style="padding-top:16px">
+<form class="search" role="search">
+<label>Search methods, problems and any field's own words</label>
+<div class="box">protein folding</div>
+</form>
+<div class="note" data-part="none">
+<strong>Nothing near “protein folding” was found.</strong>
+<span>That does not mean no method exists. It may only mean nobody has looked yet.</span>
+</div>
+</main>
+</div>
+
+<p class="flabel sub">1e. Search results, fifth state: found by a field's own name</p>
+<p class="fnote">Real records: the name comes from line l-bqreda.</p>
+<div class="frame">
+<main data-page="search" data-id="" style="padding-top:16px">
+<form class="search" role="search">
+<label>Search methods, problems and any field's own words</label>
+<div class="box">belief propagation</div>
+</form>
+<section>
+<h2 style="font-size:20px">1 found for “belief propagation”</h2>
+<div class="item" data-part="result" data-kind="method" data-id="m-ypvn5n" data-field="f-pqvbk7">
+<span class="chip fill">Method</span>
+<a class="row" href="#method"><span class="tile" aria-hidden="true">Sp</span><span class="t"><span class="n">Sum-product algorithm</span><span class="s">Called “belief propagation” in Artificial Intelligence</span></span></a>
+<p class="small muted">Found by that name, not its shared name. Used in 3 fields.</p>
+<div class="state"><span class="mark" aria-hidden="true"></span><span>Not checked yet</span></div>
+</div>
+</section>
+</main>
+</div>
+
+<!-- ============================================================ -->
+<!-- 2. METHOD PAGE                                               -->
+<!-- ============================================================ -->
+
+<p class="flabel" id="method">2. Method page</p>
+<p class="fnote">The sum-product algorithm, from the real records: one recorded name besides its shared name, three uses, five links, no outside explanation.</p>
+<div class="frame">
+<header class="top">
+<a class="brand" href="#search"><span class="logo" aria-hidden="true"><span style="background:var(--calculate)"></span><span style="background:var(--choose)"></span><span style="background:var(--estimate)"></span><span style="border:2px dashed var(--ink)"></span></span>praxlib</a>
+<nav class="main" aria-label="Main"><a href="#search">Search</a><a href="#method">What it does not do</a><a href="#method">Rules</a></nav>
+</header>
+<main data-page="method" data-id="m-ypvn5n">
+<section style="gap:14px">
+<div style="display:flex;align-items:center;gap:16px">
+<span class="tile big" aria-hidden="true">Sp</span>
+<div style="display:flex;flex-direction:column;gap:6px">
+<h1>Sum-product algorithm</h1>
+<span class="small muted">Carried out by calculation. Used in 3 fields.</span>
+</div>
+</div>
+<p class="lead">Each part of a network of linked unknowns keeps telling its neighbours what it now believes about them, until the beliefs settle.</p>
+<details><summary>The steps (5)</summary>
+<ol class="steps">
+<li>Draw the unknowns, and the scores that link them, as a network.</li>
+<li>Each unknown tells each linked score what the other scores have told it.</li>
+<li>Each score tells each linked unknown the total fit for each of its values, added over the others.</li>
+<li>Repeat until the messages stop changing.</li>
+<li>Each unknown's answer is the product of the messages it received.</li>
+</ol>
+</details>
+<p class="ai">Every line on this page was written by an AI run. Nothing has checked any of them yet. Each one links to its own page.</p>
+</section>
+
+<section>
+<h2>Its names</h2>
+<p class="small muted">“Sum-product algorithm” is the shared name praxlib uses. Fields may call it something else.</p>
+<div style="display:flex;flex-direction:column">
+<div class="item" data-part="name" data-line="l-bqreda" data-field="f-pqvbk7">
+<span class="f">belief propagation</span>
+<span class="chip">Artificial Intelligence</span>
+<div class="src" data-part="source" data-source="s-gfqgqz"><a href="#method">Yedidia, Freeman, Weiss (2004). Constructing Free Energy Approximations and Generalized Belief Propagation Algorithms</a><span class="w">Section II</span></div>
+<div class="src" data-part="source" data-source="s-q4e8ax"><a href="#method">Kschischang, Frey, Loeliger (2001). Factor graphs and the sum-product algorithm</a><span class="w">Abstract</span></div>
+<div class="state"><span class="mark" aria-hidden="true"></span><span>Not checked yet</span></div>
+<a class="more" href="#line">See this line</a>
+</div>
+</div>
+</section>
+
+<section>
+<h2>Where it is used</h2>
+<div style="display:flex;flex-direction:column">
+
+<div class="item" data-part="use" data-line="l-zdvw72" data-field="f-pqvbk7" data-problem="p-dys934">
+<span class="f">Artificial Intelligence</span>
+<span>For: <a href="#problem">How likely each value of each unknown is</a></span>
+<span class="small" data-part="outcome"><strong>Outcome:</strong> the source does not say how well it works.</span>
+<div class="src" data-part="source" data-source="s-q4e8ax"><a href="#method">Kschischang, Frey, Loeliger (2001). Factor graphs and the sum-product algorithm</a><span class="w">Appendix B</span></div>
+<div class="state" data-part="checked"><span class="mark" aria-hidden="true"></span><span>Not checked yet</span></div>
+<a class="more" href="#line">See this line</a>
+</div>
+
+<div class="item" data-part="use" data-line="l-t5espt" data-field="f-vqcemn" data-problem="p-v9aaap">
+<span class="f">Computer Networks and Communications</span>
+<span>For: <a href="#problem">The message most likely sent</a></span>
+<span class="small" data-part="outcome"><strong>Outcome:</strong> works, by the first source. The second does not say.</span>
+<div class="src" data-part="source" data-source="s-wzk84s"><a href="#method">Roffe, White, Burton, Campbell (2020). Decoding Across the Quantum LDPC Code Landscape</a><span class="w">Section I</span></div>
+<div class="src" data-part="source" data-source="s-gfqgqz"><a href="#method">Yedidia, Freeman, Weiss (2004). Constructing Free Energy Approximations and Generalized Belief Propagation Algorithms</a><span class="w">Section I</span></div>
+<div class="state" data-part="checked"><span class="mark" aria-hidden="true"></span><span>Not checked yet</span></div>
+<a class="more" href="#line">See this line</a>
+</div>
+
+<div class="item" data-part="use" data-line="l-z92tdr" data-field="f-jadmen" data-problem="p-td6af8">
+<span class="f">Physics and Astronomy</span>
+<span>For: <a href="#problem">A correction for a quantum code</a></span>
+<span class="small" data-part="outcome"><strong>Outcome:</strong> works within limits.</span>
+<span class="small" data-part="limit"><strong>Limit:</strong> on its own it does poorly on these codes, because many different errors look alike to it.</span>
+<div class="src" data-part="source" data-source="s-wzk84s"><a href="#method">Roffe, White, Burton, Campbell (2020). Decoding Across the Quantum LDPC Code Landscape</a><span class="w">Section I</span></div>
+<div class="state" data-part="checked"><span class="mark" aria-hidden="true"></span><span>Not checked yet</span></div>
+<a class="more" href="#line">See this line</a>
+</div>
+
+</div>
+</section>
+
+<section>
+<h2>How it is linked</h2>
+
+<h3>Special cases of it</h3>
+<div class="nest">
+<div class="item" data-part="link" data-line="l-4szv4k" data-kind="broader" data-method="m-yy74vb">
+<a class="row" href="#method"><span class="tile" aria-hidden="true">Kf</span><span class="t"><span class="n">Kalman filter</span><span class="s">When the network of unknowns has no loops, and every score is a bell curve.</span></span></a>
+<div class="src" data-part="source" data-source="s-q4e8ax"><a href="#method">Kschischang, Frey, Loeliger (2001). Factor graphs and the sum-product algorithm</a><span class="w">Section IV-C</span></div>
+</div>
+<div class="item" data-part="link" data-line="l-k79nvd" data-kind="broader" data-method="m-bxc35x">
+<a class="row" href="#method"><span class="tile" aria-hidden="true">Fw</span><span class="t"><span class="n">Forward-backward algorithm</span><span class="s">When the unknowns are the hidden states of a chain, each with one reading.</span></span></a>
+<div class="src" data-part="source" data-source="s-q4e8ax"><a href="#method">Kschischang, Frey, Loeliger (2001). Factor graphs and the sum-product algorithm</a><span class="w">Section IV-A</span></div>
+</div>
+<div class="item" data-part="link" data-line="l-8js2vj" data-kind="broader" data-method="m-3454q2">
+<a class="row" href="#method"><span class="tile" aria-hidden="true">Ff</span><span class="t"><span class="n">Fast Fourier transform</span><span class="s">Under conditions the line does not record. Whether anyone works it out this way: not looked.</span></span></a>
+<div class="src" data-part="source" data-source="s-q4e8ax"><a href="#method">Kschischang, Frey, Loeliger (2001). Factor graphs and the sum-product algorithm</a><span class="w">Section VI-D</span></div>
+</div>
+</div>
+
+<h3>The same steps with one change</h3>
+<div class="nest">
+<div class="item" data-part="link" data-line="l-vwnte2" data-kind="variant-of" data-method="m-bpdadv">
+<a class="row" href="#method"><span class="tile" aria-hidden="true">Mp</span><span class="t"><span class="n">Max-product algorithm</span><span class="s">Each message keeps the single best fit instead of adding up all fits.</span></span></a>
+<div class="src" data-part="source" data-source="s-q4e8ax"><a href="#method">Kschischang, Frey, Loeliger (2001). Factor graphs and the sum-product algorithm</a><span class="w">Section IV-B</span></div>
+</div>
+</div>
+
+<h3>Gives the same result, under conditions</h3>
+<div class="nest">
+<div class="item" data-part="link" data-line="l-cd9nn6" data-kind="agrees-with" data-method="m-aa9nkp">
+<a class="row" href="#method"><span class="tile" aria-hidden="true">Be</span><span class="t"><span class="n">Bethe approximation</span><span class="s">Only at the points where the messages have stopped changing. Both are exact only when the network has no loops.</span></span></a>
+<div class="src" data-part="source" data-source="s-gfqgqz"><a href="#method">Yedidia, Freeman, Weiss (2004). Constructing Free Energy Approximations and Generalized Belief Propagation Algorithms</a><span class="w">Abstract</span></div>
+</div>
+</div>
+<p class="small muted">Each link is a line. None has been checked yet.</p>
+</section>
+
+<section>
+<h2>Explained elsewhere</h2>
+<div class="note" data-part="no-explanation">
+<strong>No outside explanation is linked yet.</strong>
+<span class="small">Nobody has recorded a guide or textbook that explains this method.</span>
+</div>
+<div class="note" style="border-style:solid;border-width:1px;border-color:var(--line)">
+<span class="small" data-part="refusal" data-refusal="explains"><strong>praxlib does not explain how a method works.</strong> It links to places that do.</span>
+<span class="small" data-part="refusal" data-refusal="judges"><strong>praxlib does not say whether a method will work for your problem.</strong></span>
+<a class="more" href="#method">What praxlib does not do</a>
+</div>
+</section>
+</main>
+</div>
+
+<p class="flabel sub">2b. Method page, second state: an outside explanation is linked</p>
+<p class="fnote">Real record: the difference-in-differences page, which has one outside link (line l-s5jd7c). Only that section is drawn.</p>
+<div class="frame">
+<main data-page="method" data-id="m-6qhkw7" style="padding-top:16px">
+<section>
+<h2>Explained elsewhere</h2>
+<div class="item" data-part="explanation" data-line="l-s5jd7c">
+<a class="row" href="#method" style="font-weight:600"><span class="t"><span class="n">Caniglia and Murray (2020). Difference-in-Difference in the Time of Cholera: a Gentle Introduction for Epidemiologists</span><span class="s">Uses the name “Difference-in-Difference”, as in its title</span></span></a>
+<div class="state"><span class="mark" aria-hidden="true"></span><span>Not checked yet</span></div>
+</div>
+<div class="note" style="border-style:solid;border-width:1px;border-color:var(--line)">
+<span class="small" data-part="refusal" data-refusal="explains"><strong>praxlib does not explain how a method works.</strong> It links to places that do.</span>
+<span class="small" data-part="refusal" data-refusal="judges"><strong>praxlib does not say whether a method will work for your problem.</strong></span>
+<a class="more" href="#method">What praxlib does not do</a>
+</div>
+</section>
+</main>
+</div>
+
+<!-- ============================================================ -->
+<!-- 3. PROBLEM PAGE                                              -->
+<!-- ============================================================ -->
+
+<p class="flabel" id="problem">3. Problem page</p>
+<p class="fnote">Every state a changing system can reach. No real problem has more than one method recorded for it yet, so two of the three methods here are made up. The two links between them are real lines.</p>
+<div class="frame">
+<header class="top">
+<a class="brand" href="#search"><span class="logo" aria-hidden="true"><span style="background:var(--calculate)"></span><span style="background:var(--choose)"></span><span style="background:var(--estimate)"></span><span style="border:2px dashed var(--ink)"></span></span>praxlib</a>
+<nav class="main" aria-label="Main"><a href="#search">Search</a><a href="#problem">What it does not do</a><a href="#problem">Rules</a></nav>
+</header>
+<main data-page="problem" data-id="p-byt4h6">
+<section style="gap:14px">
+<div style="display:flex;align-items:center;gap:10px" class="small muted"><span class="sw" style="background:var(--check)" aria-hidden="true"></span><span>A problem under the aim <strong style="color:var(--ink)">Check</strong></span></div>
+<h1>Every state a changing system can reach</h1>
+<dl class="kv">
+<dt>Given</dt><dd data-part="given">A system that changes over time, a range of starting states, and a range for whatever acts on it.</dd>
+<dt>Wanted</dt><dd data-part="wanted">A region sure to contain every state the system can reach.</dd>
+</dl>
+<p class="ai">Every line on this page was written by an AI run. Nothing has checked any of them yet.</p>
+</section>
+
+<section>
+<h2>Recorded as the same problem</h2>
+<div class="madeup" data-part="same-problem" data-line="l-example1" data-problem="p-example1">
+<span class="mu">Made-up example</span>
+<a class="row" href="#problem"><span class="sw big" style="background:var(--check)" aria-hidden="true"></span><span class="t"><span class="n">The states a system with uncertain inputs can end up in</span><span class="s">Another problem record, said to be this one</span></span></a>
+<div class="src" data-part="source" data-source="s-example1"><a href="#problem">Made-up paper A, by Author A and Author B</a><span class="w">Section 1</span></div>
+<div class="state"><span class="mark" aria-hidden="true"></span><span>Not checked yet</span></div>
+<p class="small"><strong>Made up:</strong> no two problems are recorded as the same in the real records.</p>
+</div>
+</section>
+
+<section>
+<h2>Methods recorded for it</h2>
+<p class="small muted">All 3, in alphabetical order. The order does not rank them.</p>
+<div style="display:flex;flex-direction:column;gap:14px">
+
+<div class="madeup" data-part="method" data-method="m-vtatgt">
+<span class="mu">Made-up example</span>
+<a class="row" href="#method"><span class="tile aim" style="background:var(--check)" aria-hidden="true">Gb</span><span class="t"><span class="n">Contraction/growth bound method</span><span class="s">Run the system from one middle state, bound how fast nearby paths can drift apart, and widen the path into a box by that amount.</span></span></a>
+<div class="nest">
+<div data-part="use" data-line="l-example2" data-field="f-dmee7j"><strong>Control and Systems Engineering</strong> calls it “growth bound method”. <a href="#line">See this line</a></div>
+</div>
+<p class="small" style="margin-top:8px"><strong>Made up:</strong> the method is real, but no line records its use for this problem, and the name is invented.</p>
+</div>
+
+<div class="item" data-part="method" data-method="m-hgv5pr" style="border:0;padding:4px 0">
+<a class="row" href="#method"><span class="tile aim" style="background:var(--check)" aria-hidden="true">Ir</span><span class="t"><span class="n">Interval reachability analysis</span><span class="s">A family of methods. Any way of enclosing in a box every state that a changing system can reach.</span></span></a>
+<div class="nest">
+<div data-part="use" data-line="l-cgxxnk" data-field="f-dmee7j"><strong>Control and Systems Engineering</strong>. No line records the name this field gives it, so it is shown under its shared name. <a href="#line">See this line</a></div>
+</div>
+</div>
+
+<div class="madeup" data-part="method" data-method="m-sesgjq">
+<span class="mu">Made-up example</span>
+<a class="row" href="#method"><span class="tile aim" style="background:var(--check)" aria-hidden="true">Mm</span><span class="t"><span class="n">Mixed-monotonicity method</span><span class="s">Split each influence in a system into a part that pushes up and a part that pushes down, then run the system from two extreme states to get a box.</span></span></a>
+<div class="nest">
+<div data-part="use" data-line="l-example3" data-field="f-dmee7j"><strong>Control and Systems Engineering</strong> calls it “mixed monotonicity”. <a href="#line">See this line</a></div>
+</div>
+<p class="small" style="margin-top:8px"><strong>Made up:</strong> the method is real, but no line records its use for this problem, and the name is invented.</p>
+</div>
+
+</div>
+</section>
+
+<section>
+<h2>How these methods are linked</h2>
+<div style="display:flex;flex-direction:column">
+<div class="item" data-part="link" data-line="l-s2nvnw" data-kind="broader" data-method="m-vtatgt" data-other="m-hgv5pr">
+<span>The <strong>contraction/growth bound method</strong> is one kind of <strong>interval reachability analysis</strong>.</span>
+<div class="src" data-part="source" data-source="s-rt6d4s"><a href="#problem">Meyer, Devonport, Arcak (2019). TIRA: Toolbox for Interval Reachability Analysis</a><span class="w">Keywords</span></div>
+<div class="state"><span class="mark" aria-hidden="true"></span><span>Not checked yet</span></div>
+</div>
+<div class="item" data-part="link" data-line="l-jgp8k7" data-kind="broader" data-method="m-sesgjq" data-other="m-hgv5pr">
+<span>The <strong>mixed-monotonicity method</strong> is one kind of <strong>interval reachability analysis</strong>.</span>
+<div class="src" data-part="source" data-source="s-rt6d4s"><a href="#problem">Meyer, Devonport, Arcak (2019). TIRA: Toolbox for Interval Reachability Analysis</a><span class="w">Keywords</span></div>
+<div class="state"><span class="mark" aria-hidden="true"></span><span>Not checked yet</span></div>
+</div>
+</div>
+</section>
+
+<p class="small muted">A method missing from this list may still be used for this problem. An empty spot is not a finding. It may only mean that nobody has looked.</p>
+</main>
+</div>
+
+<!-- ============================================================ -->
+<!-- 4. LINE PAGE                                                 -->
+<!-- ============================================================ -->
+
+<p class="flabel" id="line">4. Line page</p>
+<p class="fnote">Real line l-t5espt, as it stands.</p>
+<div class="frame">
+<header class="top">
+<a class="brand" href="#search"><span class="logo" aria-hidden="true"><span style="background:var(--calculate)"></span><span style="background:var(--choose)"></span><span style="background:var(--estimate)"></span><span style="border:2px dashed var(--ink)"></span></span>praxlib</a>
+<nav class="main" aria-label="Main"><a href="#search">Search</a><a href="#line">What it does not do</a><a href="#line">Rules</a></nav>
+</header>
+<main data-page="line" data-id="l-t5espt">
+<section style="gap:14px">
+<span class="chip fill">A line about where a method is used</span>
+<h1 data-part="statement" style="font-size:24px;line-height:1.25">The sum-product algorithm is used in Computer Networks and Communications to find the message most likely sent.</h1>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<a class="chip" href="#method">Sum-product algorithm</a>
+<a class="chip" href="#problem">The message most likely sent</a>
+<span class="chip">Computer Networks and Communications</span>
+</div>
+<p class="small"><strong>Outcome:</strong> works, by the first source. The second does not say.</p>
+</section>
+
+<section>
+<h2>Sources</h2>
+<div class="src" data-part="source" data-source="s-wzk84s"><a href="#line">Roffe, White, Burton, Campbell (2020). Decoding Across the Quantum LDPC Code Landscape</a><span class="w">Section I</span></div>
+<div class="src" data-part="source" data-source="s-gfqgqz"><a href="#line">Yedidia, Freeman, Weiss (2004). Constructing Free Energy Approximations and Generalized Belief Propagation Algorithms</a><span class="w">Section I</span></div>
+<div class="note" data-part="rule" data-rule="source-words">
+<strong>Why the source's words are not shown</strong>
+<span>praxlib does not show a source's own words yet. Whether it can is waiting on advice about reusing other people's text. Until then every line names its source and the place in it, so you can check it there.</span>
+</div>
+</section>
+
+<section>
+<h2>Who wrote it, and when</h2>
+<dl class="kv">
+<dt>Written by</dt><dd data-part="author" data-kind="ai-run">AI run: Claude, in a planning session. Model not recorded.</dd>
+<dt>Written</dt><dd data-part="written"><time datetime="2026-12-09">9 December 2026</time></dd>
+<dt>Entered</dt><dd data-part="entered"><time datetime="2026-12-09">9 December 2026</time></dd>
+</dl>
+</section>
+
+<section>
+<h2>What has checked it</h2>
+<div data-part="checked">
+<div class="state" data-part="none" style="font-size:16px;color:var(--ink)"><span class="mark" aria-hidden="true"></span><span>Nothing has checked this line yet.</span></div>
+</div>
+</section>
+
+<section>
+<h2>Reports</h2>
+<div data-part="reports">
+<p data-part="none">No reports. Reporting a line as unclear or wrong is not open yet.</p>
+</div>
+</section>
+
+<section>
+<h2>Versions</h2>
+<div class="item" data-part="version" data-n="1" style="border:0;padding-top:0">
+<span class="f">Version 1, as it stands</span>
+<dl class="kv">
+<dt>Written by</dt><dd data-part="author" data-kind="ai-run">AI run: Claude, in a planning session. Model not recorded.</dd>
+<dt>Date</dt><dd><time datetime="2026-12-09">9 December 2026</time></dd>
+<dt>Reason</dt><dd>None. This is the first version.</dd>
+</dl>
+<div class="src" data-part="source" data-source="s-wzk84s"><a href="#line">Roffe, White, Burton, Campbell (2020). Decoding Across the Quantum LDPC Code Landscape</a><span class="w">Section I</span></div>
+<div class="src" data-part="source" data-source="s-gfqgqz"><a href="#line">Yedidia, Freeman, Weiss (2004). Constructing Free Energy Approximations and Generalized Belief Propagation Algorithms</a><span class="w">Section I</span></div>
+<a class="more" href="#line">See version 1 on its own page</a>
+</div>
+</section>
+</main>
+</div>
+
+<p class="flabel sub">4b. Line page, second state: two versions, a check and a report</p>
+<p class="fnote">No real line has more than one version, a check or a report yet, so this whole frame is made up. Only the parts that differ from 4 are drawn.</p>
+<div class="frame">
+<main data-page="line" data-id="l-example4" style="padding-top:16px">
+<div class="madeup whole" style="display:flex;flex-direction:column;gap:28px">
+<span class="mu">Made-up example</span>
+<section>
+<h1 data-part="statement" style="font-size:22px;line-height:1.25">Example method X is used in Epidemiology to find how much of a difference is due to a change.</h1>
+</section>
+
+<section>
+<h2 style="font-size:20px">What has checked it</h2>
+<div data-part="checked">
+<div class="item" data-part="check" data-kind="person-in-field" style="padding-top:0">
+<span class="f" style="font-size:16px">Checked by a person in the field</span>
+<span class="small">Made-up person, an epidemiologist. <time datetime="2026-12-09">9 December 2026</time>.</span>
+<span class="small muted">Note: read the place in the source and found the line matches it.</span>
+</div>
+</div>
+</section>
+
+<section>
+<h2 style="font-size:20px">Reports</h2>
+<div data-part="reports">
+<div class="item" data-part="report" data-kind="unclear" style="padding-top:0">
+<span class="f" style="font-size:16px">Reported as unclear</span>
+<span class="small"><time datetime="2026-12-09">9 December 2026</time>.</span>
+<span class="small muted">Reason: it does not say which group got the change.</span>
+<span class="small">Reporting is not open yet. This shows how a report would look once it is.</span>
+</div>
+</div>
+</section>
+
+<section>
+<h2 style="font-size:20px">Versions</h2>
+<div class="item" data-part="version" data-n="2" style="padding-top:0">
+<span class="f">Version 2, as it stands</span>
+<dl class="kv">
+<dt>Written by</dt><dd data-part="author" data-kind="person-with-ai">Made-up person, with an AI run.</dd>
+<dt>Date</dt><dd><time datetime="2026-12-09">9 December 2026</time></dd>
+<dt>Reason</dt><dd>The source names a different field from the one first recorded.</dd>
+</dl>
+<div class="src" data-part="source" data-source="s-example2"><a href="#line">Made-up paper B, by Author C</a><span class="w">Section 2</span></div>
+<a class="more" href="#line">See version 2 on its own page</a>
+</div>
+<div class="item" data-part="version" data-n="1">
+<span class="f">Version 1</span>
+<p class="small">It read: Example method X is used in Public Health to find how much of a difference is due to a change.</p>
+<dl class="kv">
+<dt>Written by</dt><dd data-part="author" data-kind="ai-run">AI run: Claude, in a planning session. Model not recorded.</dd>
+<dt>Date</dt><dd><time datetime="2026-12-09">9 December 2026</time></dd>
+<dt>Reason</dt><dd>None. This was the first version.</dd>
+</dl>
+<div class="src" data-part="source" data-source="s-example2"><a href="#line">Made-up paper B, by Author C</a><span class="w">Section 1</span></div>
+<a class="more" href="#line">See version 1 on its own page</a>
+</div>
+</section>
+</div>
+</main>
+</div>
+
+<p class="fnote" style="margin-top:28px">End of the drawings. Not built, not published.</p>
+</div>
+</body>
+</html>
