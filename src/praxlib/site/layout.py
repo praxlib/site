@@ -104,11 +104,18 @@ def heading(text):
 
 # -- pieces more than one page writes ---------------------------------------
 
+def source_title(site, source_id):
+    """How a source is named on a page: its authors, year and title, as
+    "Authors (year). Title"."""
+    s = site.source(source_id)
+    return s['authors'] + ' (' + str(s['year']) + '). ' + s['title']
+
+
 def source(site, source_id, where):
     """A `source` part: a link to the source, at its record's `link` letter for
     letter, and the place in it. Shown by its authors, year and title only."""
     s = site.source(source_id)
-    name = s['authors'] + ' (' + str(s['year']) + '). ' + s['title']
+    name = source_title(site, source_id)
     return ('<div class="src"' + attrs(data_part='source', data_source=source_id) + '>'
             '<a href="' + esc(s['link']) + '">' + esc(name) + '</a>'
             '<span class="w">' + esc(where) + '</span></div>\n')
@@ -191,6 +198,61 @@ def dates(site, wording):
     else:
         words = 'Sources from ' + str(first) + ' to ' + str(last)
     return '<span class="small muted" data-part="dates">' + esc(words) + '</span>\n'
+
+
+# What a source says of how well a method worked, after "says it" or alone:
+# (with one source or several that agree, said of one source among several)
+OUTCOME_SAYS = {
+    'works': 'says it works',
+    'works-within-limits': 'says it works within limits',
+    'falls-short': 'says it falls short',
+    'not-stated': 'does not say how well it works',
+}
+
+
+def outcome_words(site, line):
+    """The plain sentence for a use's outcome, always as what a source says,
+    never as praxlib's own claim. `line` is a line or a version's `as_it_stood`.
+
+    Sources are counted, not entries. One source, saying one thing: "The
+    source says it works." Several that all say the same: "Each source says
+    it works." Otherwise each is named, "the source by Authors (year)" when
+    there are several, with the place in it when one source is given at two
+    places. A source given twice at one place is spoken of once, and no
+    recorded outcome is dropped: a stated outcome stands over `not-stated` or
+    a missing one there, and two stated outcomes that differ are both said."""
+    places = {}     # (source, where) -> the outcomes recorded there, in order
+    for e in line.get('evidence') or []:
+        found = places.setdefault((e['source'], e['where']), [])
+        if e.get('outcome') not in found:
+            found.append(e.get('outcome'))
+    said = []       # ((source, where), the outcomes that stand there)
+    for key, found in places.items():
+        stated = [o for o in found if o not in (None, 'not-stated')]
+        said.append((key, stated or [o for o in found if o == 'not-stated']))
+    if not any(o for _, o in said):
+        return 'The line records no outcome.'
+    sources = list(dict.fromkeys(s for (s, _), _ in said))
+    alike = len({tuple(o) for _, o in said}) == 1 and len(said[0][1]) == 1
+    if alike:
+        o = said[0][1][0]
+        if len(sources) == 1:
+            return 'The source ' + OUTCOME_SAYS[o] + '.'
+        if o == 'not-stated':
+            return 'None of the sources says how well it works.'
+        return 'Each source ' + OUTCOME_SAYS[o] + '.'
+    twice = {s for s in sources if sum(1 for (t, _), _ in said if t == s) > 1}
+    parts = []
+    for (source_id, where), outcomes in said:
+        s = site.source(source_id)
+        who = ('the source' if len(sources) == 1 else 'the source by ' + s['authors'] + ' (' + str(s['year']) + ')')
+        who += (', at ' + where + ',') if source_id in twice else ''
+        if outcomes:
+            parts.append(who + ' ' + ', and also '.join(OUTCOME_SAYS[o] for o in outcomes))
+        else:
+            parts.append('the line records no outcome for ' + who.replace(', at', ' at').rstrip(','))
+    text = '; '.join(parts) + '.'
+    return text[0].upper() + text[1:]
 
 
 # The colour of each aim a problem may have. The one place a colour of an aim
