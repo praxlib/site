@@ -7,8 +7,8 @@ through every line of the test set it applies to and reports every fault it
 finds, not only the first.
 """
 from _line_page import (
-    LINK_CLAIMS, SOURCE_WORDS_RULE, assert_author, assert_checked, assert_reports, assert_sources,
-    assert_written, changed_lines, line_page, lines, links_to, norm, page, shows_date, site, statement,
+    LINK_CLAIMS, SOURCE_WORDS_RULE, assert_author, assert_shown, assert_checked, assert_reports, assert_sources,
+    assert_written, changed_lines, line_page, lines, links_to, norm, page, same_words, shows_date, site, statement,
     version_page, version_parts, version_state, wording,
 )
 
@@ -36,6 +36,7 @@ def test_P1_N11_every_use_shows_a_source():
         method = page('/m/' + line['method'] + '/')
         mine = [u for u in method.parts('use') if u.attrs.get('data-line') == line['id']]
         assert mine, method.address + ': no use part with data-line="' + line['id'] + '"'
+        assert_shown(mine[:1], method.address, 'use')
         assert_sources(mine[0], line['evidence'], method.address + ' use ' + line['id'])
     _every(uses, check)
 
@@ -70,10 +71,13 @@ def test_P10_N16_changed_line_shows_each_earlier_wording_who_when_and_source():
             n, part, said = v['n'], listed[v['n']], where + ' version ' + str(v['n'])
             assert_author(part, v['author'], said)
             assert shows_date(part, v['date']), said + ': no <time> for ' + v['date']
+            reasons = part.parts('reason')
             if v['reason']:
-                reasons = part.parts('reason')
-                assert reasons and norm(v['reason']) in norm(reasons[0].text()), (
+                assert reasons and same_words(v['reason'], reasons[0].text()), (
                     said + ': the reason part should say "' + v['reason'] + '"; found ' + str([r.text() for r in reasons]))
+                assert_shown(reasons[:1], said, 'reason')
+            else:
+                assert not reasons, said + ': the first version has no reason, but holds a reason part: ' + str([r.text() for r in reasons])
             state = version_state(line, n)
             assert_sources(part, state['evidence'], said)
             assert links_to(part, where, where + 'v/' + str(n) + '/'), said + ': no link to ' + where + 'v/' + str(n) + '/'
@@ -87,7 +91,8 @@ def test_P10_N16_changed_line_shows_each_earlier_wording_who_when_and_source():
                 assert then != now, said + ': the earlier wording differs from the line as it stands, but the page shows the same statement: ' + repr(then)
             assert_author(vpage, v['author'], said, ('version', 'replaced'))
             assert_sources(vpage, state['evidence'], said, ('version', 'replaced'))
-            version_parts(vpage, line, said)
+            first = version_parts(vpage, line, said)[line['versions'][0]['n']]
+            assert not first.parts('reason'), said + ': the first version has no reason, but its version part holds a reason part'
     _every(changed, check)
 
 
@@ -102,6 +107,7 @@ def test_P2_N14_every_link_between_methods_shows_its_source():
         method = page('/m/' + line['method'] + '/')
         mine = [p for p in method.parts('link') if p.attrs.get('data-line') == line['id']]
         assert mine, method.address + ': no link part with data-line="' + line['id'] + '"'
+        assert_shown(mine[:1], method.address, 'link')
         assert mine[0].attrs.get('data-kind') == line['claim'], (
             method.address + ': the link part for ' + line['id'] + ' should have data-kind="' + line['claim'] + '"')
         assert_sources(mine[0], line['evidence'], method.address + ' link ' + line['id'])
@@ -126,10 +132,12 @@ def test_P2_N16_line_shows_the_owners_rule_in_place_of_source_words():
         main = line_page(line)
         mine = [r for r in main.parts('rule', ('version',)) if r.attrs.get('data-rule') == 'source-words']
         assert mine, where + ': no rule part with data-rule="source-words"'
+        assert_shown(mine[:1], where, 'rule')
         if norm(SOURCE_WORDS_RULE) in norm(mine[0].text()):
             return
         assert links_to(mine[0], where, '/rules/'), where + ': the rule part neither gives the owner\'s words nor links to /rules/'
         assert rules_ok, '/rules/: the source-words rule part does not give the owner\'s words: "' + SOURCE_WORDS_RULE + '"'
+        assert_shown(found[:1], '/rules/', 'rule')
     _every([l for l in lines() if l['evidence']], check)
 
 
@@ -183,8 +191,9 @@ def test_P2_N19_reference_from_before_a_rewrite_shows_earlier_wording_date_and_r
             assert_sources(vpage, state['evidence'], said, ('version', 'replaced'))
             replaced = vpage.parts('replaced')
             assert replaced, said + ': no replaced part on a version that is no longer the latest'
+            assert_shown(replaced[:1], said, 'replaced')
             assert shows_date(replaced[0], after['date']), said + ': the replaced part has no <time> for ' + after['date']
-            assert norm(after['reason']) in norm(replaced[0].text()), said + ': the replaced part should give the reason "' + after['reason'] + '"'
+            assert same_words(after['reason'], replaced[0].text()), said + ': the replaced part should give the reason "' + after['reason'] + '"'
             assert links_to(replaced[0], said, where), said + ': the replaced part does not link to ' + where
         last = version_page(line, versions[-1]['n'])
         assert not last.parts('replaced'), last.address + ': the latest version has a replaced part'
