@@ -56,7 +56,7 @@ A file is checked against the shape for its kind. A folder is checked whole: eve
 
 ## Run the tests
 
-`praxlib build` runs Pagefind, the search tool, and stops without it, so the tests in `tests/` and the checks in `checks/` need it too. Install it once with `npm ci` in `build/` (it needs Node), or set `PAGEFIND` to where a Pagefind program is. Then `python -m pytest tests`. The tests of how search matches words run with Node; the checks of search need Playwright's Chromium (`python -m playwright install chromium`).
+`praxlib build` runs Pagefind, the search tool, and stops without it, so the tests in `tests/` and the checks in `checks/` need it too. Install it once with `npm ci` in `build/` (it needs Node), or set `PAGEFIND` to where a Pagefind program is. Then `python -m pytest tests`. The tests of how search matches words run with Node; the checks of search, and the tests of search on a slow connection, need Playwright for Python and its Chromium (`python -m playwright install chromium`); without them those tests are skipped and say so.
 
 ## What praxlib does not do
 
