@@ -1,6 +1,6 @@
 # Slice 1 contract: Read
 
-Agreed by the owner on 9 December 2026, with his changes worked in. Build to it. Do not change it. A change to it is a new ruling.
+Agreed by the owner on 9 December 2026, with his changes worked in. Section 8 lists the details added since, which he has not yet seen. Build to it. Do not change it.
 
 Slice 1 covers the 44 needs that `requirements/needs.json` lists under slice 1, in five capabilities: Find, Method page, Problem page, Line page and What it refuses. It replaces the one-page working site with a page for each method, each problem and each line, plus search. It has no server.
 
@@ -20,7 +20,7 @@ A problem's own file changes in no other way. The name a field uses for a proble
 
 ### Line
 
-Removed: `state`, and from each entry of `evidence`: `runs`, `quote_found` and `reviewed_by`. All three are empty on every seed line. The `checks` list takes their place.
+Removed: `state`. The older keys `runs`, `quote_found` and `reviewed_by` inside `evidence` stay in the shape, empty, and no page in slice 1 reads them. The `checks` list is the one place a page looks for what has checked a line.
 
 Added, all required:
 
@@ -52,7 +52,7 @@ Each carries `evidence` like any other line. `used-with` is the shape only: no p
 ### Made-up records
 
 - Any record may carry `"made_up": true`. `praxlib check` fails a made-up record unless it is run with `--made-up`.
-- The test set is in `checks/records/`. Every record in it is made up. The builder of the shapes writes it. A check writer adds to it only when a need cannot be tested without more. It holds at least:
+- The test set is in `checks/records/`. Every record in it is made up. It is written with the shapes, in the first piece of work of the slice (section 6). A check writer adds to it only when a need cannot be tested without more. It holds at least:
   - a line with two versions, a line by a person in the field, a line by a person with AI, a line with a report, and a line with each kind of check;
   - two problems linked as the same, a problem with a broader problem, and a problem with four methods, two of them recorded as variants of each other;
   - a method with three names in three fields, one of them a short form; one name recorded for two methods; a problem named differently by two fields;
@@ -85,8 +85,8 @@ Each carries `evidence` like any other line. `used-with` is the shape only: no p
   - A name matches exactly when it equals the words typed, ignoring capitals, hyphens and spacing.
   - A short form is found when it is recorded as a name, or when it is the first letters of the words of a recorded name.
   - A slip of one letter (one letter wrong, missing or added) still finds a name of four letters or more.
-  - When no problem matches exactly, the nearby problems are those that share a word with what was typed, and the broader problem of each. When there are none, the page says that nothing near was found.
-- A check of search opens the built site in a browser at phone size, with Playwright for Python.
+  - When no problem matches exactly, the nearby problems are those that share a word with what was typed, and the broader problem of each. Words of three letters or fewer do not count. When there are none, the page says that nothing near was found.
+- A check of search serves the built folder from the same machine with Python's own file server, and opens it in a browser at phone size with Playwright for Python. That file server is part of the check, not of the site. Playwright for Python joins the `dev` extras in `pyproject.toml`.
 
 ## 3. What each page shows, and how a check finds it
 
@@ -98,7 +98,7 @@ Each page has `<main data-page="…" data-id="…">`. Each part below is an elem
 |---|---|---|
 | `name` | `data-line`, `data-field` | One name, from a `name` or `same-as` line: its field, a `source`, the line's `author` and `written` date |
 | `rule` | `data-rule="same-method"` | A link to the rule for two names being one method, beside the names |
-| `use` | `data-line`, `data-field`, `data-problem` | One use. Inside it, each a part: `outcome`; a `limit` for each `limits_plain` and `conditions_plain`; a `source` for each source; `checked`; and `dates`, the earliest and latest year of its sources, when it has more than one |
+| `use` | `data-line`, `data-field`, `data-problem` | One use. Inside it, each a part: `outcome`; a `limit` for each `limits_plain` and `conditions_plain`; a `source` for each source; `checked`; and `dates`, the earliest and latest year of its sources, which are the same year when it has one source |
 | `link` | `data-line`, `data-kind`, `data-method` | One link to another method, a `source`. `data-kind` is the line's `claim`: `broader`, `built-on`, `variant-of` or `agrees-with` |
 | `explanation` | `data-line`, `data-name`, `data-field` | One outside link, with the name it uses and that name's field |
 | `no-explanation` | | Present when no explanation is linked |
@@ -163,7 +163,7 @@ Two `rule` parts, in the owner's words:
 
 ### Words on pages
 
-- The author of a seed line reads "AI run: Claude, in a planning session. Model not recorded." In general: "AI run: <tool>, <note>. Model: <model>.", "A person in the field: <name>." and "A person with AI: <name>, using <tool>." A missing part reads "not recorded".
+- The author of a seed line reads "AI run: Claude, in a planning session. Model not recorded." In general: "AI run: <tool>, <note>. Model: <model>.", "A person in the field: <name>." and "A person with AI: <name>, using <tool>." A missing model reads "Model not recorded." A missing tool or name reads "not recorded" in its place.
 - A line with no checks reads "Nothing has checked this line yet."
 - No page states a proposed ruling as the owner's decision. `requirements/rulings.json` gives each ruling's status.
 
@@ -185,11 +185,27 @@ None.
 | P7-N08 | States on `/not/` that praxlib does not rate methods | Reactions on lines, in slice 4 |
 | P2-N09, P1-N07 | Shows the earliest and latest year | Sources record a year, not a full date |
 
-## 6. Before the gate
+## 6. The order of work
+
+1. Shapes and records: the shapes of section 1, the checker's rules for them, the seed records moved to the new shape, the test set and the scale script. One builder, under the builder brief. It meets no need by itself; its done-when line is section 1.
+2. Checks: one check writer for each of the five capabilities.
+3. Pages: one builder for each of the five capabilities, after the owner has seen the drawings.
+
 
 - The owner sees drawings of four page kinds at phone size before any page is built: search results, the method page, the problem page and the line page. They keep the look of the earlier screens, which are in `handover/legacy/screens` on the `handover` branch. Shapes, records and checks do not wait for the drawings.
-- The scale set is built and measured: build time, the size of the search files, and the number of files. The planned host, Cloudflare, caps a site at 20,000 files on its free plan and 100,000 on its paid plan, and a page for each version of each line adds to the count. The report says how many lines and versions fit under each cap. What to do about it is the owner's call at the gate.
+- The scale set is built and measured: build time, the size of the search files, and the number of files. The build plan names Cloudflare as the host and gives its caps as 20,000 files a site on the free plan and 100,000 on the paid plan, and a page for each version of each line adds to the count. The report says how many lines and versions fit under each cap. What to do about it is the owner's call at the gate.
 
 ## 7. Rulings this rests on
 
 Agreed: 19 (no suggested starting point in a first version). Agreed for now: 9 (source words), 10 (checks), 11 (versions), 12 (ids and merges). Proposed, and built on without being stated as decided: 5 (reading asks nothing), 7 (the two kinds of report).
+
+## 8. Added since the owner agreed
+
+These details were added to close gaps a review found. The owner has not yet seen them. None is his decision until he says so.
+
+- The author kind `person-with-ai`, and the `name` key on an author.
+- The `made_up` mark, the `--made-up` options and the words "Made-up test records" on pages built from them.
+- How search decides an exact match, a short form, a slip of one letter and a nearby problem.
+- The `dates` part, which shows years because a source records a year and no fuller date.
+- The table of refusals, and the six needs added to section 5.
+- The wording of the author line for authors other than the seed lines' author.
