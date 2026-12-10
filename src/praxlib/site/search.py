@@ -53,8 +53,8 @@ def without_scripts(address):
             '<strong>Search runs in your browser, so it needs scripts turned on.</strong>'
             '<span>The other pages read in full without scripts, such as ' + to(addresses.RULES, 'the rules')
             + '. But there is no list of methods or problems yet, so with scripts off most of their pages '
-            'cannot be reached. The few that can are any linked as examples from '
-            + to(addresses.NOT, 'what praxlib does not do') + ', and the pages those link to.</span>'
+            'cannot be reached. Any that can are reached by following links on from '
+            + to(addresses.NOT, 'what praxlib does not do') + '.</span>'
             '</div></noscript>\n')
 
 
