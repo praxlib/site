@@ -193,6 +193,37 @@ def dates(site, wording):
     return '<span class="small muted" data-part="dates">' + esc(words) + '</span>\n'
 
 
+# The colour of each aim a problem may have. The one place a colour of an aim
+# is written: the stylesheet's aim colours are made from it (`aim_css()`), and
+# `tile()` uses them. Settled by the owner on 10 December 2026, from the
+# earlier screens.
+AIM_COLOURS = {
+    'calculate': '#FFD23F',
+    'estimate': '#FFA3A0',
+    'check': '#9BDD8C',
+    'choose': '#8AD3F0',
+    'make': '#FFB36B',
+    'measure': '#7EDDC6',
+    'describe': '#F5A9E1',
+    'imitate': '#C8B8F5',
+    'gather': '#D8D2C2',
+}
+
+
+def aim_css():
+    """The stylesheet's rules for the aims: a --aim-<aim> colour for each, and
+    an aim-<aim> class that paints a tile with it."""
+    names = ' '.join('--aim-' + aim + ':' + colour + ';' for aim, colour in AIM_COLOURS.items())
+    classes = '\n'.join('.aim-' + aim + '{background:var(--aim-' + aim + ')}' for aim in AIM_COLOURS)
+    return ':root{' + names + '}\n' + classes
+
+
+def _aim_class(aim):
+    if aim not in AIM_COLOURS:
+        raise ValueError('No colour for the aim ' + repr(aim) + '. Add it to layout.AIM_COLOURS')
+    return 'aim-' + aim
+
+
 def tile(site, record_id, under_problem=None, big=False):
     """The tile of a method or a problem, as "Words on pages" gives it.
 
@@ -203,12 +234,12 @@ def tile(site, record_id, under_problem=None, big=False):
     tile has no colour. A tile is a picture only, hidden from screen readers;
     the name beside it says what it stands for."""
     if record_id.startswith('p-'):
-        aim = site.problems[record_id]['aim']
-        return '<span' + attrs(class_='sw' + (' big' if big else '') + ' aim-' + aim, aria_hidden='true') + '></span>'
+        aim = _aim_class(site.problems[record_id]['aim'])
+        return '<span' + attrs(class_='sw' + (' big' if big else '') + ' ' + aim, aria_hidden='true') + '></span>'
     m = site.methods[record_id]
     cls = 'tile' + (' big' if big else '')
     if under_problem:
-        cls += ' aim aim-' + site.problems[under_problem]['aim']
+        cls += ' aim ' + _aim_class(site.problems[under_problem]['aim'])
     return '<span' + attrs(class_=cls, aria_hidden='true') + '>' + esc(m['symbol']) + '</span>'
 
 

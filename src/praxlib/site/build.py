@@ -17,7 +17,7 @@ import traceback
 from importlib import resources
 
 from ..check import FOLDER, check_folder
-from . import addresses, home, line, method, names, not_page, problem, rules, search
+from . import addresses, home, layout, line, method, names, not_page, problem, rules, search
 
 # Each page module, in the order they are called. Each has `files(site)`, which
 # yields (address, text) for every file it writes, and may have
@@ -231,9 +231,15 @@ def read_records(folder):
     return records
 
 
-def stylesheet():
-    return resources.files('praxlib.site').joinpath('style.css').read_text(encoding='utf-8')
+AIM_COLOURS_HERE = '/*__AIM_COLOURS__*/'
 
+
+def stylesheet():
+    """The one stylesheet, with the colours of the aims put in from layout.AIM_COLOURS."""
+    text = resources.files('praxlib.site').joinpath('style.css').read_text(encoding='utf-8')
+    if text.count(AIM_COLOURS_HERE) != 1:
+        raise BuildError('style.css must hold ' + AIM_COLOURS_HERE + ' once, where the colours of the aims go.', MODULE_FAILED)
+    return text.replace(AIM_COLOURS_HERE, layout.aim_css())
 
 def load(records_folder, made_up=False):
     """Check the records and read them into a Site. Raise BuildError when they cannot be built."""
@@ -277,7 +283,10 @@ def site_files(site):
 
 
 def write(site, out):
-    """Write every file of the site, and swap it in for the out folder. Return the number of files written."""
+    """Write every file of the site, and swap it in for the out folder.
+
+    Return the number of files of the site, those an `after()` wrote included,
+    and the marker left out."""
     out = os.path.abspath(out)
     if os.path.exists(out) and not os.path.isdir(out):
         raise BuildError(out + ' is a file. Give a folder to build into.', OUT_FOLDER)
@@ -288,11 +297,14 @@ def write(site, out):
     os.makedirs(parent, exist_ok=True)
     fresh = tempfile.mkdtemp(prefix=name + '.building-', dir=parent)
     try:
+        written = {}
         for address in sorted(files):
             path = os.path.join(fresh, *addresses.file(address).split('/'))
             os.makedirs(os.path.dirname(path), exist_ok=True)
             with open(path, 'w', encoding='utf-8', newline='\n') as f:
                 f.write(files[address])
+            with open(path, 'rb') as f:
+                written[address] = (path, f.read())
         with open(os.path.join(fresh, MARKER), 'w', encoding='utf-8', newline='\n') as f:
             f.write('Written by praxlib build. A later build replaces this folder.\n')
         for module in PAGE_MODULES:
@@ -301,28 +313,56 @@ def write(site, out):
                     module.after(site, fresh)
                 except Exception:
                     raise _module_failed(module, 'in its work after the pages were written')
+                _same_as_written(module, written)
+        count = sum(len(names) for _, _, names in os.walk(fresh)) - 1
+        # mkdtemp makes a folder only its owner may read; give it the permissions a new folder gets
+        mask = os.umask(0)
+        os.umask(mask)
+        os.chmod(fresh, 0o777 & ~mask)
         _swap(fresh, out)
     except BaseException:
         shutil.rmtree(fresh, ignore_errors=True)
         raise
-    return len(files)
+    return count
+
+
+def _same_as_written(module, written):
+    """Stop if an after() changed or removed a file that a page module wrote."""
+    for address, (path, text) in sorted(written.items()):
+        try:
+            with open(path, 'rb') as f:
+                same = f.read() == text
+        except OSError:
+            same = False
+        if not same:
+            name = module.__name__.rsplit('.', 1)[-1] + '.py'
+            raise BuildError('The page module ' + name + ' changed ' + address + ', which another module wrote, in its work after '
+                             'the pages were written. Two modules may not write one file.', SAME_FILE)
 
 
 def _swap(fresh, out):
-    """Put the fresh folder where the out folder is, and remove the earlier build."""
+    """Put the fresh folder where the out folder is, and remove the earlier build.
+    If it cannot, leave the earlier build as it was and say so."""
+    cannot = ('The new site could not be put in place of ' + out + ', perhaps because a file in it is open in '
+              'another program, so the earlier build is left as it was.')
     if not os.path.exists(out):
-        os.rename(fresh, out)
+        try:
+            os.rename(fresh, out)
+        except OSError:
+            raise BuildError('The new site could not be put at ' + out + '.', OUT_FOLDER)
         return
     old = tempfile.mkdtemp(prefix=os.path.basename(out) + '.old-', dir=os.path.dirname(out))
     os.rmdir(old)
-    os.rename(out, old)
+    try:
+        os.rename(out, old)
+    except OSError:
+        raise BuildError(cannot, OUT_FOLDER)
     try:
         os.rename(fresh, out)
     except OSError:
         os.rename(old, out)
-        raise BuildError('The new site could not be put in place of ' + out + ', so the earlier build is left as it was.', OUT_FOLDER)
+        raise BuildError(cannot, OUT_FOLDER)
     shutil.rmtree(old, ignore_errors=True)
-
 
 def build(records_folder, out, made_up=False):
     """Check, read and write. Return the number of files of the site written."""

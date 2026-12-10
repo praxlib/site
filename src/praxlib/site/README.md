@@ -44,7 +44,7 @@ Each page module has `files(site)`, which yields `(address, text)` for every fil
 `layout.py` holds the one page shell, `page()`, with the menu and the "Made-up test records" mark, and the pieces more than one page writes, each to the contract and the drawings:
 
 - `source()`, `author()` and `author_words()`, `date()` (a `<time datetime>`), `checked()` with its `check()` parts, `dates()` (earliest year first, one year when both are the same);
-- `tile()` (a problem's takes its aim; a method's is coloured only when given the problem it is listed under);
+- `tile()` (a problem's takes its aim; a method's is coloured only when given the problem it is listed under), and `AIM_COLOURS`, the one place the colour of each of the nine aims is written: the build puts them into the stylesheet where `style.css` holds `/*__AIM_COLOURS__*/`, so write no colour of an aim anywhere else;
 - `record_link()`, the link to a record's page, which goes first in a part that carries one;
 - `replaced_notice()` for a record with `replaced_by`;
 - the refusals (see the table above);

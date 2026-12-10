@@ -652,3 +652,124 @@ def test_one_fault_is_one_fault(tmp_path, capsys):
     assert cli.main(['build', to, str(tmp_path / 'out'), '--made-up']) == frame.CHECK_FAILS
     said = capsys.readouterr().err
     assert '1 fault:' in said and '1 faults' not in said and said.count('not built') == 1
+
+# -- the colours of the aims ----------------------------------------------------
+
+OWNERS_COLOURS = {
+    'calculate': '#FFD23F', 'estimate': '#FFA3A0', 'check': '#9BDD8C', 'choose': '#8AD3F0', 'make': '#FFB36B',
+    'measure': '#7EDDC6', 'describe': '#F5A9E1', 'imitate': '#C8B8F5', 'gather': '#D8D2C2',
+}
+
+
+def test_every_aim_the_problem_shape_allows_has_the_owners_colour():
+    with open(os.path.join(ROOT, 'src', 'praxlib', 'shapes', 'problem.schema.json'), encoding='utf-8') as f:
+        aims = json.load(f)['properties']['aim']['enum']
+    assert set(aims) == set(layout.AIM_COLOURS)
+    assert layout.AIM_COLOURS == OWNERS_COLOURS
+
+
+def test_the_colours_of_the_aims_are_written_in_one_place_only(site):
+    here = os.path.join(ROOT, 'src', 'praxlib', 'site')
+    for name in os.listdir(here):
+        if name.endswith(('.py', '.css')) and name != 'layout.py':
+            with open(os.path.join(here, name), encoding='utf-8') as f:
+                text = f.read().upper()
+            for aim, colour in OWNERS_COLOURS.items():
+                assert colour not in text, name + ' writes the colour of ' + aim + '; it belongs in layout.AIM_COLOURS only'
+    with open(os.path.join(site, 'style.css'), encoding='utf-8') as f:
+        css = f.read()
+    assert '__AIM_COLOURS__' not in css
+    for aim, colour in OWNERS_COLOURS.items():
+        assert '--aim-' + aim + ':' + colour + ';' in css
+        assert '.aim-' + aim + '{background:var(--aim-' + aim + ')}' in css
+
+
+def test_a_problems_tile_shows_its_colour_for_every_aim(test_site):
+    css = frame.stylesheet()
+    for aim in OWNERS_COLOURS:
+        found = read_records(RECORDS)
+        found['problems']['p-jymb29'] = dict(found['problems']['p-jymb29'], aim=aim)
+        one = Site(found, True)
+        problem_tile = layout.tile(one, 'p-jymb29')
+        method_tile = layout.tile(one, 'm-2npvex', under_problem='p-jymb29')
+        assert 'aim-' + aim in problem_tile.split('class="')[1].split('"')[0].split()
+        assert 'aim-' + aim in method_tile.split('class="')[1].split('"')[0].split()
+        assert '.aim-' + aim + '{background:var(--aim-' + aim + ')}' in css
+    assert 'aim' not in layout.tile(test_site, 'm-2npvex')
+    with pytest.raises(ValueError):
+        found = read_records(RECORDS)
+        found['problems']['p-jymb29'] = dict(found['problems']['p-jymb29'], aim='no-such-aim')
+        layout.tile(Site(found, True), 'p-jymb29')
+
+
+# -- the out folder -------------------------------------------------------------
+
+@pytest.mark.skipif(os.name == 'nt', reason='Windows keeps no Unix permissions; this runs in the checks on Linux')
+def test_the_out_folder_has_the_permissions_a_new_folder_gets(tmp_path):
+    out = str(tmp_path / 'out')
+    assert cli.main(['build', RECORDS, out, '--made-up']) == 0
+    mask = os.umask(0)
+    os.umask(mask)
+    assert os.stat(out).st_mode & 0o777 == 0o777 & ~mask
+
+
+def test_an_out_folder_that_cannot_be_replaced_ends_with_7_and_keeps_the_earlier_build(tmp_path, monkeypatch, capsys):
+    out = str(tmp_path / 'out')
+    assert cli.main(['build', RECORDS, out, '--made-up']) == 0
+    before = all_files(out)
+    capsys.readouterr()
+    rename = os.rename
+
+    def held(src, dst):
+        if os.path.abspath(src) == os.path.abspath(out):
+            raise PermissionError(32, 'The file is being used by another process', src)
+        return rename(src, dst)
+    monkeypatch.setattr(frame.os, 'rename', held)
+    assert cli.main(['build', RECORDS, out, '--made-up']) == frame.OUT_FOLDER
+    said = capsys.readouterr().err
+    assert 'Traceback' not in said and said.count('not built') == 1 and 'earlier build is left as it was' in said
+    assert all_files(out) == before
+    assert sorted(os.listdir(tmp_path)) == ['out']
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='Only Windows stops a folder being renamed while a file in it is open')
+def test_a_file_held_open_in_the_out_folder_ends_with_7_on_windows(tmp_path):
+    out = str(tmp_path / 'out')
+    assert cli.main(['build', RECORDS, out, '--made-up']) == 0
+    before = all_files(out)
+    with open(os.path.join(out, 'index.html'), 'rb'):
+        assert cli.main(['build', RECORDS, out, '--made-up']) == frame.OUT_FOLDER
+    assert all_files(out) == before
+    assert sorted(os.listdir(tmp_path)) == ['out']
+
+
+def test_the_count_of_files_includes_what_after_writes(tmp_path, monkeypatch):
+    base = frame.build(RECORDS, str(tmp_path / 'plain'), made_up=True)
+    assert base == len(all_files(str(tmp_path / 'plain'))) - 1
+    monkeypatch.setattr(frame, 'PAGE_MODULES', frame.PAGE_MODULES + (AfterModule(),))
+    out = str(tmp_path / 'out')
+    assert frame.build(RECORDS, out, made_up=True) == base + 2  # stand-in.txt from files(), after.txt from after()
+    assert len(all_files(out)) - 1 == base + 2
+
+
+class OverwritingModule:
+    __name__ = 'praxlib.site.overwriter'
+
+    def files(self, site):
+        return []
+
+    def after(self, site, folder):
+        with open(os.path.join(folder, 'm', 'm-2npvex', 'index.html'), 'w', encoding='utf-8') as f:
+            f.write('mine now')
+
+
+def test_an_after_that_writes_over_a_page_stops_the_build(tmp_path, monkeypatch, capsys):
+    out = str(tmp_path / 'out')
+    assert cli.main(['build', RECORDS, out, '--made-up']) == 0
+    before = all_files(out)
+    capsys.readouterr()
+    monkeypatch.setattr(frame, 'PAGE_MODULES', frame.PAGE_MODULES + (OverwritingModule(),))
+    assert cli.main(['build', RECORDS, out, '--made-up']) == frame.SAME_FILE
+    said = capsys.readouterr().err
+    assert 'overwriter.py' in said and '/m/m-2npvex/' in said
+    assert all_files(out) == before

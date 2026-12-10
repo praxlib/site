@@ -6,7 +6,6 @@
 :root{
   color-scheme: light;
   --paper:#FFFFFF; --ink:#0E2F2A; --muted:#3F5A55; --line:#D5DFDC; --pale:#E8EEEC;
-  --estimate:#FFA3A0; --calculate:#FFD23F; --choose:#8AD3F0; --check:#9BDD8C;
   --body:'Atkinson Hyperlegible Next', Verdana, sans-serif;
 }
 *{box-sizing:border-box}
@@ -24,9 +23,9 @@ header.top{display:flex;flex-direction:column;padding:8px 20px 0}
 .brand{display:flex;align-items:center;gap:10px;min-height:44px;text-decoration:none;font-weight:800;font-size:18px;align-self:flex-start}
 .logo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:3px;width:27px;height:27px}
 .logo span{border-radius:3px}
-.logo .l1{background:var(--calculate)}
-.logo .l2{background:var(--choose)}
-.logo .l3{background:var(--estimate)}
+.logo .l1{background:var(--aim-calculate)}
+.logo .l2{background:var(--aim-choose)}
+.logo .l3{background:var(--aim-estimate)}
 .logo .l4{border:2px dashed var(--ink)}
 nav.main{display:flex;gap:18px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
 nav.main a{min-height:44px;display:flex;align-items:center;font-size:16px;font-weight:600}
@@ -49,10 +48,8 @@ main h3{margin:0;font-weight:800;font-size:18px;line-height:1.25}
 .tile.dash{border-style:dashed}
 .sw{flex:none;width:24px;height:24px;border-radius:5px}
 .sw.big{width:40px;height:40px;border-radius:7px}
-.aim-estimate{background:var(--estimate)}
-.aim-calculate{background:var(--calculate)}
-.aim-choose{background:var(--choose)}
-.aim-check{background:var(--check)}
+/* The colour of each aim, made by the build from layout.AIM_COLOURS, the one place they are written. */
+/*__AIM_COLOURS__*/
 
 /* Lists of records and lines */
 .row{display:flex;align-items:center;gap:12px;min-height:48px;padding:3px 0;text-decoration:none;line-height:1.3}
