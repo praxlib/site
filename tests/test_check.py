@@ -120,7 +120,7 @@ def test_the_gate_report_says_when_the_checks_could_not_run(tmp_path):
     assert 'P1-N01  pass' in out and 'No check yet: 26' in out and 'COULD NOT' not in out
     (tmp_path / 'checks' / 'test_broken.py').write_text('import a_module_that_is_not_there\n', encoding='utf-8')
     run = subprocess.run(gate, capture_output=True, text=True)
-    assert run.returncode == 1
+    assert run.returncode == 2
     assert 'COULD NOT ALL BE RUN' in run.stdout
     assert 'no check yet' not in run.stdout
 

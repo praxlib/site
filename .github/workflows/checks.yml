@@ -59,7 +59,9 @@ jobs:
         working-directory: site
         # The report runs the checks of the slice's needs and says where the slice stands.
         # A check fails until its need is built, so the report holds nothing back until the slice's gate.
-        run: python tools/gate.py 1 --all || true
+        # It ends with 1 while a must-have still fails, which is allowed here. Any other fault, such as a
+        # check file that cannot be loaded, ends with 2 and fails this step.
+        run: python tools/gate.py 1 --all || [ $? -eq 1 ]
       - uses: actions/setup-node@v4
         with:
           node-version: 22
