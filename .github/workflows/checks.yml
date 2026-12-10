@@ -13,7 +13,8 @@ permissions:
 
 jobs:
   checks:
-    runs-on: ubuntu-latest
+    # Named, not "latest": on the Ubuntu 26.04 image the browser for the phone-size look could not be installed.
+    runs-on: ubuntu-24.04
     steps:
       - name: Get the code
         uses: actions/checkout@v4
