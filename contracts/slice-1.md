@@ -1,6 +1,6 @@
 # Slice 1 contract: Read
 
-Agreed by the owner on 9 December 2026, with his changes worked in. Section 9 lists the details added since, which he has not yet seen. Build to it. Do not change it.
+Agreed by the owner on 9 December 2026, with his changes worked in. He agreed the page drawings on 10 December 2026, with two changes, and raised no objection to the details in section 9. Build to it. Do not change it.
 
 Slice 1 covers the 44 needs that `requirements/needs.json` lists under slice 1, in five capabilities: Find, Method page, Problem page, Line page and What it refuses. It replaces the one-page working site with a page for each method, each problem and each line, plus search. It has no server.
 
@@ -134,7 +134,7 @@ A version page shows the statement, sources and author of that version, and the 
 
 | Part | Attributes | Shows |
 |---|---|---|
-| `result` | `data-kind`, `data-id`, `data-field` | One method or problem found, with the field of the name that matched, if it has one |
+| `result` | `data-kind`, `data-id`, `data-field` | One method or problem found. When it matched on a name that is not its shared name, it says which name matched and which field uses it, in a `matched` part |
 | `clash` | | Present when one name is recorded for more than one method. Each is a `result` with its field |
 | `nearby` | | Broader or related problems, each a `result`, when nothing matches exactly |
 | `none` | | The plain statement that nothing near was found |
@@ -164,7 +164,9 @@ Two `rule` parts, in the owner's words:
 ### Words on pages
 
 - The author of a seed line reads "AI run: Claude, in a planning session. Model not recorded." In general: "AI run: <tool>, <note>. Model: <model>.", "A person in the field: <name>." and "A person with AI: <name>, using <tool>." A missing model reads "Model not recorded." A missing tool or name reads "not recorded" in its place.
-- A line with no checks reads "Nothing has checked this line yet."
+- A line with no checks reads "Nothing has checked this line yet." on its own page, and "Not checked yet" wherever it is one of several on a page.
+- A tile is the small square that stands for a method or a problem. Its colour is the aim of a problem. A problem's tile takes its own aim. A method's tile is coloured only where the method is listed under a problem, and takes that problem's aim. On its own page, in search results and in lists of links, a method's tile has no colour, because one method can serve problems with different aims.
+- The look is that of the drawings the owner agreed, which are in `drawings/slice-1-pages.html`.
 - No page states a proposed ruling as the owner's decision. `requirements/rulings.json` gives each ruling's status.
 
 ## 4. Calls a server answers
@@ -203,7 +205,9 @@ Agreed: 19 (no suggested starting point in a first version). Agreed for now: 9 (
 
 ## 9. Added since the owner agreed
 
-The owner agreed the record shapes of section 1 as far as his changes A to D and answers 1, 2, 5 and 6 go, the eight addresses, that there is no server, the two rules in his words, the drawings and the scale measure. Everything else here was added to close gaps that reviews found. He has not yet seen it, and none of it is his decision until he says so. Builders build to it meanwhile. If he rejects an item, this contract is changed first and the build follows.
+The owner first agreed the record shapes of section 1 as far as his changes A to D and answers 1, 2, 5 and 6 go, the three new kinds of line, the eight addresses, that there is no server, the two rules in his words, the drawings and the scale measure. Everything listed below was added afterwards to close gaps that reviews found. On 10 December 2026 he read the list and raised no objection.
+
+He added one note for later: `combined_with` and `used-with` hold the same fact in two places. Before the pages for combinations are built, one is to be picked as the record and the other derived from it. Slice 1 does not do this.
 
 Record shapes:
 - The author kind `person-with-ai`, and the `name` key on an author.
