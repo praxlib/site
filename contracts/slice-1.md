@@ -1,6 +1,6 @@
 # Slice 1 contract: Read
 
-Agreed by the owner on 9 December 2026, with his changes worked in. He agreed the page drawings on 10 December 2026, with two changes, and raised no objection to the details in section 9. Build to it. Do not change it.
+Agreed by the owner on 9 December 2026, with his changes worked in. He agreed the page drawings on 10 December 2026, with two changes, and raised no objection to the details then in section 9. He has not read those added later that day, which section 9 lists apart. Build to it. Do not change it.
 
 Slice 1 covers the 44 needs that `requirements/needs.json` lists under slice 1, in five capabilities: Find, Method page, Problem page, Line page and What it refuses. It replaces the one-page working site with a page for each method, each problem and each line, plus search. It has no server.
 
@@ -92,9 +92,13 @@ Each carries `evidence` like any other line. `used-with` is the shape only: no p
 
 Each page has `<main data-page="…" data-id="…">`. Each part below is an element with `data-part="…"`. Where a part stands for a record, it carries that record's id in the attribute shown. A `source` part always holds a link to the source and its `where`. That link's address is the source record's `link`, letter for letter.
 
-A part that stands for a method, a problem or a field shows that record's shared name. Where it stands for a method or a problem other than the page's own, it links to that record's page. A link inside the site may be written from the root or from the page it is on. A part that the reader is meant to see holds words: an empty element does not count as shown.
+The shared name of a method, a problem or a field is its record's `prefLabel`. A part that carries the id of a method, a problem or a field in one of its attributes shows that record's shared name. A page may set a name in other capitals, so a check compares names without regard to capitals. A `link` on a method page, a `same-problem`, a `method` on a problem page and a search `result` each hold a link to the page of the record they carry, and it is the first link in the part. An `explanation` part's link is the address in its source record's `link`, letter for letter.
 
-A date is given in a `<time>` whose `datetime` is the date as `2026-12-09`. The words inside it are the builder's.
+A link inside the site may be given as a full path, such as `/m/<id>/`, or as a path from the page it is on, such as `../<id>/`. Either may end in `index.html`.
+
+Every part is shown to the reader. It holds words, and neither it nor anything around it is hidden by a `hidden` or `aria-hidden` attribute, a style on the element, a closed `<details>`, a `<template>` or a `<noscript>`.
+
+A date is given in a `<time>` whose `datetime` is the date as `2026-12-09`. The words shown inside it are for the builder to choose. The years in a `dates` part are plain years, not in a `<time>`.
 
 ### Method page (`data-page="method"`)
 
@@ -102,21 +106,21 @@ A date is given in a `<time>` whose `datetime` is the date as `2026-12-09`. The 
 |---|---|---|
 | `name` | `data-line`, `data-field` | One name, from a `name` or `same-as` line: its field, a `source`, the line's `author` and `written` date |
 | `rule` | `data-rule="same-method"` | A link to the rule for two names being one method, beside the names |
-| `use` | `data-line`, `data-field`, `data-problem` | One use. Inside it, each a part: `outcome`; a `limit` for each `limits_plain` and `conditions_plain`; a `source` for each source; `checked`; and `dates`, the earliest and latest year of its sources, which are the same year when it has one source. The earliest year comes first. `checked` holds a `check` for each check or `none`, as on the line page |
+| `use` | `data-line`, `data-field`, `data-problem` | One use. Inside it, each a part: `outcome`; a `limit` for each `limits_plain` and `conditions_plain`; a `source` for each source; `checked`; and `dates`, the earliest and latest year of its sources, which are the same year when it has one source. The earliest year comes first. `checked` holds a `check` with `data-kind` for each check, or the words for a line with no check when there is none |
 | `link` | `data-line`, `data-kind`, `data-method` | One link to another method, a `source`. `data-kind` is the line's `claim`: `broader`, `built-on`, `variant-of` or `agrees-with` |
 | `explanation` | `data-line`, `data-name`, `data-field` | One outside link, with the name it uses and that name's field |
 | `no-explanation` | | Present when no explanation is linked |
-| `refusal` | `data-refusal` | `explains` and `judges`, beside the outside links. Each reads as its sentence on `/not/` does, word for word and nothing else, and links to `/not/` |
+| `refusal` | `data-refusal` | `explains` and `judges`, beside the outside links. The words of each are fixed, as the owner saw them in the drawings, with nothing added. `explains`: "praxlib does not explain how a method works. It links to places that do." `judges`: "praxlib does not say whether a method will work for your problem." A link to `/not/` stands beside them, outside both parts |
 
 ### Problem page (`data-page="problem"`)
 
 | Part | Attributes | Shows |
 |---|---|---|
 | `given`, `wanted` | | The problem |
-| `same-problem` | `data-line`, `data-problem` | A problem recorded as the same, a `source` |
-| `method` | `data-method` | One recorded method. Every one is listed, in no ranked order |
-| `use` inside `method` | `data-line`, `data-field` | A field that uses it, with the `name` that field gives the method, and `dates` as on the method page |
-| `link` | `data-line`, `data-kind`, `data-method`, `data-other` | A link between two methods listed on the page, naming both. `data-method` is the line's `method` and `data-other` its `other` |
+| `same-problem` | `data-line`, `data-problem` | A problem recorded as the same, a `source`. It is on the page of each of the two problems, and `data-problem` is the other one |
+| `method` | `data-method` | One recorded method. Every one is listed, once, in no ranked order, and no other |
+| `use` inside `method` | `data-line`, `data-field` | A field that uses it, with the `name` that field gives the method and no name that only another field gives it, and `dates` as on the method page |
+| `link` | `data-line`, `data-kind`, `data-method`, `data-other` | A link between two methods listed on the page. It shows the shared names of both. `data-method` is the line's `method`. `data-other` is the other method the line names: its `other`, `broader` or `on` |
 
 ### Line page and version page (`data-page="line"` or `"version"`)
 
@@ -124,11 +128,11 @@ A date is given in a `<time>` whose `datetime` is the date as `2026-12-09`. The 
 |---|---|---|
 | `statement` | | The line in one plain sentence |
 | `source` | `data-source` | Each source and the place in it |
-| `author` | `data-kind` | Who or what wrote it. On a line page this is the line's own `author`, who first wrote it; each `version` part shows the author of that wording |
+| `author` | `data-kind` | Who or what wrote it. On a line page this is the line's own `author`. Each `version` part shows the author of that wording. The owner has been asked whether the top of a line page should show the author of the wording as it stands instead; until he answers, it is as written here |
 | `written`, `entered` | | Each date, in a `<time>` |
 | `checked` | | Holds a `check` (`data-kind`) for each check, or `none` |
 | `reports` | | Holds a `report` (`data-kind`) for each report, or `none` with the words that reporting is not open yet |
-| `version` | `data-n` | Each version: `author`, a `<time>`, `reason` (why it replaced the one before, itself a part), its `source`, and a link to its page |
+| `version` | `data-n` | Each version: `author`, a `<time>`, `reason` (why it replaced the one before, itself a part, and absent from the first version), its `source`, and a link to its page |
 | `replaced` | | On the page of a version that is no longer the latest: the date and reason it was replaced, and a link to the line as it stands |
 | `rule` | `data-rule="source-words"` | The rule shown in place of the source's words |
 
@@ -145,7 +149,7 @@ A version page shows the statement, sources and author of that version, and the 
 
 ### What it refuses (`data-page="not"`)
 
-One `refusal` part for each, with `data-refusal`. Each points somewhere useful. The words of each are its sentence from the table and nothing else: "praxlib does not", then the words in the second column, then a full stop. So `sells` reads "praxlib does not sell placement." Its link is made of words of the sentence. Anything more the page says sits outside the `refusal` part.
+One `refusal` part for each, with `data-refusal`. Each points somewhere useful. The words of each are fixed by the table and nothing is added to them: "praxlib does not", then the words in the second column, then a full stop. So `sells` reads "praxlib does not sell placement." Some or all of those words are its link, and it has one link. Anything more the page says sits outside the `refusal` part.
 
 | `data-refusal` | Says praxlib does not | Needs |
 |---|---|---|
@@ -156,7 +160,7 @@ One `refusal` part for each, with `data-refusal`. Each points somewhere useful. 
 | `sells` | sell placement | P10-N14 |
 | `covers` | show all new work in a field, only what is recorded here | P4-N18 |
 
-The `rates` refusal must not state reactions on lines as decided: they rest on proposed rulings. In slice 1 it says nothing about them at all, which follows from its words being its sentence alone.
+The `rates` refusal must not state reactions on lines as decided: they rest on proposed rulings. In slice 1 it says nothing about them at all, which follows from its words being fixed.
 
 ### Rules (`data-page="rules"`)
 
@@ -233,7 +237,6 @@ Pages:
 - The `dates` part, which shows years because a source records a year and no fuller date.
 - The wording of the author line for authors other than the seed lines' author.
 - The table of refusals, and that the `rates` refusal must not state reactions as decided.
-- Made firmer on 10 December 2026, after reviewers showed that checks could not tell a right page from a wrong one: a source's link is the record's `link`; a part shows the shared name of its record and holds words; the form of a date; earliest year first; `check` parts on the method page; what a refusal on a method page holds; which method is which on a problem page's `link`; that a line page's `author` is who first wrote the line; that `reason` is a part; that the words of each refusal, on `/not/` and on a method page, are its sentence from the table and nothing else; that the `rates` refusal says nothing about reactions in slice 1; that the results of a clash sit inside the `clash` part; and that a `matched` part names the field in words.
 
 Readings of needs:
 - That a line's reports stand for "reported or voted down" in P1-N12. This leans on ruling 7, which is proposed.
@@ -242,3 +245,25 @@ Readings of needs:
 Process:
 - The order of work in section 6.
 - Naming Cloudflare and its paid-plan cap in section 7. The owner spoke of the cap of 20,000.
+
+### Added on 10 December 2026, which the owner has not yet read
+
+Reviewers of the checks showed that the contract named the parts of a page but in places not what they hold, so a check could pass a wrong page or fail a right one. These were added to close that. The owner has not read this list.
+
+- A `source` part's link, and an `explanation` part's link, is the source record's `link`, letter for letter.
+- What a shared name is. That a part shows the shared name of each method, problem or field whose id it carries, and that capitals are not compared.
+- Which parts link to the page of their record, and that this link comes first.
+- The two ways a link inside the site may be given.
+- That every part is shown, holds words and is not hidden.
+- The form of a date.
+- Earliest year first in a `dates` part.
+- `check` parts inside `checked` on the method page.
+- The words of the two refusals on a method page, taken from the drawings the owner agreed, with the link to `/not/` beside them.
+- That a problem page's `link` shows both names, and which method is `data-method` and which `data-other`.
+- That a `same-problem` part is on both problems' pages; that each method is listed once and no other; that a `use` shows no name only another field gives.
+- That a line page's `author` is the line's own. This one waits on the owner's answer.
+- That `reason` is a part, absent from the first version.
+- That the words of each refusal on `/not/` are fixed by the table with nothing added, and that it has one link among those words.
+- That the `rates` refusal says nothing about reactions in slice 1.
+- That the results of a clash sit inside the `clash` part, which also says in words that the name is used for more than one method.
+- That a `matched` part names the field in words.
