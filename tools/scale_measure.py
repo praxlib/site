@@ -419,7 +419,7 @@ def page_kind(rel):
 
 def files_written(out):
     by_kind, total, largest = {}, 0, ('', 0)
-    allocated = 0
+    allocated = search_bytes = 0
     for d, _, names in os.walk(out):
         for n in names:
             path = os.path.join(d, n)
@@ -429,10 +429,12 @@ def files_written(out):
             by_kind[k] = by_kind.get(k, 0) + 1
             total += size
             allocated += -(-size // 4096) * 4096
+            if k == 'search_index' or rel in ('names.json', 'search/records.json'):
+                search_bytes += size  # the search tool's folder and the two lists search reads
             if size > largest[1]:
                 largest = (rel, size)
     return {'by_kind': by_kind, 'files': sum(by_kind.values()), 'bytes': total, 'allocated_4k': allocated,
-            'largest': {'file': largest[0], 'bytes': largest[1]}}
+            'search_files_bytes': search_bytes, 'largest': {'file': largest[0], 'bytes': largest[1]}}
 
 
 # -- what a reader's browser fetches for one search ---------------------------
@@ -715,6 +717,9 @@ def main(argv=None):
         if stopped:
             print('Stopped growing: ' + stopped + '.')
         for r in results:
+            if r.get('files'):
+                print('%s: search files, the search tool\'s folder with names.json and records.json, %s in all'
+                      % (r['size'], mb(r['files']['search_files_bytes'])))
             q = r.get('search', {}).get('queries', {})
             for label, v in q.items():
                 print('%s, %s word "%s": on %d pages; %d index piece(s), %d page extract(s); %s sent (%s before compression)'

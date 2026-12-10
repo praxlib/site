@@ -41,6 +41,7 @@ def test_a_tiny_size(tmp_path):
     assert files['by_kind']['version'] == result['records']['versions']
     assert files['by_kind']['method'] == result['records']['methods']
     assert result['search']['fixed_bytes'] > 0
+    assert 0 < files['search_files_bytes'] < files['bytes']
     assert result['runs'][0]['total'] > 0
 
     records = tmp_path / 'work' / 'records-40'
