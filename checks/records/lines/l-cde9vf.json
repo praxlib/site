@@ -1,0 +1,45 @@
+{
+  "id": "l-cde9vf",
+  "slug": "made-up-bell-count-problem-name-bell-studies",
+  "claim": "problem-name",
+  "problem": "p-hwn3hk",
+  "field": "f-sxb46g",
+  "name": "the tower bell count",
+  "evidence": [
+    {
+      "source": "s-dd5swv",
+      "where": "Section 4",
+      "quote": null,
+      "support": "stated",
+      "runs": [],
+      "quote_found": null,
+      "reviewed_by": null
+    }
+  ],
+  "author": {
+    "kind": "ai-run",
+    "tool": "Claude",
+    "model": null,
+    "note": "made up for a test",
+    "name": null
+  },
+  "written": "2026-12-09",
+  "entered": "2026-12-09",
+  "versions": [
+    {
+      "n": 1,
+      "date": "2026-12-09",
+      "author": {
+        "kind": "ai-run",
+        "tool": "Claude",
+        "model": null,
+        "note": "made up for a test",
+        "name": null
+      },
+      "reason": null
+    }
+  ],
+  "checks": [],
+  "reports": [],
+  "made_up": true
+}
