@@ -106,7 +106,7 @@ A date is given in a `<time>` whose `datetime` is the date as `2026-12-09`. The 
 | `link` | `data-line`, `data-kind`, `data-method` | One link to another method, a `source`. `data-kind` is the line's `claim`: `broader`, `built-on`, `variant-of` or `agrees-with` |
 | `explanation` | `data-line`, `data-name`, `data-field` | One outside link, with the name it uses and that name's field |
 | `no-explanation` | | Present when no explanation is linked |
-| `refusal` | `data-refusal` | `explains` and `judges`, beside the outside links. Each shows some words and links to `/not/`. The sentence itself is on `/not/` |
+| `refusal` | `data-refusal` | `explains` and `judges`, beside the outside links. Each reads as its sentence on `/not/` does, word for word and nothing else, and links to `/not/` |
 
 ### Problem page (`data-page="problem"`)
 
@@ -145,7 +145,7 @@ A version page shows the statement, sources and author of that version, and the 
 
 ### What it refuses (`data-page="not"`)
 
-One `refusal` part for each, with `data-refusal`. Each points somewhere useful. Each starts with its sentence from the table, word for word, before any other words: "praxlib does not", then the words in the second column, then a full stop. So `sells` holds "praxlib does not sell placement." A refusal may say more after its sentence.
+One `refusal` part for each, with `data-refusal`. Each points somewhere useful. The words of each are its sentence from the table and nothing else: "praxlib does not", then the words in the second column, then a full stop. So `sells` reads "praxlib does not sell placement." Its link is made of words of the sentence. Anything more the page says sits outside the `refusal` part.
 
 | `data-refusal` | Says praxlib does not | Needs |
 |---|---|---|
@@ -156,7 +156,7 @@ One `refusal` part for each, with `data-refusal`. Each points somewhere useful. 
 | `sells` | sell placement | P10-N14 |
 | `covers` | show all new work in a field, only what is recorded here | P4-N18 |
 
-The `rates` refusal must not state reactions on lines as decided: they rest on proposed rulings. In slice 1 it says nothing about them at all.
+The `rates` refusal must not state reactions on lines as decided: they rest on proposed rulings. In slice 1 it says nothing about them at all, which follows from its words being its sentence alone.
 
 ### Rules (`data-page="rules"`)
 
@@ -233,7 +233,7 @@ Pages:
 - The `dates` part, which shows years because a source records a year and no fuller date.
 - The wording of the author line for authors other than the seed lines' author.
 - The table of refusals, and that the `rates` refusal must not state reactions as decided.
-- Made firmer on 10 December 2026, after reviewers showed that checks could not tell a right page from a wrong one: a source's link is the record's `link`; a part shows the shared name of its record and holds words; the form of a date; earliest year first; `check` parts on the method page; what a refusal on a method page holds; which method is which on a problem page's `link`; that a line page's `author` is who first wrote the line; that `reason` is a part; that each refusal on `/not/` holds its sentence from the table; that the `rates` refusal says nothing about reactions in slice 1; that the results of a clash sit inside the `clash` part; and that a `matched` part names the field in words.
+- Made firmer on 10 December 2026, after reviewers showed that checks could not tell a right page from a wrong one: a source's link is the record's `link`; a part shows the shared name of its record and holds words; the form of a date; earliest year first; `check` parts on the method page; what a refusal on a method page holds; which method is which on a problem page's `link`; that a line page's `author` is who first wrote the line; that `reason` is a part; that the words of each refusal, on `/not/` and on a method page, are its sentence from the table and nothing else; that the `rates` refusal says nothing about reactions in slice 1; that the results of a clash sit inside the `clash` part; and that a `matched` part names the field in words.
 
 Readings of needs:
 - That a line's reports stand for "reported or voted down" in P1-N12. This leans on ruling 7, which is proposed.
