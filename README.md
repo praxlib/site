@@ -52,7 +52,7 @@ A file is checked against the shape for its kind. A folder is checked whole: eve
 
 - `src/praxlib/shapes/` holds the shape every record must have, one file for each kind.
 - `python -m praxlib.ids <records folder> <kind>` gives out a new id.
-- `python tools/gate.py 1` prints the gate report for slice 1: each must-have need with pass, fail or "no check yet".
+- `python tools/gate.py 1` prints the gate report for slice 1: each must-have need with pass, fail or "no check yet". Add `--all` to see every need. It ends with 0 when every must-have passes, 1 when one does not, and 2 when the checks could not all be run.
 
 ## What praxlib does not do
 

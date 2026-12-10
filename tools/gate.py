@@ -103,4 +103,12 @@ def main(argv):
 
 
 if __name__ == '__main__':
-    sys.exit(main(sys.argv[1:]))
+    try:
+        code = main(sys.argv[1:])
+    except Exception:
+        # a fault in this script must not read as "a must-have fails", which ends with 1
+        import traceback
+        traceback.print_exc()
+        print('THE GATE REPORT COULD NOT BE MADE.')
+        code = 2
+    sys.exit(code)

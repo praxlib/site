@@ -123,6 +123,12 @@ def test_the_gate_report_says_when_the_checks_could_not_run(tmp_path):
     assert run.returncode == 2
     assert 'COULD NOT ALL BE RUN' in run.stdout
     assert 'no check yet' not in run.stdout
+    # a fault in the report itself must also end with 2, never with 1
+    (tmp_path / 'checks' / 'test_broken.py').unlink()
+    (tmp_path / 'requirements' / 'needs.json').write_text('not json', encoding='utf-8')
+    run = subprocess.run(gate, capture_output=True, text=True)
+    assert run.returncode == 2
+    assert 'COULD NOT BE MADE' in run.stdout
 
 
 def test_a_short_wording_of_more_than_six_words_is_a_fault(tmp_path):
