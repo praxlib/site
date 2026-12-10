@@ -44,9 +44,10 @@ jobs:
           python-version: '3.13'
       - name: Install the checker
         run: python -m pip install -e "site[dev]"
-      - name: Test the tools and run the checks
+      - name: Test the tools
         working-directory: site
-        run: python -m pytest
+        # These tests must always pass. The checks of the needs are run by the gate report below.
+        run: python -m pytest tests
       - name: Check every record
         run: praxlib check records
       - name: Check the made-up test set
@@ -56,8 +57,11 @@ jobs:
         run: python -I build/build.py ../records build/site_template.html out/index.html
       - name: Gate report for slice 1
         working-directory: site
-        # The report says where the slice stands. It holds nothing back until the slice's gate.
-        run: python tools/gate.py 1 || true
+        # The report runs the checks of the slice's needs and says where the slice stands.
+        # A check fails until its need is built, so the report holds nothing back until the slice's gate.
+        # It ends with 1 while a must-have still fails, which is allowed here. Any other fault, such as a
+        # check file that cannot be loaded, ends with 2 and fails this step.
+        run: python tools/gate.py 1 --all || [ $? -eq 1 ]
       - uses: actions/setup-node@v4
         with:
           node-version: 22
