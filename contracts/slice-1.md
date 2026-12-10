@@ -92,11 +92,11 @@ Each carries `evidence` like any other line. `used-with` is the shape only: no p
 
 Each page has `<main data-page="…" data-id="…">`. Each part below is an element with `data-part="…"`. Where a part stands for a record, it carries that record's id in the attribute shown. A `source` part always holds a link to the source and its `where`. That link's address is the source record's `link`, letter for letter.
 
-The shared name of a method, a problem or a field is its record's `prefLabel`. A part that carries the id of a method, a problem or a field in one of its attributes shows that record's shared name. A page may set a name in other capitals, so a check compares names without regard to capitals. A `link` on a method page, a `same-problem`, a `method` on a problem page and a search `result` each hold a link to the page of the record they carry, and it is the first link in the part. An `explanation` part's link is the address in its source record's `link`, letter for letter.
+The shared name of a method, a problem or a field is its record's `prefLabel`. A part that carries the id of a method, a problem or a field in one of its attributes shows that record's shared name. A page may set a name in other capitals, so a check compares names without regard to capitals. A `link` on a method page, a `same-problem`, a `method` on a problem page and a search `result` each hold a link to the page of the record they carry, and it is the first link in the part. The part may itself be that link. An `explanation` part's link is the address in its source record's `link`, letter for letter.
 
 A link inside the site may be given as a full path, such as `/m/<id>/`, or as a path from the page it is on, such as `../<id>/`. Either may end in `index.html`.
 
-Every part is shown to the reader. It holds words, and neither it nor anything around it is hidden by a `hidden` or `aria-hidden` attribute, a style on the element, a closed `<details>`, a `<template>` or a `<noscript>`.
+Every part is shown to the reader. It holds words, and it is not hidden. Hidden means that the part, or any element it sits inside, has a `hidden` or `aria-hidden` attribute or a `style` attribute that hides it, or is a closed `<details>`, a `<template>` or a `<noscript>`.
 
 A date is given in a `<time>` whose `datetime` is the date as `2026-12-09`. The words shown inside it are for the builder to choose. The years in a `dates` part are plain years, not in a `<time>`.
 
@@ -171,7 +171,7 @@ Two `rule` parts, in the owner's words:
 
 ### Words on pages
 
-- The author of a seed line reads "AI run: Claude, in a planning session. Model not recorded." In general: "AI run: <tool>, <note>. Model: <model>.", "A person in the field: <name>." and "A person with AI: <name>, using <tool>." A missing model reads "Model not recorded." A missing tool or name reads "not recorded" in its place.
+- The author of a seed line reads "AI run: Claude, in a planning session. Model not recorded." In general: "AI run: <tool>, <note>. Model: <model>.", "A person in the field: <name>." and "A person with AI: <name>, using <tool>." A missing model reads "Model not recorded." A missing tool or name reads "not recorded" in its place. A missing note is left out, with its comma.
 - A line with no checks carries a mark and the words "Nothing has checked this line yet." Where a page lists lines and none of them has a check, each keeps its mark and its words shorten to "Not checked yet". A line's own page keeps the full sentence.
 - A tile is the small square that stands for a method or a problem. Its colour is the aim of a problem. A problem's tile takes its own aim. A method's tile is coloured only where the method is listed under a problem, and takes that problem's aim. On its own page, in search results and in lists of links, a method's tile has no colour, because one method can serve problems with different aims.
 - The drawings the owner agreed are in `drawings/slice-1-pages.html`. They fix the look: colours, type, spacing, tiles and the order of things on a page. This contract fixes the parts. Where the two differ, this contract holds. The words searched for in the drawings are examples.
@@ -213,7 +213,7 @@ Agreed: 19 (no suggested starting point in a first version). Agreed for now: 9 (
 
 ## 9. Added since the owner agreed
 
-The owner first agreed the record shapes of section 1 as far as his changes A to D and answers 1, 2, 5 and 6 go, the three new kinds of line that the draft he read listed, the eight addresses, that there is no server, the two rules in his words, the drawings and the scale measure. Everything listed below was added afterwards to close gaps that reviews found. On 10 December 2026 he read the list and raised no objection.
+The owner first agreed the record shapes of section 1 as far as his changes A to D and answers 1, 2, 5 and 6 go, the three new kinds of line that the draft he read listed, the eight addresses, that there is no server, the two rules in his words, the drawings and the scale measure. Everything in the lists that follow, up to the heading "Added on 10 December 2026, which the owner has not yet read", was added afterwards to close gaps that reviews found. On 10 December 2026 he read those lists and raised no objection. He has not read what stands under that heading.
 
 He added one note for later: `combined_with` and `used-with` hold the same fact in two places. Before the pages for combinations are built, one is to be picked as the record and the other derived from it. Slice 1 does not do this.
 
@@ -256,6 +256,7 @@ Reviewers of the checks showed that the contract named the parts of a page but i
 - The two ways a link inside the site may be given.
 - That every part is shown, holds words and is not hidden.
 - The form of a date.
+- That a missing note is left out of the author's words.
 - Earliest year first in a `dates` part.
 - `check` parts inside `checked` on the method page.
 - The words of the two refusals on a method page, taken from the drawings the owner agreed, with the link to `/not/` beside them.
