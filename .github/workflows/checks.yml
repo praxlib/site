@@ -45,6 +45,13 @@ jobs:
           python-version: '3.13'
       - name: Install the checker
         run: python -m pip install -e "site[dev]"
+      - name: Install the search tool and the browser for the checks
+        # Pagefind, pinned in build/package.json, which praxlib build runs for search,
+        # and Chromium for the checks that search the built site at phone size.
+        working-directory: site/build
+        run: |
+          npm ci --no-audit --no-fund
+          python -m playwright install --with-deps chromium
       - name: Test the tools
         working-directory: site
         # These tests must always pass. The checks of the needs are run by the gate report below.

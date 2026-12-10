@@ -18,7 +18,8 @@ it says why and ends with: 2 when the command is not given as above, 3 when
 there is no records folder, 4 when the folder holds no lines, 5 when it holds
 made-up records and --made-up is not given, 6 when the records do not pass
 check, 7 when the out folder cannot be used, 8 when two pages would share a
-file, 9 when a page module fails.
+file, 9 when a page module fails, 10 when Pagefind, the search tool, is
+not installed.
 """
 import os
 import sys

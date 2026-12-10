@@ -37,6 +37,7 @@ CHECK_FAILS = 6     # the records do not pass praxlib check
 OUT_FOLDER = 7      # the out folder cannot be used
 SAME_FILE = 8       # two pages would share one file
 MODULE_FAILED = 9   # a page module failed
+SEARCH_TOOL_MISSING = 10  # Pagefind, the search tool, is not installed
 
 # The keys of a line that its versions do not keep: what each version's `was` leaves out
 NOT_IN_WAS = ('id', 'slug', 'author', 'written', 'entered', 'versions', 'checks', 'reports')
@@ -311,6 +312,8 @@ def write(site, out):
             if hasattr(module, 'after'):
                 try:
                     module.after(site, fresh)
+                except BuildError:
+                    raise
                 except Exception:
                     raise _module_failed(module, 'in its work after the pages were written')
                 _same_as_written(module, written)

@@ -89,6 +89,9 @@ form.search{display:flex;flex-direction:column;gap:8px}
 form.search label{font-size:15px;font-weight:600}
 .box{height:52px;border:2px solid var(--ink);border-radius:10px;padding:0 14px;display:flex;align-items:center;background:var(--paper);font:inherit;color:inherit;width:100%}
 .btn{height:52px;border:0;border-radius:10px;background:var(--ink);color:#FFFFFF;display:flex;align-items:center;justify-content:center;font:inherit;font-weight:800;width:100%;cursor:pointer}
+/* Search results: filled in by the search page's script, and hidden until it runs */
+.results{display:flex;flex-direction:column;gap:32px}
+.results[hidden]{display:none}
 
 details summary{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer}
 ol.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:16px}

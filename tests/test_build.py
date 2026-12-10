@@ -92,6 +92,7 @@ class Page(HTMLParser):
         self.mains = []
         self.links = []
         self.stylesheets = []
+        self.scripts = []
         self.navs = 0
         self.h1 = []
         self._in_h1 = False
@@ -113,6 +114,8 @@ class Page(HTMLParser):
             self.h1.append('')
         if tag == 'script':
             self.links.append('script')
+            if a.get('src'):
+                self.scripts.append(a['src'])
 
     def handle_endtag(self, tag):
         if tag == 'h1':
@@ -148,8 +151,13 @@ def test_build_writes_a_file_at_every_address_of_section_2(site):
 
 
 def test_build_writes_nothing_but_those_files_the_stylesheet_and_its_mark(site):
+    # and the files search needs: its own, and the index Pagefind writes into its folder
     want = {addresses.file(a) for a in expected_pages()} | {'names.json', 'style.css', MARKER}
-    assert set(all_files(site)) == want
+    want |= {addresses.file(a) for a in (addresses.SEARCH_SCRIPT, addresses.SEARCH_MATCH, addresses.SEARCH_RECORDS)}
+    pagefind = addresses.file(addresses.PAGEFIND_SCRIPT).rsplit('/', 1)[0] + '/'
+    written = set(all_files(site))
+    assert addresses.file(addresses.PAGEFIND_SCRIPT) in written
+    assert {f for f in written if not f.startswith(pagefind)} == want
 
 
 def test_build_refuses_made_up_records_without_the_option(tmp_path):
@@ -245,18 +253,43 @@ def test_every_page_has_the_shell_with_its_data_page_and_data_id(site):
         assert len(page.h1) == 1 and page.h1[0].strip(), address + ' has no heading'
         if heading:
             assert page.h1[0].strip() == heading, address
-        assert 'script' not in page.links, address + ' holds a script'
+        if address != addresses.SEARCH:  # every page reads in full with scripts off, apart from search
+            assert 'script' not in page.links, address + ' holds a script'
 
 
 def test_every_link_inside_the_site_leads_to_a_file_that_was_written(site):
     pages = expected_pages()
     for address in pages:
         page = read_page(site, address)
-        for href in page.links + page.stylesheets:
+        for href in page.links + page.stylesheets + page.scripts:
+            if href == 'script':  # the mark Page leaves for each <script>; its src, if any, is in page.scripts
+                continue
             target = urlsplit(urljoin('https://site.invalid' + address, href))
             if target.netloc != 'site.invalid':
                 continue
             assert os.path.isfile(file_of(site, target.path)), address + ' links to ' + href + ', which was not written'
+
+
+def test_the_search_page_loads_its_script_from_a_file_that_was_written(site):
+    page = read_page(site, addresses.SEARCH)
+    assert page.scripts, 'The search page loads no script'
+    for src in page.scripts:
+        target = urlsplit(urljoin('https://site.invalid' + addresses.SEARCH, src))
+        assert target.netloc == 'site.invalid' and os.path.isfile(file_of(site, target.path)), src
+
+
+def test_build_ends_with_10_and_leaves_no_folder_when_the_search_tool_is_missing(tmp_path):
+    out = str(tmp_path / 'out')
+    env = dict(os.environ, PAGEFIND=str(tmp_path / 'no such program'))
+    src = os.path.join(ROOT, 'src')
+    env['PYTHONPATH'] = src + (os.pathsep + env['PYTHONPATH'] if env.get('PYTHONPATH') else '')
+    done = subprocess.run([sys.executable, '-m', 'praxlib.cli', 'build', RECORDS, out, '--made-up'],
+                          cwd=ROOT, env=env, capture_output=True, text=True)
+    assert done.returncode == frame.SEARCH_TOOL_MISSING == 10, done.stdout + done.stderr
+    said = done.stderr.strip()
+    assert 'Pagefind' in said and len(said.splitlines()) == 1, said
+    assert not os.path.exists(out)
+    assert os.listdir(tmp_path) == [], 'The build left ' + repr(os.listdir(tmp_path))
 
 
 def test_a_link_from_any_page_to_any_other_resolves_to_a_file_that_was_written(site):

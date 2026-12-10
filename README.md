@@ -54,6 +54,10 @@ A file is checked against the shape for its kind. A folder is checked whole: eve
 - `python -m praxlib.ids <records folder> <kind>` gives out a new id.
 - `python tools/gate.py 1` prints the gate report for slice 1: each must-have need with pass, fail or "no check yet". Add `--all` to see every need. It ends with 0 when every must-have passes, 1 when one does not, and 2 when the checks could not all be run.
 
+## Run the tests
+
+`praxlib build` runs Pagefind, the search tool, and stops without it, so the tests in `tests/` and the checks in `checks/` need it too. Install it once with `npm ci` in `build/` (it needs Node), or set `PAGEFIND` to where a Pagefind program is. Then `python -m pytest tests`. The tests of how search matches words run with Node; the checks of search need Playwright's Chromium (`python -m playwright install chromium`).
+
 ## What praxlib does not do
 
 - It does not explain how a method works. It links to places that do.

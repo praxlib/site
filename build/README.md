@@ -11,3 +11,5 @@ The page is the handover's file, unchanged. Records made up for a test are built
 - It shows short names taken from sources, such as the name a paper uses for a method.
 
 Slice 1 replaces this page.
+
+`package.json` here also pins Pagefind, the search tool that `praxlib build` runs to index the words on the pages of methods and problems. Install it with `npm ci` in this folder. Without it `praxlib build` stops, says so, and ends with 10. The tests in `tests/` and the checks build the site, so they need it as well: run `npm ci` here before them, or set `PAGEFIND` to where a Pagefind program is.
