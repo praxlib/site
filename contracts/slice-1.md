@@ -110,7 +110,7 @@ A date is given in a `<time>` whose `datetime` is the date as `2026-12-09`. The 
 | `link` | `data-line`, `data-kind`, `data-method` | One link to another method, a `source`. `data-kind` is the line's `claim`: `broader`, `built-on`, `variant-of` or `agrees-with` |
 | `explanation` | `data-line`, `data-name`, `data-field` | One outside link, with the name it uses and that name's field |
 | `no-explanation` | | Present when no explanation is linked |
-| `refusal` | `data-refusal` | `explains` and `judges`, beside the outside links. The words of each are fixed, as the owner saw them in the drawings, with nothing added. `explains`: "praxlib does not explain how a method works. It links to places that do." `judges`: "praxlib does not say whether a method will work for your problem." A link to `/not/` stands beside them, outside both parts |
+| `refusal` | `data-refusal` | `explains` and `judges`, beside the outside links. The words of each are fixed, as the owner saw them in the drawings, with nothing added. `explains`: "praxlib does not explain how a method works. It links to places that do." `judges`: "praxlib does not say whether a method will work for your problem." The page holds a link to `/not/`, beside them as drawn or among their words |
 
 ### Problem page (`data-page="problem"`)
 
