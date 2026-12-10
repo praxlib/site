@@ -96,7 +96,7 @@ The shared name of a method, a problem or a field is its record's `prefLabel`. A
 
 A link inside the site may be given as a full path, such as `/m/<id>/`, or as a path from the page it is on, such as `../<id>/`. Either may end in `index.html`.
 
-Every part is shown to the reader. It holds words, and it is not hidden. Hidden means that the part, or any element it sits inside, has a `hidden` or `aria-hidden` attribute or a `style` attribute that hides it, or is a closed `<details>`, a `<template>` or a `<noscript>`.
+Every part is shown to the reader. It holds words, and it is not hidden. Hidden means that the part, or any element it sits inside, has a `hidden` attribute, `aria-hidden="true"` or a `style` attribute that hides it, or is a closed `<details>`, a `<template>` or a `<noscript>`.
 
 A date is given in a `<time>` whose `datetime` is the date as `2026-12-09`. The words shown inside it are for the builder to choose. The years in a `dates` part are plain years, not in a `<time>`.
 
@@ -110,7 +110,7 @@ A date is given in a `<time>` whose `datetime` is the date as `2026-12-09`. The 
 | `link` | `data-line`, `data-kind`, `data-method` | One link to another method, a `source`. `data-kind` is the line's `claim`: `broader`, `built-on`, `variant-of` or `agrees-with` |
 | `explanation` | `data-line`, `data-name`, `data-field` | One outside link, with the name it uses and that name's field |
 | `no-explanation` | | Present when no explanation is linked |
-| `refusal` | `data-refusal` | `explains` and `judges`, beside the outside links. The words of each are fixed, as the owner saw them in the drawings, with nothing added. `explains`: "praxlib does not explain how a method works. It links to places that do." `judges`: "praxlib does not say whether a method will work for your problem." The page holds a link to `/not/`, beside them as drawn or among their words |
+| `refusal` | `data-refusal` | `explains` and `judges`, beside the outside links. The words of each are fixed, as the owner saw them in the drawings, with nothing added. `explains`: "praxlib does not explain how a method works. It links to places that do." `judges`: "praxlib does not say whether a method will work for your problem." Inside `<main>`, apart from any menu, the page holds a link to `/not/`: beside the two parts as drawn, or among their words |
 
 ### Problem page (`data-page="problem"`)
 
@@ -259,7 +259,7 @@ Reviewers of the checks showed that the contract named the parts of a page but i
 - That a missing note is left out of the author's words.
 - Earliest year first in a `dates` part.
 - `check` parts inside `checked` on the method page.
-- The words of the two refusals on a method page, taken from the drawings the owner agreed, with the link to `/not/` beside them.
+- The words of the two refusals on a method page, taken from the drawings the owner agreed, with a link to `/not/` inside `<main>`, beside them or among their words.
 - That a problem page's `link` shows both names, and which method is `data-method` and which `data-other`.
 - That a `same-problem` part is on both problems' pages; that each method is listed once and no other; that a `use` shows no name only another field gives.
 - That a line page's `author` is the line's own. This one waits on the owner's answer.
