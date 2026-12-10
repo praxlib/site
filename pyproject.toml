@@ -18,7 +18,7 @@ Code = "https://github.com/praxlib/site"
 praxlib = "praxlib.cli:main"
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "playwright>=1.40"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/praxlib"]

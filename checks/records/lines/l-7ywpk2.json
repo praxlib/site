@@ -1,0 +1,45 @@
+{
+  "id": "l-7ywpk2",
+  "slug": "made-up-running-average-short-name",
+  "claim": "name",
+  "method": "m-ep3ztv",
+  "field": "f-7rxe36",
+  "name": "RunAvg",
+  "evidence": [
+    {
+      "source": "s-fdh6a5",
+      "where": "Section 6",
+      "quote": null,
+      "support": "stated",
+      "runs": [],
+      "quote_found": null,
+      "reviewed_by": null
+    }
+  ],
+  "author": {
+    "kind": "ai-run",
+    "tool": "Claude",
+    "model": null,
+    "note": "made up for a test",
+    "name": null
+  },
+  "written": "2026-12-09",
+  "entered": "2026-12-09",
+  "versions": [
+    {
+      "n": 1,
+      "date": "2026-12-09",
+      "author": {
+        "kind": "ai-run",
+        "tool": "Claude",
+        "model": null,
+        "note": "made up for a test",
+        "name": null
+      },
+      "reason": null
+    }
+  ],
+  "checks": [],
+  "reports": [],
+  "made_up": true
+}
